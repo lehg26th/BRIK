@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>BRIK.Tests</RootNamespace>
+    <AssemblyName>BRIK.Tests</AssemblyName>
+    <ProjectGuid>{B91E9A05-3B01-482E-AB03-AA7AD7DE30E5}</ProjectGuid>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BRIK.Domain\BRIK.Domain.csproj" />
+    <ProjectReference Include="..\BRIK.Application\BRIK.Application.csproj" />
+    <ProjectReference Include="..\BRIK.Infrastructure\BRIK.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>BRIK.JudgeWorker</RootNamespace>
+    <AssemblyName>BRIK.JudgeWorker</AssemblyName>
+    <ProjectGuid>{7BC1CFD8-A796-4641-A271-28B8FB41B7F4}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BRIK.Application\BRIK.Application.csproj" />
+    <ProjectReference Include="..\BRIK.Infrastructure\BRIK.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

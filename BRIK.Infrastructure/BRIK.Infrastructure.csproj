@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>BRIK.Infrastructure</RootNamespace>
+    <AssemblyName>BRIK.Infrastructure</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BRIK.Application\BRIK.Application.csproj" />
+    <ProjectReference Include="..\BRIK.Domain\BRIK.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

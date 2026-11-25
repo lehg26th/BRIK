@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="CLAUDE.md" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/docs/" />
+  <Folder Name="/docs/specs/">
+    <File Path="docs/specs/SRS.md" />
+    <File Path="docs/specs/SRS.pdf" />
+  </Folder>
+  <Project Path="BRIK.csproj" Id="e7c468df-9148-49fc-ae2f-af9d39363064" />
+  <Project Path="BRIK.Domain/BRIK.Domain.csproj" Id="d549c570-8610-4dc0-91b7-fa86736f3c8c" />
+  <Project Path="BRIK.Application/BRIK.Application.csproj" Id="eb84f630-41a5-4176-a4fa-872ff691c1d7" />
+  <Project Path="BRIK.Infrastructure/BRIK.Infrastructure.csproj" Id="8b2b00d6-ab0a-4a5f-b26a-00309f0d9af3" />
+  <Project Path="BRIK.JudgeWorker/BRIK.JudgeWorker.csproj" Id="7bc1cfd8-a796-4641-a271-28b8fb41b7f4" />
+  <Project Path="BRIK.Tests/BRIK.Tests.csproj" Id="b91e9a05-3b01-482e-ab03-aa7ad7de30e5" />
+</Solution>
