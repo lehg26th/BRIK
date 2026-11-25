@@ -94,23 +94,120 @@ Submission.Complete(verdict, …) → SaveChanges → SubmissionJudgedEvent (c�
 ## Cấu trúc thư mục (dự kiến)
 
 ```
-BRIK/                         # thư mục gốc = project Web Forms (BRIK.csproj, BRIK.slnx)
-├── Account/  Admin/  Problems/  Submissions/
-├── Controls/                 # CommentList.ascx, DifficultyBadge.ascx, CodeEditor.ascx …
-├── Content/  Scripts/        # Bootstrap, CodeMirror, site.css, site.js
-├── App_Start/                # DependencyConfig, RouteConfig
-├── Site.Master  Global.asax  Web.config
-├── ConnectionStrings.example.config  AppSettings.secrets.example.config
-├── BRIK.Domain/              # Entities/ ValueObjects/ Enums/ Events/ Exceptions/
-├── BRIK.Application/         # Abstractions/ Common/ Problems/ Submissions/ Accounts/ Comments/ Judging/ …
-├── BRIK.Infrastructure/      # Persistence/ (AppDbContext, Configurations/, Migrations/, Seed/) Repositories/ Security/ Judging/
-├── BRIK.JudgeWorker/         # Program.cs  App.config  AppSettings.secrets.config (gitignore)
-├── BRIK.Tests/               # Domain/ Application/ Infrastructure/ Judging/ TestUtilities/
-└── docs/                     # specs/ reviews/ audits/ design/ testing/
+BRIK/                                   # thư mục gốc = project Web Forms (BRIK.csproj kiểu cũ)
+│
+├── BRIK.slnx  BRIK.csproj  packages.config
+├── Web.config  Web.Debug.config  Web.Release.config
+├── ConnectionStrings.example.config    # commit; bản thật ConnectionStrings.config bị gitignore
+├── AppSettings.secrets.example.config
+├── Global.asax (+ .cs)                 # Application_Start, Application_Error
+├── Site.Master (+ .cs, .designer.cs)   # layout chung, navbar, anti-XSRF
+├── Default.aspx                        # trang chủ
+├── Error.aspx  NotFound.aspx           # trang lỗi chung
+│
+├── App_Start/
+│   ├── DependencyConfig.cs             # composition root: đăng ký DI, WebObjectActivator, scope theo request
+│   └── RouteConfig.cs                  # FriendlyUrls / route
+├── Common/                             # adapter phụ thuộc System.Web của tầng web
+│   ├── HttpCurrentUser.cs              # cài đặt ICurrentUser từ HttpContext.User
+│   └── PageBase.cs                     # tiện ích chung: flash message, ném 404
+│
+├── Account/       Login.aspx  Register.aspx  Logout.aspx  Profile.aspx
+├── Problems/      Default.aspx (danh sách + lọc)  Detail.aspx (đề + editor + nộp)
+├── Submissions/   Default.aspx (lịch sử)  Detail.aspx (UpdatePanel + Timer)
+├── Leaderboard/   Default.aspx
+├── Admin/         Web.config (chỉ role Admin)
+│                  Problems.aspx  ProblemEdit.aspx  TestCases.aspx  Tags.aspx  Users.aspx  Submissions.aspx
+├── Controls/      # User Control dùng lại
+│                  DifficultyBadge.ascx  VerdictBadge.ascx  CodeEditor.ascx
+│                  CommentList.ascx  FlashMessage.ascx  Pager.ascx
+├── Content/       # bootstrap.min.css  codemirror/  site.css
+├── Scripts/       # bootstrap.bundle.min.js  codemirror/  site.js
+├── Properties/    AssemblyInfo.cs
+│
+├── BRIK.Domain/                        # lõi nghiệp vụ, không phụ thuộc gì
+│   ├── Entities/      User  Problem  TestCase  Submission  Tag  Comment
+│   ├── ValueObjects/  SourceCode  ResourceLimits  Slug
+│   ├── Enums/         Difficulty  Verdict  Language  SubmissionStatus  Role
+│   ├── Events/        IDomainEvent  SubmissionJudged
+│   └── Exceptions/    DomainException
+│
+├── BRIK.Application/                   # use case, chỉ tham chiếu Domain
+│   ├── Abstractions/  IProblemRepository  ISubmissionRepository  IUserRepository  IUnitOfWork
+│   │                  ICurrentUser  IClock  IPasswordHasher  ICodeRunner  IRateLimiter
+│   ├── Common/        Result<T>  Error  PagedResult<T>
+│   ├── Accounts/      AccountService  RegisterRequest  LoginRequest
+│   ├── Problems/      ProblemService  ProblemListItemDto  ProblemDetailDto  ProblemFilter
+│   ├── Submissions/   SubmissionService  SubmitCodeRequest  SubmissionDto
+│   ├── Comments/      CommentService  CommentDto
+│   ├── Leaderboard/   LeaderboardService
+│   ├── Admin/         ProblemAdminService  TestCaseAdminService  TagAdminService  UserAdminService
+│   └── Judging/       JudgeService (Template Method)  OutputComparer
+│
+├── BRIK.Infrastructure/                # EF6, bảo mật, runner chấm bài
+│   ├── Persistence/   AppDbContext  EfUnitOfWork
+│   │   ├── Configurations/   ProblemConfiguration … (Fluent API)
+│   │   ├── Migrations/
+│   │   └── Seed/             DataSeeder
+│   ├── Repositories/  EfProblemRepository  EfSubmissionRepository  EfUserRepository …
+│   ├── Security/      Pbkdf2PasswordHasher  MemoryRateLimiter
+│   ├── Time/          SystemClock
+│   └── Judging/       LocalProcessCodeRunner  ProcessRunner  JobObject (P/Invoke)
+│       └── Languages/ ILanguageProfile  CSharpProfile  PythonProfile  CppProfile  LanguageProfileFactory
+│
+├── BRIK.JudgeWorker/                   # console x64, process riêng
+│   ├── Program.cs  WorkerLoop.cs  SlotPool.cs  StuckJobRecovery.cs
+│   └── App.config  AppSettings.secrets.config (gitignore)
+│
+├── BRIK.Tests/                         # xUnit net472
+│   ├── Domain/  Application/
+│   ├── Infrastructure/                 # Category=Database (LocalDB)
+│   ├── Judging/                        # Category=Judge (cần C:\brik-judge)
+│   └── TestUtilities/  FakeClock  FakeCurrentUser  InMemoryRepositories
+│
+├── docs/          specs/  design/  reviews/  audits/  testing/
+└── .claude/       agents/  skills/
 
-C:\brik-judge\                # ngoài repo, do setup-local-judge.ps1 tạo
+C:\brik-judge\                          # ngoài repo, do setup-local-judge.ps1 tạo
   python\  mingw\  roslyn\  slots\0..3\
 ```
+
+Hướng phụ thuộc chỉ đi một chiều: **Web → Application → Domain**; **Infrastructure** cài đặt các interface của Application, và chỉ `App_Start/DependencyConfig.cs` nối chúng lại.
+
+### Một request đi như thế nào (ví dụ: nộp bài)
+
+```
+Trình duyệt ── POST /Problems/Detail?slug=two-sum (form + __VIEWSTATE + __EVENTVALIDATION)
+   │
+① IIS Express → ASP.NET pipeline
+   │  FormsAuthenticationModule (cookie → HttpContext.User) → UrlAuthorizationModule (<authorization> trong Web.config)
+   │
+② WebObjectActivator (DependencyConfig) tạo Page, tiêm SubmissionService qua constructor (scope theo request)
+   │
+③ Vòng đời Page: PreInit/Init (Site.Master, ViewStateUserKey) → Load → Validate → btnSubmit_Click
+   │  if (!Page.IsValid) return;  RegisterAsyncTask(new PageAsyncTask(SubmitAsync));
+   │
+④ Code-behind mỏng:  var r = await _submissions.SubmitAsync(request, ct);
+   │
+⑤ BRIK.Application  SubmissionService
+   │  ICurrentUser (đã đăng nhập?) → validate lại → IRateLimiter → IProblemRepository.GetBySlugAsync
+   │  → Submission.Create(..., _clock.UtcNow)  [Domain, Status = Pending] → IUnitOfWork.SaveChangesAsync
+   │
+⑥ BRIK.Infrastructure  EF6 → INSERT vào SQL Server LocalDB
+   │
+⑦ Code-behind: thành công → Redirect /Submissions/Detail?id=…; NotFound → HttpException(404);
+   │            lỗi validate → hiện trên form; exception lạ → Application_Error → Error.aspx
+   │
+⑧ EndRequest: dispose scope DI (đóng DbContext)
+   ════════════════════════════════════════════════════════════════
+⑨ BRIK.JudgeWorker (process riêng): poll Pending → JudgeService → LocalProcessCodeRunner
+   │  (Job Object + tài khoản brik-runner) → verdict AC/WA/TLE/MLE/RE/CE → cập nhật Submission
+   │
+⑩ /Submissions/Detail: service kiểm tra quyền sở hữu, bind SubmissionDto bằng <%#: %>,
+   UpdatePanel + Timer hỏi lại tới khi có verdict
+```
+
+Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pending`; code người dùng chỉ chạy trong JudgeWorker qua Job Object.
 
 ## Cài đặt & chạy
 
