@@ -130,7 +130,7 @@ BRIK/                                   # thư mục gốc = project Web Forms (
 │   ├── ValueObjects/  SourceCode  ResourceLimits  Slug
 │   ├── Enums/         Difficulty  Verdict  Language  SubmissionStatus  Role
 │   ├── Events/        IDomainEvent  SubmissionJudged
-│   ├── Repositories/  IUserRepository  IProblemRepository  ITagRepository  ISubmissionRepository  ICommentRepository
+│   ├── Interfaces/    IUserRepository  IProblemRepository  ITagRepository  ISubmissionRepository  ICommentRepository
 │   └── Exceptions/    DomainException
 │
 ├── BRIK.Application/                   # use case, chỉ tham chiếu Domain

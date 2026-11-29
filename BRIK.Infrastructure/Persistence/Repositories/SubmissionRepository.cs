@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
-using BRIK.Domain.Repositories;
+using BRIK.Domain.Interfaces;
 
 namespace BRIK.Infrastructure.Persistence.Repositories
 {

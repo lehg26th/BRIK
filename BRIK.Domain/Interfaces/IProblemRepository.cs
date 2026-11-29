@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using BRIK.Domain.Entities;
 using BRIK.Domain.ValueObjects;
 
-namespace BRIK.Domain.Repositories
+namespace BRIK.Domain.Interfaces
 {
     /// <summary>
     /// Write-side access to the Problem aggregate (Problem + TestCases + tag set).

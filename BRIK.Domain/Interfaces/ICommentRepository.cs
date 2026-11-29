@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
 
-namespace BRIK.Domain.Repositories
+namespace BRIK.Domain.Interfaces
 {
     /// <summary>
     /// Write-side access to Comment. Author/Admin checks (BR-16) are done by the Comment methods

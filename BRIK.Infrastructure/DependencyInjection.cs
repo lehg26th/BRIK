@@ -1,6 +1,6 @@
 using System;
 using BRIK.Application.Abstractions;
-using BRIK.Domain.Repositories;
+using BRIK.Domain.Interfaces;
 using BRIK.Infrastructure.Events;
 using BRIK.Infrastructure.Persistence;
 using BRIK.Infrastructure.Persistence.Repositories;

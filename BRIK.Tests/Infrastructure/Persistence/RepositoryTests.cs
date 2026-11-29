@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Application.Abstractions;
-using BRIK.Domain.Repositories;
+using BRIK.Domain.Interfaces;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.Events;

@@ -223,8 +223,8 @@ namespace BRIK.Application.Abstractions
 }
 
 // Repository interface theo aggregate root nằm ở DOMAIN (quyết định 2026-11-29), hiện thực ở Infrastructure.
-// Code thật: BRIK.Domain/Repositories/*.cs — mẫu dưới chỉ minh họa hình dạng.
-namespace BRIK.Domain.Repositories
+// Code thật: BRIK.Domain/Interfaces/*.cs — mẫu dưới chỉ minh họa hình dạng.
+namespace BRIK.Domain.Interfaces
 {
     public interface ISubmissionRepository
     {

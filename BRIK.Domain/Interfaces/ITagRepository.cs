@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
 
-namespace BRIK.Domain.Repositories
+namespace BRIK.Domain.Interfaces
 {
     /// <summary>
     /// Access to the Tag aggregate. Returned tags are tracked by the same unit of work as

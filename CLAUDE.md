@@ -55,7 +55,7 @@ BRIK.slnx
 
 | Project | Chứa gì | Không được chứa |
 |---|---|---|
-| **Domain** | Entity (`User`, `Problem`, `TestCase`, `Submission`, `Tag`, `Comment`), value object, enum, `DomainException`, domain event, **repository interface theo aggregate root** (`Repositories/`: `IUserRepository`, `IProblemRepository`, `ITagRepository`, `ISubmissionRepository`, `ICommentRepository`) | `System.Web`, `System.Data.Entity`, DataAnnotations, NuGet hạ tầng |
+| **Domain** | Entity (`User`, `Problem`, `TestCase`, `Submission`, `Tag`, `Comment`), value object, enum, `DomainException`, domain event, **repository interface theo aggregate root** (`Interfaces/`: `IUserRepository`, `IProblemRepository`, `ITagRepository`, `ISubmissionRepository`, `ICommentRepository`) | `System.Web`, `System.Data.Entity`, DataAnnotations, NuGet hạ tầng |
 | **Application** | Service theo feature, DTO, `Result<T>`, interface hạ tầng (`IUnitOfWork`, `ICurrentUser`, `IClock`, `IPasswordHasher`, `ICodeRunner`, `IRateLimiter`, `IDomainEventDispatcher`), `JudgeService` | `System.Web`, `DbContext`, `Process` |
 | **Infrastructure** | `AppDbContext`, configuration, migration, repository, `Pbkdf2PasswordHasher`, `JobObject`, `ProcessRunner`, `LocalProcessCodeRunner`, language profiles | Business rule, `System.Web` |
 | **BRIK (Web)** | `.aspx/.ascx/.Master`, code-behind mỏng, `Global.asax`, `DependencyConfig`, `HttpCurrentUser`, trang lỗi, `Web.config` | Truy vấn EF trực tiếp, luật nghiệp vụ, tham chiếu runner chấm bài |

@@ -1,6 +1,6 @@
 using System;
 using BRIK.Application.Abstractions;
-using BRIK.Domain.Repositories;
+using BRIK.Domain.Interfaces;
 using BRIK.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

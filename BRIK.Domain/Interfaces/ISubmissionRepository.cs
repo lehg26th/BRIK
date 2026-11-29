@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
 
-namespace BRIK.Domain.Repositories
+namespace BRIK.Domain.Interfaces
 {
     /// <summary>
     /// Write-side access to Submission. Ownership (IDOR, NF-24) is checked by the service with
