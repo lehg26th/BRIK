@@ -191,7 +191,7 @@ Trình duyệt ── POST /Problems/Detail?slug=two-sum (form + __VIEWSTATE + _
 ④ Code-behind mỏng:  var r = await _submissions.SubmitAsync(request, ct);
    │
 ⑤ BRIK.Application  SubmissionService
-   │  ICurrentUser (đã đăng nhập?) → validate lại → IRateLimiter → IProblemRepository.GetBySlugAsync
+   │  ICurrentUser (đã đăng nhập?) → validate lại → IRateLimiter → IProblemRepository.IsPublishedAsync
    │  → Submission.Create(..., _clock.UtcNow)  [Domain, Status = Pending] → IUnitOfWork.SaveChangesAsync
    │
 ⑥ BRIK.Infrastructure  EF6 → INSERT vào SQL Server LocalDB

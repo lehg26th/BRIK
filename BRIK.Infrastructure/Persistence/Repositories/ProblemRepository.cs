@@ -29,14 +29,6 @@ namespace BRIK.Infrastructure.Persistence.Repositories
             return WholeAggregate().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         }
 
-        public Task<Problem> GetBySlugAsync(Slug slug, CancellationToken cancellationToken)
-        {
-            if (slug == null) return Task.FromResult<Problem>(null);
-
-            var value = slug.Value;
-            return WholeAggregate().FirstOrDefaultAsync(p => p.SlugValue == value, cancellationToken);
-        }
-
         public Task<bool> ExistsBySlugAsync(Slug slug, int? excludeProblemId, CancellationToken cancellationToken)
         {
             if (slug == null) throw new ArgumentNullException("slug");

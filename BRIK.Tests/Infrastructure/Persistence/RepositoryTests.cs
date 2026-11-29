@@ -106,35 +106,13 @@ namespace BRIK.Tests.Infrastructure.Persistence
         }
 
         [Fact]
-        public async Task GetBySlugAsync_LoadsTestCasesAndTags()
-        {
-            var tag = SaveTag(DatabaseFixture.Unique("t"));
-            var slug = DatabaseFixture.Unique("by-slug-");
-            var id = SaveProblemWithTests(slug, 1, 1, tag);
-
-            using (var provider = BuildProvider())
-            using (var scope = provider.CreateScope())
-            {
-                var repo = scope.ServiceProvider.GetRequiredService<IProblemRepository>();
-                var problem = await repo.GetBySlugAsync(Slug.Create(slug), Ct);
-
-                Assert.NotNull(problem);
-                Assert.Equal(id, problem.Id);
-                Assert.Equal(2, problem.TestCases.Count);
-                Assert.Single(problem.Tags);
-            }
-        }
-
-        [Fact]
-        public async Task GetForUpdateAndGetBySlug_NotFound_ReturnNull()
+        public async Task GetForUpdate_NotFound_ReturnsNull()
         {
             using (var provider = BuildProvider())
             using (var scope = provider.CreateScope())
             {
                 var repo = scope.ServiceProvider.GetRequiredService<IProblemRepository>();
                 Assert.Null(await repo.GetForUpdateAsync(int.MaxValue, Ct));
-                Assert.Null(await repo.GetBySlugAsync(Slug.Create(DatabaseFixture.Unique("missing-")), Ct));
-                Assert.Null(await repo.GetBySlugAsync(null, Ct));
             }
         }
 
@@ -531,6 +509,97 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 await sp.GetRequiredService<IUnitOfWork>().SaveChangesAsync(Ct);
 
                 Assert.Empty(handler.Received);
+            }
+        }
+
+        private sealed class ThrowingHandler : IDomainEventHandler<SubmissionJudgedEvent>
+        {
+            public Task HandleAsync(SubmissionJudgedEvent e, CancellationToken ct)
+            {
+                throw new InvalidOperationException("handler boom");
+            }
+        }
+
+        private sealed class CancellingTokenHandler : IDomainEventHandler<SubmissionJudgedEvent>
+        {
+            private readonly CancellationTokenSource _cts;
+            public readonly List<CancellationToken> Tokens = new List<CancellationToken>();
+            public CancellingTokenHandler(CancellationTokenSource cts) { _cts = cts; }
+
+            public Task HandleAsync(SubmissionJudgedEvent e, CancellationToken ct)
+            {
+                Tokens.Add(ct);
+                _cts.Cancel();   // the "request" is cancelled while handlers run
+                return Task.FromResult(0);
+            }
+        }
+
+        private async Task<Submission> PrepareCompletedSubmit(IServiceProvider sp, int userId, int problemId)
+        {
+            var id = await SaveRunningSubmission(sp, userId, problemId, SubmissionKind.Submit);
+            var submission = await sp.GetRequiredService<ISubmissionRepository>().GetByIdAsync(id, Ct);
+            submission.StartJudging();
+            submission.Complete(Verdict.Accepted, 2, 2, 5, null, null, Now);
+            return submission;
+        }
+
+        [Fact]
+        public async Task UnitOfWork_HandlerThrows_SaveDoesNotThrow_DataCommitted_EventsCleared()
+        {
+            var user = DatabaseFixture.NewUser();
+            _fx.SaveUser(user);
+            var problem = NewPublishableProblemId();
+
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            services.AddScoped<IDomainEventHandler<SubmissionJudgedEvent>, ThrowingHandler>();
+            int id;
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true }))
+            using (var scope = provider.CreateScope())
+            {
+                var submission = await PrepareCompletedSubmit(scope.ServiceProvider, user.Id, problem);
+                id = submission.Id;
+
+                var written = await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(Ct);
+
+                Assert.True(written > 0);
+                Assert.Empty(submission.DomainEvents);
+            }
+
+            using (var db = _fx.CreateContext())
+            {
+                var saved = db.Submissions.Single(s => s.Id == id);
+                Assert.Equal(SubmissionStatus.Completed, saved.Status);
+                Assert.Equal(Verdict.Accepted, saved.Verdict);
+            }
+        }
+
+        [Fact]
+        public async Task UnitOfWork_TokenCancelledAfterCommit_HandlersStillRunWithNoneToken()
+        {
+            var user = DatabaseFixture.NewUser();
+            _fx.SaveUser(user);
+            var problem = NewPublishableProblemId();
+            var cts = new CancellationTokenSource();
+            var first = new CancellingTokenHandler(cts);
+            var second = new RecordingHandler();
+
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            services.AddSingleton<IDomainEventHandler<SubmissionJudgedEvent>>(first);
+            services.AddSingleton<IDomainEventHandler<SubmissionJudgedEvent>>(second);
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true }))
+            using (var scope = provider.CreateScope())
+            {
+                await PrepareCompletedSubmit(scope.ServiceProvider, user.Id, problem);
+
+                await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cts.Token);
+
+                Assert.True(cts.IsCancellationRequested);
+                Assert.Single(first.Tokens);
+                Assert.Equal(CancellationToken.None, first.Tokens[0]);
+                Assert.False(first.Tokens[0].CanBeCanceled);
+                Assert.Single(second.Received);   // still runs after the first handler cancelled the request token
             }
         }
 
