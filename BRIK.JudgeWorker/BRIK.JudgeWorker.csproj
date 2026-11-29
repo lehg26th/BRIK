@@ -16,4 +16,12 @@
     <ProjectReference Include="..\BRIK.Infrastructure\BRIK.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- App.config references ConnectionStrings.config through configSource, so the (gitignored)
+       local file must sit next to BRIK.JudgeWorker.exe.config in the output folder. -->
+  <ItemGroup>
+    <None Update="ConnectionStrings.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

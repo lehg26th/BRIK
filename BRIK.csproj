@@ -133,6 +133,11 @@
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
     <None Include="packages.config" />
+    <!-- Connection strings: the template is committed; the real file is gitignored.
+         Both are None, so neither is ever published (the server gets its own ConnectionStrings.config).
+         IIS Express runs from the project folder, so the real file only needs to exist on disk. -->
+    <None Include="ConnectionStrings.example.config" />
+    <None Include="ConnectionStrings.config" Condition="Exists('ConnectionStrings.config')" />
     <Content Include="Scripts\bootstrap.min.js.map" />
     <Content Include="Scripts\bootstrap.js.map" />
     <Content Include="Scripts\bootstrap.esm.min.js.map" />
