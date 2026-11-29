@@ -7,4 +7,10 @@
     <AssemblyName>BRIK.Domain</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- EF6 configurations map internal collections (TestCaseSet, TagSet, SlugValue). -->
+    <InternalsVisibleTo Include="BRIK.Infrastructure" />
+    <InternalsVisibleTo Include="BRIK.Tests" />
+  </ItemGroup>
+
 </Project>
