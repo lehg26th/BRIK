@@ -130,11 +130,12 @@ BRIK/                                   # thư mục gốc = project Web Forms (
 │   ├── ValueObjects/  SourceCode  ResourceLimits  Slug
 │   ├── Enums/         Difficulty  Verdict  Language  SubmissionStatus  Role
 │   ├── Events/        IDomainEvent  SubmissionJudged
+│   ├── Repositories/  IUserRepository  IProblemRepository  ITagRepository  ISubmissionRepository  ICommentRepository
 │   └── Exceptions/    DomainException
 │
 ├── BRIK.Application/                   # use case, chỉ tham chiếu Domain
-│   ├── Abstractions/  IProblemRepository  ISubmissionRepository  IUserRepository  IUnitOfWork
-│   │                  ICurrentUser  IClock  IPasswordHasher  ICodeRunner  IRateLimiter
+│   ├── Abstractions/  IUnitOfWork  ICurrentUser  IClock  IPasswordHasher  ICodeRunner  IRateLimiter
+│   │                  IDomainEventDispatcher
 │   ├── Common/        Result<T>  Error  PagedResult<T>
 │   ├── Accounts/      AccountService  RegisterRequest  LoginRequest
 │   ├── Problems/      ProblemService  ProblemListItemDto  ProblemDetailDto  ProblemFilter

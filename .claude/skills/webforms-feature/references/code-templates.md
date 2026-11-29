@@ -215,11 +215,17 @@ namespace BRIK.Application.Abstractions
     {
         bool IsAuthenticated { get; }
         int? UserId { get; }
-        bool IsInRole(string role);
+        string UserName { get; }
+        bool IsAdmin { get; }
     }
 
     public interface IUnitOfWork { Task<int> SaveChangesAsync(CancellationToken ct); }
+}
 
+// Repository interface theo aggregate root nằm ở DOMAIN (quyết định 2026-11-29), hiện thực ở Infrastructure.
+// Code thật: BRIK.Domain/Repositories/*.cs — mẫu dưới chỉ minh họa hình dạng.
+namespace BRIK.Domain.Repositories
+{
     public interface ISubmissionRepository
     {
         Task<Submission> GetByIdAsync(int id, CancellationToken ct);
