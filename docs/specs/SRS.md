@@ -4,13 +4,13 @@
 |---|---|
 | Tên tài liệu | Software Requirements Specification — Đặc tả Yêu cầu Phần mềm |
 | Hệ thống | BRIK — Mini LeetCode trên ASP.NET Web Forms |
-| Phiên bản | v0.1 |
-| Ngày | 2026-11-25 |
+| Phiên bản | v0.2 |
+| Ngày | 2026-11-29 |
 | Chuẩn áp dụng | ISO/IEC/IEEE 29148:2018, mục 9.5 "SRS content" (thay thế IEEE 830-1998) |
 | Trạng thái | Bản nháp, chờ người dùng xác nhận Giả định (Phụ lục A) và Câu hỏi mở (Phụ lục B) |
 | Người soạn | spec-analyst (Business Analyst / kiến trúc sư phần mềm) |
 
-> **Lưu ý về trạng thái hiện thực.** Tại thời điểm viết, repo mới có project Web Forms rỗng (`BRIK.csproj`, `BRIK.slnx`). **Không có yêu cầu nào trong tài liệu này đã được hiện thực.** Toàn bộ là yêu cầu và thiết kế mục tiêu. Tên class, method, trang `.aspx` và test trong tài liệu đều là **dự kiến**.
+> **Lưu ý về trạng thái hiện thực.** Bản v0.1 (2026-11-25) viết khi repo mới có project Web Forms rỗng. Từ v0.2 (2026-11-29), **tầng Domain (`BRIK.Domain`) đã được code**: entity, enum, value object `Slug`, `DomainException` + `DomainErrorCodes`, `SubmissionJudgedEvent`. Mục 3.5 phản ánh code Domain thật (đã đối chiếu `BRIK.Domain/` và `docs/reviews/domain-layer-review.md`). Các phần còn lại (Application, Infrastructure, trang `.aspx`, JudgeWorker, test) vẫn là **dự kiến**.
 
 ---
 
@@ -49,7 +49,7 @@ Tài liệu đặc tả yêu cầu cho hệ thống **BRIK**, một website luy�
 | TestCase | Admin khai báo test mẫu và test ẩn; test ẩn không bao giờ lộ ra người dùng | [R §Tính năng], [R §Bảo mật] |
 | Submission & Judge | Chạy thử, nộp bài, chấm bất đồng bộ bằng `BRIK.JudgeWorker` cục bộ (Job Object, `brik-runner`, ACL, firewall), verdict AC/WA/TLE/MLE/RE/CE (+ IE), trang kết quả tự cập nhật, lịch sử nộp bài | [R §Luồng nộp bài], [SBX] |
 | Statistics & Leaderboard | Thống kê cá nhân, % nhanh hơn, bảng xếp hạng theo điểm độ khó | [R §Tính năng] |
-| Comment | Bình luận theo bài, trả lời 1 cấp, sửa, xóa, like | [R §Tính năng] |
+| Comment | Bình luận theo bài, trả lời 1 cấp, sửa, xóa (like: Won't, đã chốt 2026-11-29) | [R §Tính năng] |
 | Admin | Quản lý bài, test, tag, người dùng (khóa/mở khóa, đổi vai trò), xem mọi submission, xóa bình luận | [R §Tính năng (Admin)] |
 
 **Out of scope** (không làm trong phiên bản này):
@@ -92,8 +92,8 @@ Ranh giới tin cậy: mọi dữ liệu từ Browser (kể cả ViewState, Hidd
 | TestCase | Admin CRUD test, ẩn test ẩn | F-19 – F-20 |
 | Submission & Judge | Nộp bài, chạy thử, rate limit, chấm bất đồng bộ, phân loại verdict, chuẩn hóa output, trang kết quả tự cập nhật, chi tiết + phân quyền, lịch sử, % nhanh hơn, khôi phục job kẹt, cảnh báo DEMO MODE | F-21 – F-32 |
 | Statistics & Leaderboard | Thống kê cá nhân, bảng xếp hạng, cập nhật thống kê qua domain event | F-33 – F-35 |
-| Comment | Xem, viết (sau khi AC), trả lời 1 cấp, sửa/xóa của mình, like | F-36 – F-40 |
-| Admin | Tag, người dùng, mọi submission, xóa bình luận, audit log, dữ liệu seed | F-41 – F-46 |
+| Comment | Xem, viết (sau khi AC), trả lời 1 cấp, sửa/xóa của mình (like: Won't) | F-36 – F-39 (F-40 Won't) |
+| Admin | Tag, người dùng, mọi submission, xóa bình luận, dữ liệu seed (audit log: Won't) | F-41 – F-44, F-46 (F-45 Won't) |
 | Won't | Contest, realtime, social login, editorial, premium, đạo code | F-47 – F-52 |
 
 #### 1.3.3 Đặc điểm người dùng
@@ -355,13 +355,15 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Quyền dữ liệu: chỉ Admin; `?id=` không tồn tại → NotFound.
 - AC1: When Admin nhập đủ dữ liệu hợp lệ, slug `two-sum-2`, bấm **Lưu**, Then bài được tạo ở trạng thái Draft và xuất hiện trên `/Admin/Problems.aspx`.
 - AC2 (lỗi trùng slug): When lưu với slug đã tồn tại, Then form hiện "Slug đã tồn tại", không lưu.
-- AC3 (lỗi validation): When time limit hoặc memory limit ≤ 0, hoặc chữ ký hàm không hợp lệ, Then form hiện lỗi tương ứng (khoảng hợp lệ: Q-14, kiểu hỗ trợ: Q-16).
+- AC3 (lỗi validation): When time limit ngoài 1–10.000 ms, memory limit ngoài 1–1.024 MB, slug sai định dạng (GĐ-06), hoặc chữ ký hàm không hợp lệ, Then form hiện lỗi tương ứng (khoảng giới hạn: đã chốt 2026-11-29, đóng Q-14; kiểu hỗ trợ: Q-16).
+- Ghi chú: slug do Admin tự nhập, hệ thống không tự sinh từ tiêu đề; hệ thống tự trim và chuyển chữ thường trước khi kiểm tra (đã chốt 2026-11-29). Sửa nội dung bài được ở mọi trạng thái (Draft, Published, Archived).
 
 **F-18 — Vòng đời bài Draft → Published → Archived** · Must · Admin · [TK] · [R §Tính năng (Admin)], [R §Kiến trúc `problem.Publish()`], [CAT §Problem]
 - Phát biểu: Hệ thống phải chỉ cho phép chuyển trạng thái bài qua nút **Xuất bản** (Draft → Published) và **Lưu trữ** (Published → Archived) trên `/Admin/Problems.aspx`; chỉ xuất bản được khi bài có ≥ 1 test mẫu và ≥ 1 test ẩn (BR-17, GĐ-08).
 - AC1: Given bài Draft có 2 test mẫu, 3 test ẩn, When Admin bấm **Xuất bản**, Then trạng thái thành Published và bài hiện trên `/Problems/Default.aspx`.
 - AC2 (lỗi): Given bài Draft chưa có test ẩn, When bấm **Xuất bản**, Then hiện "Bài cần ít nhất 1 test mẫu và 1 test ẩn để xuất bản", trạng thái không đổi.
 - AC3: Given bài Published, When bấm **Lưu trữ**, Then bài biến khỏi danh sách công khai và nút Nộp bài không còn dùng được (GĐ-09).
+- AC4 (lỗi, đã chốt 2026-11-29): Given bài Archived, Then trên `/Admin/Problems.aspx` không có nút **Xuất bản** hay **Lưu trữ**; nếu postback giả mạo gọi Publish/Archive, Then hiện "Không thể chuyển trạng thái" (`Problem.InvalidTransition`), trạng thái không đổi. Archived là trạng thái cuối, không mở lại.
 
 #### 3.2.3 Module TestCase
 
@@ -370,7 +372,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Quyền dữ liệu: chỉ Admin; `problemId` không tồn tại → NotFound.
 - AC1: When Admin nhập input `[2,7,11,15]\n9`, expected `[0,1]`, Order 1, không đánh dấu ẩn, bấm **Thêm**, Then test xuất hiện trong danh sách với nhãn "Mẫu".
 - AC2 (lỗi): When thêm test có Order trùng với test đã có, Then hiện "Thứ tự đã tồn tại", không lưu.
-- AC3 (lỗi): Given bài Published chỉ có 1 test ẩn, When xóa test ẩn đó, Then hiện thông báo vi phạm BR-17 và không xóa (GĐ-08).
+- AC3 (lỗi): Given bài Published chỉ có 1 test ẩn, When xóa test ẩn đó (hoặc sửa nó thành test mẫu), Then hiện thông báo vi phạm BR-17 và không lưu (GĐ-08).
+- AC4 (lỗi, đã chốt 2026-11-29): When input hoặc expected output rỗng hoặc chỉ có khoảng trắng, Then hiện lỗi cạnh trường tương ứng, không lưu. Không có giới hạn độ dài riêng cho mỗi test; nội dung được lưu nguyên văn (không trim).
 
 **F-20 — Test mẫu hiển thị, test ẩn không bao giờ lộ** · Must · Guest, User · [TK] · [R §Bảo mật], [SBX §Quyết định thiết kế], [TM §Information disclosure]
 - Phát biểu: Hệ thống phải hiển thị test mẫu trong đề bài, và không bao giờ đưa input/expected output của test ẩn vào DTO, ViewState, HTML, thông báo lỗi hay trang kết quả của người không phải Admin.
@@ -454,7 +457,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 #### 3.2.5 Module Statistics & Leaderboard
 
 **F-33 — Thống kê cá nhân** · Should · User · [TK] · [R §Tính năng]
-- Phát biểu: Hệ thống phải hiển thị cho người đăng nhập thống kê cá nhân của chính mình (vị trí hiển thị và chỉ số: GĐ-05, Q-03), chỉ tính `Kind = Submit`.
+- Phát biểu: Hệ thống phải hiển thị cho người đăng nhập thống kê cá nhân của chính mình (vị trí hiển thị và chỉ số: GĐ-05, Q-03), chỉ tính `Kind = Submit`. Thống kê được tính trực tiếp từ bảng `Submissions` khi truy vấn, không có bảng thống kê riêng (đã chốt 2026-11-29).
 - Quyền dữ liệu: chỉ dữ liệu của `ICurrentUser.UserId`.
 - AC1: Given `alice` đã AC 2 bài Easy, 1 bài Medium bằng Submit và AC 1 bài Hard bằng Run, When mở `/Account/Profile.aspx`, Then thấy Easy 2, Medium 1, Hard 0, điểm 4.
 
@@ -465,17 +468,17 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC2: Given `alice` AC cùng một bài Easy 3 lần, Then điểm của bài đó chỉ cộng 1.
 
 **F-35 — Cập nhật thống kê qua domain event** · Should · System · [TK] · [R §Luồng nộp bài `SubmissionJudgedEvent`], [CT §2 `Complete`]
-- Phát biểu: Hệ thống phải phát `SubmissionJudgedEvent` khi một Submission `Kind = Submit` hoàn tất, và cập nhật thống kê/điểm từ event đó; Submission `Kind = Run` không phát event.
+- Phát biểu: Hệ thống phải phát `SubmissionJudgedEvent` khi một Submission `Kind = Submit` hoàn tất; Submission `Kind = Run` không phát event. (Phần phát event đã có trong `Submission.Complete`.) Vì thống kê/điểm tính trực tiếp từ `Submissions` (không có bảng riêng, đã chốt 2026-11-29), handler của event không cập nhật bảng thống kê; việc handler làm gì xem Q-30.
 - AC1 (unit test): When `Complete(...)` trên submission Kind = Submit, Then `DomainEvents` chứa đúng 1 `SubmissionJudgedEvent`; với Kind = Run, Then `DomainEvents` rỗng.
 
 #### 3.2.6 Module Comment
 
 **F-36 — Xem bình luận** · Could · Guest, User, Admin · [TK] · [R §Tính năng ("Ai cũng xem được")]
-- Phát biểu: Hệ thống phải hiển thị dưới `/Problems/Detail.aspx` danh sách bình luận của bài kèm trả lời, tên người viết, thời điểm, số like; nội dung mã hóa HTML.
+- Phát biểu: Hệ thống phải hiển thị dưới `/Problems/Detail.aspx` danh sách bình luận của bài kèm trả lời, tên người viết, thời điểm; nội dung mã hóa HTML. (Không có số like: F-40 Won't.)
 - AC1: Given bài có 2 bình luận và 1 trả lời, When Guest mở trang, Then thấy cả 3, trả lời nằm thụt dưới bình luận cha.
 
 **F-37 — Viết bình luận (chỉ sau khi đã giải)** · Could · User · [TK] · [R §Tính năng ("chỉ người đã giải bài mới viết được")]
-- Phát biểu: Hệ thống phải chỉ cho User đã có Submit Accepted của bài viết bình luận (BR-14); nội dung không rỗng, ≤ 2000 ký tự (GĐ-17).
+- Phát biểu: Hệ thống phải chỉ cho User đã có Submit Accepted của bài viết bình luận (BR-14); nội dung không rỗng, ≤ 2000 ký tự sau khi trim, văn bản thuần (GĐ-17, đã chốt 2026-11-29).
 - Quyền dữ liệu: `AuthorId` lấy từ `ICurrentUser`.
 - AC1: Given `alice` đã AC bài, When nhập bình luận và bấm **Gửi**, Then bình luận xuất hiện đầu danh sách.
 - AC2: Given `bob` chưa AC, Then ô bình luận bị ẩn, thay bằng "Giải bài này để tham gia bình luận"; nếu postback giả mạo, service trả Forbidden.
@@ -490,9 +493,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC1: When `alice` sửa bình luận của mình và bấm **Lưu**, Then nội dung mới hiện ra.
 - AC2 (IDOR): When `bob` sửa `CommandArgument` nút **Xóa** thành Id bình luận của `alice`, Then bình luận không bị xóa và trang hiển thị `/NotFound.aspx`.
 
-**F-40 — Like bình luận** · Could · User · [TK] · [R §Tính năng ("like")]
-- Phát biểu: Hệ thống phải cho User đã đăng nhập like bình luận; quy tắc 1 like/user và bỏ like: GĐ-16, Q-09.
-- AC1: When `alice` bấm **Like** một bình luận, Then số like tăng 1; bấm lần nữa, Then giảm 1.
+**F-40 — Like bình luận** · **Won't** (đã chốt 2026-11-29, trước đây Could) · User · [TK] · [R §Tính năng ("like")]
+- Người dùng đã chốt không làm trong phiên bản này; Domain không có entity `CommentLike`. Xem mục 3.2.8. Đóng GĐ-16, Q-09.
 
 #### 3.2.7 Module Admin
 
@@ -514,9 +516,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Phát biểu: Hệ thống phải cho Admin xóa bất kỳ bình luận nào trên `/Problems/Detail.aspx`; service kiểm tra role Admin. (Xử lý trả lời con: Q-10.)
 - AC1: When Admin bấm **Xóa** trên bình luận của `alice`, Then bình luận không còn hiển thị.
 
-**F-45 — Nhật ký thao tác Admin (audit log)** · Could · Admin, System · [ĐX] · [TM §Repudiation]
-- Phát biểu: Hệ thống phải ghi UserId, hành động, đối tượng, thời điểm cho mọi thao tác ghi của Admin (tạo/sửa/xuất bản/lưu trữ bài, CRUD test/tag, khóa/đổi vai trò, xóa bình luận). Nơi xem log: Q-21.
-- AC1: When Admin xuất bản bài Id 5, Then có bản ghi audit (AdminId, "Problem.Publish", 5, thời điểm).
+**F-45 — Nhật ký thao tác Admin (audit log)** · **Won't** (đã chốt 2026-11-29, trước đây Could) · Admin, System · [ĐX] · [TM §Repudiation]
+- Người dùng đã chốt không làm trong phiên bản này; Domain không có entity `AuditLog`, CSDL không có bảng audit. Rủi ro Repudiation được ghi vào phần hạn chế của báo cáo. Đóng Q-21.
 
 **F-46 — Dữ liệu khởi tạo (seed) cho môi trường Debug** · Must · System (người vận hành chạy) · [TK] · [R §Cài đặt bước 3], [EF §DbSeeder]
 - Phát biểu: Hệ thống phải, khi chạy `Update-Database` ở môi trường Debug, tạo sẵn tag, vài bài mẫu (kèm test mẫu và test ẩn) và tài khoản `admin` với mật khẩu lấy từ `Seed:AdminPassword`; seeder idempotent.
@@ -533,6 +534,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 | F-50 | Editorial / lời giải mẫu xem sau khi AC | Won't (chờ Q-20) | [CAT §Cộng đồng]; README không đề cập |
 | F-51 | Premium / thanh toán | Won't | [CAT §Out of scope] |
 | F-52 | Phát hiện đạo code | Won't | [CAT §Out of scope] |
+| F-40 | Like bình luận | Won't (đã chốt 2026-11-29) | [R §Tính năng]; quyết định người dùng |
+| F-45 | Nhật ký thao tác Admin (audit log) | Won't (đã chốt 2026-11-29) | [TM §Repudiation]; quyết định người dùng |
 
 #### 3.2.9 Tổng hợp ưu tiên
 
@@ -540,8 +543,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 |---|---|---|
 | Must | 22 | F-01, F-02, F-04, F-05, F-10, F-13, F-14, F-16, F-17, F-18, F-19, F-20, F-21, F-24, F-25, F-26, F-27, F-28, F-29, F-31, F-32, F-46 |
 | Should | 15 | F-03, F-06, F-07, F-08, F-09, F-11, F-22, F-23, F-30, F-33, F-34, F-35, F-41, F-42, F-43 |
-| Could | 9 | F-12, F-15, F-36, F-37, F-38, F-39, F-40, F-44, F-45 |
-| Won't | 6 | F-47 – F-52 |
+| Could | 7 | F-12, F-15, F-36, F-37, F-38, F-39, F-44 |
+| Won't | 8 | F-40, F-45, F-47 – F-52 |
 | **Tổng** | **52** | |
 
 Cách xếp MoSCoW theo [S-RS Bước 4]: Must = luồng chính "xem bài → nộp → nhận verdict" + đăng nhập/phân quyền + khu Admin soạn bài; Should = thống kê, leaderboard, quản trị phụ; Could = bình luận; Won't = contest, realtime. Chưa có rubric giảng viên để đối chiếu (Q-01).
@@ -571,7 +574,9 @@ Cách xếp MoSCoW theo [S-RS Bước 4]: Must = luồng chính "xem bài → n�
 
 ### 3.5 Yêu cầu CSDL logic (domain model)
 
-#### 3.5.1 Sơ đồ lớp domain (dự kiến)
+#### 3.5.1 Sơ đồ lớp domain (theo code `BRIK.Domain`, cập nhật 2026-11-29)
+
+Sơ đồ dưới đây vẽ theo code thật trong `BRIK.Domain/` (Entities, Common, Enums, Events, ValueObjects). Ký hiệu `~` = `internal`; `$` = static. `ICodeRunner` thuộc Application, **chưa code**, giữ lại ở dạng `<<dự kiến>>` để thấy vị trí của nó.
 
 ```mermaid
 classDiagram
@@ -580,55 +585,89 @@ classDiagram
     <<abstract>>
     +int Id
     +DateTime CreatedAt
+    +bool IsTransient
     +IReadOnlyCollection~IDomainEvent~ DomainEvents
     #Raise(IDomainEvent e)
     +ClearDomainEvents()
   }
+  class IDomainEvent {
+    <<interface>>
+    +DateTime OccurredAt
+  }
+  class DomainException {
+    +string Code
+  }
   class User {
     +string UserName
     +string Email
-    -string PasswordHash
+    +string PasswordHash
     +Role Role
     +bool IsLocked
     +DateTime LockedUntil
-    +Register(userName, email, hash, role, now)$
-    +ChangePassword(newHash)
+    +int FailedLoginCount
+    +DateTime FailedLoginWindowStart
+    +bool IsAdmin
+    +Register(userName, email, passwordHash, now)$ User
+    +ChangePassword(newPasswordHash)
     +RegisterFailedLogin(now)
+    +RegisterSuccessfulLogin()
+    +IsTemporarilyLocked(now) bool
+    +CanSignIn(now) bool
     +Lock()
     +Unlock()
-    +ChangeRole(role)
+    +ChangeRole(newRole)
   }
   class Problem {
     +string Title
     +Slug Slug
+    ~string SlugValue
     +string Description
     +Difficulty Difficulty
     +string FunctionSignature
     +int TimeLimitMs
     +int MemoryLimitMb
     +ProblemStatus Status
-    +Create(...)$
-    +Update(...)
+    ~ICollection~TestCase~ TestCaseSet
+    ~ICollection~Tag~ TagSet
+    +IReadOnlyCollection~TestCase~ TestCases
+    +IReadOnlyCollection~TestCase~ SampleTests
+    +IReadOnlyCollection~Tag~ Tags
+    +bool IsPublished
+    +int SampleTestCount
+    +int HiddenTestCount
+    +bool HasRequiredTests
+    +Create(title, slug, description, difficulty, functionSignature, timeLimitMs, memoryLimitMb, now)$ Problem
+    +Update(title, slug, description, difficulty, functionSignature, timeLimitMs, memoryLimitMb)
     +Publish()
     +Archive()
-    +AddTestCase(input, expected, isHidden, now)
-    +UpdateTestCase(...)
-    +RemoveTestCase(id)
+    +FindTestCase(testCaseId) TestCase
+    +AddTestCase(input, expectedOutput, isHidden, order, now) TestCase
+    +UpdateTestCase(testCaseId, input, expectedOutput, isHidden, order)
+    +RemoveTestCase(testCaseId) TestCase
+    +HasTag(tagId) bool
+    +AddTag(tag)
+    +RemoveTag(tagId) bool
+    +SetTags(tags)
   }
   class TestCase {
     +int ProblemId
     +string Input
     +string ExpectedOutput
     +bool IsHidden
+    +bool IsSample
     +int Order
+    ~Create(problemId, input, expectedOutput, isHidden, order, now)$ TestCase
+    ~Update(input, expectedOutput, isHidden, order)
   }
   class Slug {
-    <<value object>>
+    <<value object, sealed>>
     +string Value
+    +Create(raw)$ Slug
+    +TryCreate(raw, out slug)$ bool
   }
   class Tag {
     +string Name
-    +Create(name)$
+    +Create(name, now)$ Tag
     +Rename(name)
   }
   class Submission {
@@ -646,10 +685,13 @@ classDiagram
     +string CompileOutput
     +DateTime JudgedAt
     +byte[] RowVersion
-    +Create(...)$
+    +bool IsCompleted
+    +bool IsAccepted
+    +bool CountsTowardStatistics
+    +Create(userId, problemId, language, kind, sourceCode, now)$ Submission
     +StartJudging()
     +Requeue()
-    +Complete(verdict, passed, total, runtimeMs, failedSampleOrder, compileOutput, now)
+    +Complete(verdict, passedTests, totalTests, runtimeMs, failedSampleOrder, compileOutput, now)
     +IsOwnedBy(userId) bool
   }
   class Comment {
@@ -658,24 +700,17 @@ classDiagram
     +int ParentId
     +string Body
     +bool IsDeleted
-    +Create(...)$
-    +Reply(...)
-    +Edit(body, now)
-    +Delete()
-  }
-  class CommentLike {
-    <<đề xuất>>
-    +int CommentId
-    +int UserId
-  }
-  class AuditLog {
-    <<đề xuất, Could>>
-    +int ActorId
-    +string Action
-    +string Target
+    +DateTime EditedAt
+    +bool IsReply
+    +Create(problemId, authorId, body, now)$ Comment
+    +Reply(authorId, body, now) Comment
+    +Edit(editorId, body, now)
+    +Delete(actorId, actorIsAdmin)
+    +IsAuthoredBy(userId) bool
+    +CanBeDeletedBy(userId, isAdmin) bool
   }
   class SubmissionJudgedEvent {
-    <<domain event>>
+    <<domain event, sealed>>
     +int SubmissionId
     +int UserId
     +int ProblemId
@@ -683,7 +718,7 @@ classDiagram
     +DateTime OccurredAt
   }
   class ICodeRunner {
-    <<interface>>
+    <<interface, dự kiến - Application>>
     +StartAsync()
   }
   BaseEntity <|-- User
@@ -692,17 +727,20 @@ classDiagram
   BaseEntity <|-- Tag
   BaseEntity <|-- Submission
   BaseEntity <|-- Comment
+  IDomainEvent <|.. SubmissionJudgedEvent
+  BaseEntity o-- "0..*" IDomainEvent
   Problem "1" *-- "0..*" TestCase : sở hữu
   Problem *-- Slug
-  Problem "0..*" -- "0..*" Tag : ProblemTags
+  Problem "0..*" o-- "0..*" Tag : ProblemTags (tham chiếu, ngoại lệ có chủ đích)
   User "1" <.. "0..*" Submission : UserId
   Problem "1" <.. "0..*" Submission : ProblemId
   Problem "1" <.. "0..*" Comment : ProblemId
   User "1" <.. "0..*" Comment : AuthorId
-  Comment "1" o-- "0..*" Comment : trả lời 1 cấp
-  Comment "1" o-- "0..*" CommentLike
+  Comment "1" <.. "0..*" Comment : ParentId (trả lời 1 cấp)
   Submission ..> SubmissionJudgedEvent : raise khi Kind = Submit
 ```
+
+**Không làm (đã chốt 2026-11-29):** `CommentLike` (F-40) và `AuditLog` (F-45) đã bị bỏ khỏi sơ đồ; Domain và CSDL không có các entity/bảng này. Thống kê cá nhân, điểm và leaderboard **tính trực tiếp từ bảng `Submissions`**, không có bảng/read model thống kê riêng (đóng phần "lưu trữ" của Q-03).
 
 Các kiểu liệt kê (enumeration) dùng trong domain:
 
@@ -714,22 +752,54 @@ Các kiểu liệt kê (enumeration) dùng trong domain:
 | `SubmissionStatus` | `Pending = 0`, `Running = 1`, `Completed = 2` |
 | `Verdict` | `Accepted = 1`, `WrongAnswer = 2`, `TimeLimitExceeded = 3`, `MemoryLimitExceeded = 4`, `RuntimeError = 5`, `CompilationError = 6`, `InternalError = 7` |
 | `Role` | `User = 1`, `Admin = 2` |
-| `ProblemStatus` | `Draft`, `Published`, `Archived` |
+| `ProblemStatus` | `Draft = 0`, `Published = 1`, `Archived = 2` (đã chốt 2026-11-29) |
 
-Ghi chú: các thuộc tính `Verdict`, `RuntimeMs`, `FailedSampleOrder`, `JudgedAt`, `LockedUntil`, `ParentId` là nullable (Mermaid không ký hiệu được `?`). `Submission`, `Problem`, `User`, `Comment`, `Tag` là aggregate root riêng; quan hệ giữa các aggregate chỉ bằng Id (`<..`). `ICodeRunner` thuộc Application, hiện thực ở Infrastructure (`LocalProcessCodeRunner`) [C §Kiến trúc]. Thống kê điểm có thể là bảng đọc riêng được cập nhật bởi handler `SubmissionJudgedEvent` [EF §ProblemReadStore] — chưa chốt, xem Q-03.
+Trạng thái khởi đầu có giá trị 0 (`ProblemStatus.Draft`, `SubmissionStatus.Pending`). Các enum còn lại bắt đầu từ 1, nên giá trị mặc định 0 bị `Guard.DefinedEnum` từ chối.
+
+Ghi chú:
+- Các thuộc tính `Verdict`, `RuntimeMs`, `FailedSampleOrder`, `JudgedAt`, `LockedUntil`, `FailedLoginWindowStart`, `ParentId`, `EditedAt` là nullable (Mermaid không ký hiệu được `?`).
+- `Submission`, `Problem`, `User`, `Comment`, `Tag` là aggregate root riêng. Quan hệ giữa các aggregate **chỉ bằng Id** (`<..`), **với một ngoại lệ có chủ đích: `Problem` giữ tham chiếu tới `Tag`** qua bảng nối `ProblemTags` (many-to-many). Lý do: `Tag` là dữ liệu tham chiếu (lookup) chỉ có `Name`; `Problem` chỉ *gắn/gỡ* tag, không bao giờ tạo hay sửa tag. `Problem.AddTag`/`SetTags` chỉ nhận Tag **đã lưu** (`Id ≠ 0`); tag transient bị từ chối với mã lỗi `Problem.TagNotPersisted`. Đổi tên tag chỉ qua dịch vụ quản lý tag (F-41) [`Problem.cs`, `docs/reviews/domain-layer-review.md` L1, M3].
+- `Problem.TestCases` trả **mọi** test (mẫu + ẩn), chỉ dành cho Admin và JudgeWorker; trang công khai dùng `Problem.SampleTests` (BR-19) [`Problem.cs`, review M1].
+- `TestCase.Create/Update` là `internal`: ngoài assembly Domain chỉ thêm/sửa/xóa test được qua method của `Problem`. `Problem.RemoveTestCase` trả về `TestCase` đã gỡ để repository xóa dòng tương ứng (EF6 không tự xóa orphan của quan hệ required) [review L2].
+- Invariant của `Problem` (BR-17, BR-18) chỉ đúng khi aggregate được nạp **đầy đủ** `TestCases` và `Tags` cho use case ghi (ràng buộc cho Infrastructure, review M2).
+- `PasswordHash` có getter `public` (Application cần đọc để gọi `IPasswordHasher.Verify`); không DTO nào được map trường này.
+- `ICodeRunner` thuộc Application, hiện thực ở Infrastructure (`LocalProcessCodeRunner`) [C §Kiến trúc] — chưa code.
+- Thống kê/điểm **không** có bảng đọc riêng; tính trực tiếp từ `Submissions` (đã chốt 2026-11-29, đóng phần lưu trữ của Q-03).
+- Luật cần dữ liệu ngoài aggregate nằm ở Application, không ở entity: BR-01/BR-02 (unique, kèm unique index), BR-06 (bài Published), BR-07 (rate limit), BR-14 (đã AC mới bình luận), GĐ-18 (Admin không tự khóa/hạ quyền) [XML doc trong `BRIK.Domain/Entities`].
 
 #### 3.5.2 Bảng thực thể
 
-| Entity / Aggregate | Thuộc tính chính (độ dài) | Invariant | Nguồn |
-|---|---|---|---|
-| `User` (root) | UserName (≤ 50, unique), Email (≤ 256, unique), PasswordHash (`v1.<iter>.<salt>.<key>`), Role, IsLocked, LockedUntil | Role chỉ đổi qua `ChangeRole`; PasswordHash không bao giờ là plaintext; ≥ 5 sai/15 phút → `LockedUntil = now + 15'` | [EF §Chuỗi, §Index], [SEC §3, §5] |
-| `Problem` (root) | Title (≤ 200), Slug (≤ 100, unique), Description (max), Difficulty, FunctionSignature (JSON ≤ 2000), TimeLimitMs, MemoryLimitMb, Status, TagSet | Chỉ Publish khi ≥ 1 test mẫu và ≥ 1 test ẩn (GĐ-08); chuyển trạng thái theo BR-17; TimeLimitMs > 0, MemoryLimitMb > 0 | [EF §Configurations], [CAT §Problem] |
-| `TestCase` (thuộc Problem) | ProblemId, Input (max), ExpectedOutput (max), IsHidden, Order | (ProblemId, Order) unique; chỉ thay đổi qua method của `Problem` | [EF §TestCaseConfiguration] |
-| `Tag` (root) | Name (unique) | Name không rỗng | [EF §DbSeeder] |
-| `Submission` (root) | UserId, ProblemId, Language, Kind, SourceCode (≤ 65.536 ký tự), Status, Verdict, PassedTests, TotalTests, RuntimeMs, FailedSampleOrder, CompileOutput (≤ 4000), JudgedAt, RowVersion | BR-04, BR-05, BR-08, BR-09; index (UserId, CreatedAt), (ProblemId, Verdict), (Status, Id) | [CT §2], [EF §SubmissionConfiguration] |
-| `Comment` (root) | ProblemId, AuthorId, ParentId, Body (GĐ-17), IsDeleted | BR-14, BR-15, BR-16 | [R §Tính năng]; độ dài: GĐ-17 |
-| `CommentLike` [ĐX] | CommentId, UserId | (CommentId, UserId) unique (GĐ-16) | GĐ-16 |
-| `AuditLog` [ĐX] | ActorId, Action, Target, CreatedAt | Chỉ thêm, không sửa/xóa | [TM §Repudiation] |
+Cột "Hiện trạng": **Code** = đã có trong `BRIK.Domain`; ràng buộc unique/index là cấu hình EF ở Infrastructure, **chưa code**.
+
+| Entity / Aggregate | Thuộc tính chính (độ dài) | Invariant (kiểm trong Domain) | Hiện trạng | Nguồn |
+|---|---|---|---|---|
+| `User` (root) | UserName (≤ 50, trim, unique), Email (≤ 256, trim + chữ thường, unique), PasswordHash (≤ 512, `v1.<iter>.<salt>.<key>`), Role, IsLocked, LockedUntil, FailedLoginCount, FailedLoginWindowStart | `Register` luôn gán `Role = User` (không có tham số role, BR-21); Role chỉ đổi qua `ChangeRole`; PasswordHash không bao giờ là plaintext; lần sai thứ 5 trong cửa sổ 15 phút → `LockedUntil = now + 15'`, đặt lại bộ đếm; lần sai khi đang bị khóa tạm bị bỏ qua (không kéo dài khóa); `Unlock` xóa cả khóa Admin lẫn khóa tạm | Code | [EF §Chuỗi, §Index], [SEC §3, §5], `User.cs` |
+| `Problem` (root) | Title (≤ 200, trim), Slug (value object, ≤ 100, unique), Description (Markdown, max, không rỗng), Difficulty, FunctionSignature (JSON ≤ 2000), TimeLimitMs (1–10.000, mặc định 2000), MemoryLimitMb (1–1.024, mặc định 256), Status, Tags (qua `ProblemTags`) | Tạo mới luôn Draft; chuyển trạng thái theo BR-17 (Archived là trạng thái cuối); Publish cần ≥ 1 test mẫu và ≥ 1 test ẩn; khi Published, thêm/sửa/xóa test không được làm mất điều kiện này (GĐ-08); `Update` cho phép ở mọi trạng thái; chỉ gắn Tag đã lưu | Code | [EF §Configurations], [CAT §Problem], `Problem.cs`; giới hạn: đã chốt 2026-11-29 |
+| `TestCase` (thuộc Problem) | ProblemId, Input (max), ExpectedOutput (max), IsHidden, Order (≥ 1) | Input và ExpectedOutput không rỗng/không chỉ khoảng trắng, lưu nguyên văn, không giới hạn độ dài riêng; (ProblemId, Order) unique (BR-18); chỉ thay đổi qua method của `Problem` | Code (unique index: chưa) | [EF §TestCaseConfiguration], `TestCase.cs`; đã chốt 2026-11-29 |
+| `Tag` (root) | Name (≤ 50, trim, unique) | Name không rỗng | Code (unique index: chưa) | [EF §DbSeeder], `Tag.cs`; độ dài: đã chốt 2026-11-29 |
+| `Submission` (root) | UserId, ProblemId, Language, Kind, SourceCode (≤ 65.536 ký tự), Status, Verdict, PassedTests, TotalTests, RuntimeMs, FailedSampleOrder, CompileOutput (cắt còn ≤ 4000, không cắt đôi cặp surrogate), JudgedAt, RowVersion | BR-04, BR-05, BR-08, BR-09 (mở rộng), BR-10, BR-12; `IsOwnedBy(0)` luôn false; index (UserId, CreatedAt), (ProblemId, Verdict), (Status, Id) | Code (index, RowVersion mapping: chưa) | [CT §2], [EF §SubmissionConfiguration], `Submission.cs` |
+| `Comment` (root) | ProblemId, AuthorId, ParentId, Body (≤ 2000, trim, văn bản thuần), IsDeleted, EditedAt | BR-15 (`Reply` chỉ trên bình luận gốc đã lưu, chưa xóa; reply kế thừa ProblemId); BR-16 (`Edit` chỉ tác giả, ghi `EditedAt`; `Delete` là xóa mềm bởi tác giả hoặc Admin, gọi lại là no-op; không sửa/trả lời bình luận đã xóa); BR-14 kiểm ở Application | Code | [R §Tính năng], `Comment.cs`; độ dài: đã chốt 2026-11-29 |
+| ~~`CommentLike`~~ | — | — | **Không làm** (F-40 Won't, đã chốt 2026-11-29) | Quyết định người dùng |
+| ~~`AuditLog`~~ | — | — | **Không làm** (F-45 Won't, đã chốt 2026-11-29) | Quyết định người dùng |
+
+**Bảng CSDL (đã chốt 2026-11-29): 7 bảng** — `Users`, `Problems`, `TestCases`, `Tags`, `ProblemTags`, `Submissions`, `Comments`. Không có bảng thống kê, like hay audit log. (Bảng `__MigrationHistory` do EF6 tự sinh, không tính.) Mapping EF và migration: **chưa code** (Infrastructure).
+
+**Mã lỗi Domain** (`DomainErrorCodes`, `DomainException.Code`; Application dịch sang thông báo tiếng Việt, không bao giờ hiện mã thô cho người dùng):
+
+| Mã | Khi nào | Thông báo dự kiến trên giao diện |
+|---|---|---|
+| `Field.Required` / `Field.TooLong` / `Field.OutOfRange` / `Field.Invalid` | Trường rỗng, quá dài, ngoài khoảng, enum/Id không hợp lệ | Lỗi cạnh trường (Validation Controls bắt trước; đây là lưới an toàn cuối) |
+| `Slug.Invalid` | Slug sai định dạng hoặc > 100 | "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" |
+| `User.EmailInvalid` | Email sai cấu trúc tối thiểu | "Email không hợp lệ" |
+| `Problem.InvalidTransition` | Publish khi không phải Draft; Archive khi không phải Published | "Không thể chuyển trạng thái" |
+| `Problem.PublishRequiresTests` | Publish khi thiếu test mẫu hoặc test ẩn | "Bài cần ít nhất 1 test mẫu và 1 test ẩn để xuất bản" |
+| `Problem.PublishedRequiresTests` | Sửa/xóa test làm bài Published mất test mẫu hoặc test ẩn cuối cùng | "Bài đã xuất bản cần ít nhất 1 test mẫu và 1 test ẩn" |
+| `TestCase.OrderDuplicate` | Order trùng trong bài | "Thứ tự đã tồn tại" |
+| `TestCase.NotFound` | Id test không thuộc bài | `/NotFound.aspx` |
+| `Problem.TagNotPersisted` | Gắn Tag chưa lưu vào bài | Lỗi lập trình (không do người dùng gây ra) → trang lỗi chung |
+| `Submission.InvalidTransition` | Sai máy trạng thái BR-08 | Chỉ xảy ra ở JudgeWorker (log) |
+| `Submission.InvalidResult` | Kết quả chấm vi phạm BR-09 | Chỉ xảy ra ở JudgeWorker; JudgeService kết thúc bằng IE 0/0 (BR-09) |
+| `Comment.ReplyDepth` / `Comment.Deleted` / `Comment.NotAuthor` | Trả lời một trả lời; sửa/trả lời bình luận đã xóa; không phải tác giả/Admin | "Chỉ trả lời được bình luận gốc" / "Bình luận đã bị xóa" / `/NotFound.aspx` (IDOR, NF-24) |
 
 #### 3.5.3 Business rules
 
@@ -737,23 +807,26 @@ Ghi chú: các thuộc tính `Verdict`, `RuntimeMs`, `FailedSampleOrder`, `Judge
 |---|---|---|
 | BR-01 | `Problem.Slug` duy nhất | [EF §Index] |
 | BR-02 | `User.UserName` và `User.Email` duy nhất | [EF §Index] |
-| BR-03 | Độ dài tối đa: Title 200, Slug 100, Email 256, UserName 50, FunctionSignature 2000, CompileOutput 4000 | [EF §Chuỗi], [EF §Configurations] |
+| BR-03 | Độ dài tối đa: Title 200, Slug 100, Email 256, UserName 50, PasswordHash 512, FunctionSignature 2000, CompileOutput 4000 (cắt bớt, không báo lỗi), Tag.Name 50, Comment.Body 2000. TestCase.Input/ExpectedOutput không giới hạn riêng (chỉ bị chặn bởi giới hạn request 1 MB, NF-33) | [EF §Chuỗi], [EF §Configurations]; Tag/Comment/TestCase: đã chốt 2026-11-29; PasswordHash: `User.cs` |
+| BR-03a | Slug: chỉ `a-z`, `0-9` và dấu `-` đơn ở giữa (không ở đầu/cuối, không hai dấu liên tiếp); hệ thống tự trim và chuyển chữ thường trước khi kiểm tra; ≤ 100 ký tự; Admin tự nhập, hệ thống không tự sinh từ tiêu đề | Đã chốt 2026-11-29 (đóng GĐ-06); `Slug.cs` |
+| BR-03b | `TimeLimitMs` ∈ [1, 10.000], mặc định 2000; `MemoryLimitMb` ∈ [1, 1.024], mặc định 256 | Đã chốt 2026-11-29 (đóng Q-14, GĐ-07); `Problem.cs` |
+| BR-03c | `TestCase.Input` và `TestCase.ExpectedOutput` không được rỗng hoặc chỉ gồm khoảng trắng; lưu nguyên văn (không trim) | Đã chốt 2026-11-29 (đóng Q-15); `TestCase.cs` |
 | BR-04 | `SourceCode` không rỗng và ≤ `Submission.MaxSourceLength` = 65.536 ký tự | [CT §2]; đơn vị: GĐ-29 |
 | BR-05 | `Language` ∈ {CSharp, Python, Cpp} | [CT §2], [R §Giới thiệu] |
 | BR-06 | Chỉ nộp/chạy thử được trên bài `Published` | [CT §5 `IsPublishedAsync`] |
 | BR-07 | Mỗi user tối đa 5 lần gửi (Run + Submit) trong 1 phút | [CT §5]; phạm vi tính: GĐ-15 |
 | BR-08 | Máy trạng thái Submission: `Pending → Running` (`StartJudging`), `Running → Pending` (`Requeue`, chỉ khi worker khởi động lại), `Running → Completed` (`Complete`). `Completed` là trạng thái cuối | [CT §2] |
-| BR-09 | `0 ≤ PassedTests ≤ TotalTests`; Accepted ⇔ `PassedTests = TotalTests` | [CT §2 `Complete`] |
+| BR-09 | Tính nhất quán của kết quả chấm, kiểm trong `Submission.Complete` (đã chốt 2026-11-29): (1) `0 ≤ PassedTests ≤ TotalTests`; `RuntimeMs` (nếu có) ≥ 0; `FailedSampleOrder` (nếu có) ≥ 1. (2) Accepted ⇔ `PassedTests = TotalTests > 0`, và Accepted không có `FailedSampleOrder`. (3) WA/TLE/MLE/RE ⇒ `PassedTests < TotalTests`. (4) CE ⇒ `PassedTests = 0`. (5) CE và IE không có `FailedSampleOrder`. Vi phạm → `DomainException(Submission.InvalidResult)`. **JudgeService phải bắt lỗi này** (và lỗi khác khi gọi `Complete`), ghi log, rồi kết thúc submission bằng `InternalError` với `PassedTests = 0`, `TotalTests = 0`, không runtime, không `FailedSampleOrder` — tổ hợp này luôn hợp lệ, nên submission không bị kẹt ở `Running` và không lặp requeue vô hạn | [CT §2 `Complete`], `Submission.cs`; [review L4]; đã chốt 2026-11-29 |
 | BR-10 | Chỉ `Kind = Submit` phát `SubmissionJudgedEvent` và được tính vào thống kê, điểm, tỉ lệ AC, Đã giải/Đã thử | [CT §2], [R §Tính năng "không tính vào thống kê"] |
 | BR-11 | Thứ tự verdict: compile lỗi → CE; với mỗi test theo `Order`: hết giờ → TLE; exit ≠ 0 và đỉnh RAM ≥ 90% giới hạn → MLE; exit ≠ 0 → RE; output bị cắt → WA; output khác sau chuẩn hóa → WA; hết test → AC; exception không lường trước → IE | [SBX §Thuật toán phân loại verdict] |
 | BR-12 | Dừng ở test sai đầu tiên. `FailedSampleOrder` chỉ có giá trị khi test sai là test mẫu; không bao giờ trả input/expected của test ẩn | [SBX §Quyết định thiết kế], [CT §2] |
 | BR-13 | Điểm: Easy 1, Medium 2, Hard 3; mỗi bài cộng một lần/user; hòa điểm xếp theo thời điểm đạt điểm sớm hơn | [R §Tính năng]; một lần + tie-break: GĐ-13 |
 | BR-14 | Chỉ user có ≥ 1 Submit Accepted của bài mới được viết bình luận/trả lời trong bài đó | [R §Tính năng] |
 | BR-15 | Trả lời chỉ 1 cấp: `ParentId` (nếu có) phải trỏ tới bình luận gốc của cùng bài | [R §Tính năng] |
-| BR-16 | Chỉ tác giả sửa/xóa bình luận của mình; Admin xóa được mọi bình luận | [R §Tính năng] |
-| BR-17 | Vòng đời bài: Draft → Published → Archived. Publish yêu cầu ≥ 1 test mẫu và ≥ 1 test ẩn | [R §Tính năng (Admin)]; invariant: GĐ-08 |
+| BR-16 | Chỉ tác giả sửa/xóa bình luận của mình; Admin xóa được mọi bình luận (Admin không sửa được bình luận người khác). Xóa là xóa mềm (`IsDeleted`); sửa ghi `EditedAt` | [R §Tính năng]; `Comment.cs` |
+| BR-17 | Vòng đời bài: Draft → Published → Archived (`Draft = 0`, `Published = 1`, `Archived = 2`). Chỉ hai chuyển trạng thái hợp lệ: `Publish()` (Draft → Published) và `Archive()` (Published → Archived). **Archived là trạng thái cuối, không mở lại** (không có Archived → Published/Draft, không có Published → Draft). Publish yêu cầu ≥ 1 test mẫu và ≥ 1 test ẩn. Sửa nội dung bài (`Update`) được ở mọi trạng thái | [R §Tính năng (Admin)]; invariant: GĐ-08; vòng đời: đã chốt 2026-11-29; `Problem.cs` |
 | BR-18 | `TestCase.Order` duy nhất trong một bài | [EF §TestCaseConfiguration] |
-| BR-19 | Test ẩn chỉ Admin và JudgeWorker đọc được | [R §Bảo mật] |
+| BR-19 | Test ẩn chỉ Admin và JudgeWorker đọc được. Trong Domain: trang/DTO công khai chỉ được dùng `Problem.SampleTests` (chỉ test mẫu, theo `Order`); `Problem.TestCases` gồm **cả test ẩn**, chỉ dành cho use case Admin (UC-12) và JudgeWorker (UC-07). Truy vấn đọc cho trang công khai nên project chỉ các test `IsHidden = false`, không nạp test ẩn lên web | [R §Bảo mật]; `Problem.cs`; [review M1] |
 | BR-20 | ≥ 5 lần đăng nhập sai trong 15 phút → khóa tạm 15 phút; ≤ 20 lần thử/phút/IP | [SEC §5] |
 | BR-21 | Role chỉ gán phía server; đăng ký mới luôn `Role = User` | [TM §EoP] |
 | BR-22 | Timeout thực tế mỗi test = `TimeLimitMs + Judge:ExecOverheadMs` (200 ms); CPU time backstop = `TimeLimitMs + 1000 ms`; RAM = `MemoryLimitMb` của bài | [SBX §Cài đặt], [JI §7] |
@@ -798,7 +871,7 @@ Ghi chú: các thuộc tính `Verdict`, `RuntimeMs`, `FailedSampleOrder`, `Judge
 | A06 Vulnerable and Outdated Components | Nguồn chưa nêu yêu cầu | Q-26 |
 | A07 Identification and Authentication Failures | Rate limit, khóa tạm, session fixation, cookie flags | F-08, NF-21, NF-35 |
 | A08 Software and Data Integrity Failures | ViewState MAC, EventValidation, ACL khóa toolchain | NF-22, NF-29 |
-| A09 Security Logging and Monitoring Failures | `Application_Error` ghi log (không log mật khẩu/cookie/SourceCode), audit log Admin | NF-17, F-45 |
+| A09 Security Logging and Monitoring Failures | `Application_Error` ghi log (không log mật khẩu/cookie/SourceCode); không có audit log Admin (F-45 Won't, ghi vào hạn chế) | NF-17 |
 | A10 Server-Side Request Forgery | Process con không có mạng (firewall) | NF-29 |
 | Quy định môn học (ràng buộc kỹ thuật Web Forms, OOP) | Xem DC-03, DC-20 | DC-03, DC-20, NF-41 |
 
@@ -1026,7 +1099,7 @@ flowchart LR
 | Kích hoạt | Vòng poll 1 s thấy submission `Pending` |
 | Luồng chính | 1. `ClaimPendingAsync(số slot trống)`: `StartJudging()` + RowVersion → `Running`. 2. Mỗi job: tạo DI scope, thuê slot `slots\N`, dọn slot. 3. `ICodeTemplateGenerator` ghép code người dùng + driver. 4. C#/C++: compile dưới `brik-runner` trong Job (1 GB, 8 process, 20 s). 5. Với mỗi test theo `Order` (Run: chỉ test mẫu): chạy dưới `brik-runner`, Job (RAM bài, 1 process, CPU backstop), wall-clock = `TimeLimitMs + 200 ms`, đọc output ≤ 1 MB. 6. Chuẩn hóa và so sánh output (BR-23); dừng ở test sai đầu tiên. 7. `Submission.Complete(verdict, …)`, lưu; Kind = Submit → `SubmissionJudgedEvent` cập nhật thống kê (F-35). 8. Dọn slot, trả slot trong `finally` |
 | Luồng thay thế | A1 (bước 1): worker khác claim trước (xung đột RowVersion) → bỏ qua submission đó. A2: không có slot trống → chờ vòng poll sau. A3: chưa cấu hình runner → chạy DEMO MODE (UC-14) |
-| Ngoại lệ | E1: compile thất bại → CE, `CompileOutput` cắt ≤ 4 KB, bỏ đường dẫn. E2: hết giờ → `TerminateJobObject`, TLE. E3: exit ≠ 0, đỉnh RAM ≥ 90% → MLE. E4: exit ≠ 0 → RE. E5: output bị cắt hoặc khác → WA, ghi `FailedSampleOrder` nếu là test mẫu. E6: gán Job thất bại hoặc exception bất kỳ → kill process, IE, log; worker tiếp tục |
+| Ngoại lệ | E1: compile thất bại → CE, `CompileOutput` cắt ≤ 4 KB, bỏ đường dẫn. E2: hết giờ → `TerminateJobObject`, TLE. E3: exit ≠ 0, đỉnh RAM ≥ 90% → MLE. E4: exit ≠ 0 → RE. E5: output bị cắt hoặc khác → WA, ghi `FailedSampleOrder` nếu là test mẫu. E6: gán Job thất bại hoặc exception bất kỳ → kill process, IE, log; worker tiếp tục. E7: `Submission.Complete` ném `DomainException(Submission.InvalidResult)` vì kết quả không nhất quán (BR-09) → JudgeService ghi log rồi gọi lại `Complete(InternalError, 0, 0, null, null, null, now)`; submission thành `Completed`/IE, không kẹt ở `Running` |
 | Hậu điều kiện | Submission `Completed` với đúng một verdict; slot sạch |
 | Business rule | BR-08, BR-09, BR-10, BR-11, BR-12, BR-22, BR-23 |
 | Yêu cầu liên quan | F-24, F-25, F-26, F-35, NF-06, NF-10, NF-11, NF-12, NF-14, NF-15, NF-16, NF-27 – NF-30 |
@@ -1077,10 +1150,10 @@ flowchart LR
 | Kích hoạt | Nút **Tạo bài** / liên kết **Sửa** trên `/Admin/Problems.aspx` |
 | Luồng chính | 1. Mở trang. 2. Nhập tiêu đề, slug, đề Markdown, độ khó, tag, chữ ký hàm, time limit, memory limit. 3. Bấm **Lưu**. 4. Service kiểm tra role, validate, kiểm tra slug duy nhất. 5. Tạo `Problem` (Draft) hoặc gọi `Update`. 6. Quay về `/Admin/Problems.aspx` với thông báo "Đã lưu" |
 | Luồng thay thế | A1 (bước 2): để trống time/memory limit → dùng mặc định 2000 ms / 256 MB (GĐ-07) |
-| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng → "Slug chỉ gồm a-z, 0-9 và dấu -" (GĐ-06). E3: time/memory limit ≤ 0 hoặc ngoài khoảng (Q-14) → lỗi cạnh trường. E4: chữ ký hàm không hợp lệ → "Chữ ký hàm không hợp lệ" (Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → `/Account/Login.aspx` |
+| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng (BR-03a) → "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" (GĐ-06). E3: time limit ngoài 1–10.000 ms hoặc memory limit ngoài 1–1.024 MB (BR-03b) → lỗi cạnh trường. E4: chữ ký hàm không hợp lệ → "Chữ ký hàm không hợp lệ" (Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → `/Account/Login.aspx` |
 | Hậu điều kiện | Problem được lưu, trạng thái không đổi khi sửa |
-| Business rule | BR-01, BR-03 |
-| Yêu cầu liên quan | F-17, F-16, NF-25, F-45 |
+| Business rule | BR-01, BR-03, BR-03a, BR-03b |
+| Yêu cầu liên quan | F-17, F-16, NF-25 |
 
 ##### UC-11 Đổi trạng thái bài
 
@@ -1094,7 +1167,7 @@ flowchart LR
 | Kích hoạt | Nút **Xuất bản** hoặc **Lưu trữ** |
 | Luồng chính | 1. Bấm nút trên dòng bài. 2. Service kiểm tra role, nạp Problem theo `CommandArgument`. 3. Gọi `Publish()` hoặc `Archive()`. 4. Lưu, danh sách cập nhật nhãn trạng thái, hiện thông báo thành công |
 | Luồng thay thế | — |
-| Ngoại lệ | E1: Publish khi thiếu test mẫu hoặc test ẩn → "Bài cần ít nhất 1 test mẫu và 1 test ẩn để xuất bản" (GĐ-08). E2: chuyển trạng thái không hợp lệ (Archived → Published…) → "Không thể chuyển trạng thái" (Q-07). E3: `CommandArgument` bị sửa thành Id không tồn tại → `/NotFound.aspx` |
+| Ngoại lệ | E1: Publish khi thiếu test mẫu hoặc test ẩn → "Bài cần ít nhất 1 test mẫu và 1 test ẩn để xuất bản" (GĐ-08). E2: chuyển trạng thái không hợp lệ (Archived → Published, Archived → Archived, Draft → Archived…) → "Không thể chuyển trạng thái" (`Problem.InvalidTransition`; Archived là trạng thái cuối, đã chốt 2026-11-29). E3: `CommandArgument` bị sửa thành Id không tồn tại → `/NotFound.aspx` |
 | Hậu điều kiện | Trạng thái mới; bài Published xuất hiện ở UC-04 |
 | Business rule | BR-17 |
 | Yêu cầu liên quan | F-18, F-16, NF-25 |
@@ -1111,9 +1184,9 @@ flowchart LR
 | Kích hoạt | Liên kết **Test case** trên `/Admin/Problems.aspx` |
 | Luồng chính | 1. Mở trang, thấy danh sách test theo `Order` với nhãn Mẫu/Ẩn. 2. Nhập input, expected output, Order, chọn "Ẩn" nếu cần, bấm **Thêm**. 3. Service gọi `Problem.AddTestCase(...)`, lưu. 4. Sửa: bấm **Sửa**, đổi nội dung, **Lưu**. 5. Xóa: bấm **Xóa** (xác nhận) |
 | Luồng thay thế | — |
-| Ngoại lệ | E1: Order trùng → "Thứ tự đã tồn tại". E2: input hoặc expected rỗng → lỗi cạnh trường (expected rỗng: Q-15). E3: tổng request > 1 MB → trang lỗi, không lưu (GĐ-28). E4: xóa test làm bài Published vi phạm BR-17 → "Bài đã xuất bản cần ít nhất 1 test mẫu và 1 test ẩn" (GĐ-08). E5: `problemId` không tồn tại hoặc Id test không thuộc bài → `/NotFound.aspx` |
+| Ngoại lệ | E1: Order trùng → "Thứ tự đã tồn tại". E2: input hoặc expected rỗng/chỉ khoảng trắng → lỗi cạnh trường (BR-03c, đã chốt 2026-11-29). E3: tổng request > 1 MB → trang lỗi, không lưu (GĐ-28; không có giới hạn riêng mỗi test). E4: xóa test làm bài Published vi phạm BR-17 → "Bài đã xuất bản cần ít nhất 1 test mẫu và 1 test ẩn" (GĐ-08). E5: `problemId` không tồn tại hoặc Id test không thuộc bài → `/NotFound.aspx` |
 | Hậu điều kiện | Bộ test cập nhật; submission sau đó dùng bộ test mới (chấm lại bài cũ: Q-19) |
-| Business rule | BR-17, BR-18, BR-19 |
+| Business rule | BR-03c, BR-17, BR-18, BR-19 |
 | Yêu cầu liên quan | F-19, F-20, NF-25, NF-33 |
 
 ##### UC-13 Truy cập trang được bảo vệ
@@ -1225,19 +1298,19 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 | F-30 | T | `SubmissionQueriesTests.FasterThanPercent_*` |
 | F-31 | T, D | `SubmissionTests.Requeue_*`; `SqlJudgeQueueTests.RequeueRunning_*`; demo tắt/bật worker |
 | F-32 | D, I | Chạy worker không có `Judge:RunnerUser`, đọc console; rà code khởi động |
-| F-33 | T, D | `StatisticsHandlerTests.*`; checklist hồ sơ |
+| F-33 | T, D | `AccountQueriesTests.Statistics_*` (`Category=Database`, chỉ tính Submit); checklist hồ sơ |
 | F-34 | T, D | `LeaderboardQueriesTests.Points_CountOncePerProblem`, `_TieBreak`; checklist |
 | F-35 | T | `SubmissionTests.Complete_Submit_RaisesJudgedEvent` |
 | F-36 | D | Checklist comments #Xem |
 | F-37 | T, D | `CommentServiceTests.Post_NotSolved_Forbidden` |
 | F-38 | T | `CommentTests.Reply_ToReply_Throws` |
 | F-39 | T, D | `CommentServiceTests.Delete_OtherUsersComment_NotFound`; checklist sửa `CommandArgument` |
-| F-40 | T | `CommentServiceTests.Like_Toggle` |
+| F-40 | — | Won't (đã chốt 2026-11-29): không kiểm chứng |
 | F-41 | T, D | `TagAdminServiceTests.Create_Duplicate_Conflict`; checklist |
 | F-42 | T, D | `UserAdminServiceTests.ChangeRole_Self_Fails`, `Lock_*`; checklist |
 | F-43 | D | Checklist admin #Submissions |
 | F-44 | T | `CommentServiceTests.AdminDelete_AnyComment` |
-| F-45 | T, I | `AuditLoggerTests`; rà mọi service Admin có ghi audit |
+| F-45 | — | Won't (đã chốt 2026-11-29): không kiểm chứng |
 | F-46 | T, D | `DbSeederTests.Seed_Twice_NoDuplicates` (`Category=Database`); demo `Update-Database` |
 | F-47 – F-52 | — | Won't: không kiểm chứng trong phiên bản này |
 
@@ -1258,7 +1331,7 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 | NF-11 | I, T | Rà `App.config`; `SlotPoolTests` |
 | NF-12 | I, T | Rà `LocalSandboxSession`; `Category=Judge` compile treo → CE/IE sau 20 s |
 | NF-13 | T | `ProblemQueriesTests.Search_CapsAt100` |
-| NF-14 | T, D | `JudgeServiceTests.RunnerThrows_InternalError`; demo bộ code "độc hại" |
+| NF-14 | T, D | `JudgeServiceTests.RunnerThrows_InternalError`, `JudgeServiceTests.InconsistentResult_FallsBackToInternalError` (BR-09); demo bộ code "độc hại" |
 | NF-15 | T | `SqlJudgeQueueTests.TwoWorkers_NoDoubleClaim` (`Category=Database`) |
 | NF-16 | T, I | `SlotPoolTests`; rà `finally` |
 | NF-17 | T, I | Checklist error page; rà `customErrors` |
@@ -1295,7 +1368,7 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 
 ### Phụ lục A. Giả định & phụ thuộc
 
-Mọi giả định đều có trạng thái **Chờ xác nhận**.
+Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (người dùng đã xác nhận). "Đã hiện thực ở Domain" nghĩa là code `BRIK.Domain` đã làm theo giả định, nhưng người dùng chưa xác nhận rõ.
 
 | Mã | Giả định | Lý do / nguồn gợi ý | Ảnh hưởng | Trạng thái |
 |---|---|---|---|---|
@@ -1304,9 +1377,9 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 | GĐ-03 | Mọi đăng nhập thất bại (sai mật khẩu, khóa tạm, bị Admin khóa) hiện cùng một thông báo chung | [SEC §2 "thông báo chung"] | F-02, F-08, F-09 | Chờ xác nhận |
 | GĐ-04 | Phiên đang mở của user bị khóa bị hủy ở request kế tiếp (kiểm tra trạng thái khóa mỗi request hoặc theo chu kỳ ngắn) | [CAT §Account] | F-09, F-42 | Chờ xác nhận |
 | GĐ-05 | Hồ sơ hiển thị: tên đăng nhập, email, tổng điểm, số bài AC theo Easy/Medium/Hard, tỉ lệ AC cá nhân (= Submit AC / tổng Submit); thống kê cá nhân nằm trên `/Account/Profile.aspx` | [CAT §Account]; README chỉ nói "thống kê cá nhân" | F-06, F-33 | Chờ xác nhận |
-| GĐ-06 | Slug chỉ gồm `a-z`, `0-9`, `-`, dài ≤ 100 | [TPL BR-01], [EF] | F-17 | Chờ xác nhận |
-| GĐ-07 | Time limit mặc định 2000 ms, memory limit mặc định 256 MB | Seeder "Two Sum" [EF], [CAT §NFR] | F-17, BR-22 | Chờ xác nhận |
-| GĐ-08 | Chỉ Publish được khi có ≥ 1 test mẫu và ≥ 1 test ẩn; khi bài đã Published thì không cho xóa test làm vi phạm điều này | [CAT §Problem], [S-RS Bước 6]; README chỉ nói "khai báo test mẫu và test ẩn" | F-18, F-19, BR-17 | Chờ xác nhận |
+| GĐ-06 | Slug chỉ gồm `a-z`, `0-9` và `-` đơn ở giữa (không ở đầu/cuối, không liên tiếp), tự trim + chuyển chữ thường, dài ≤ 100; Admin tự nhập, không tự sinh | [TPL BR-01], [EF]; quyết định người dùng | F-17, BR-03a | **Đã chốt 2026-11-29** |
+| GĐ-07 | Time limit mặc định 2000 ms (khoảng 1–10.000), memory limit mặc định 256 MB (khoảng 1–1.024) | Seeder "Two Sum" [EF], [CAT §NFR]; quyết định người dùng | F-17, BR-03b, BR-22 | **Đã chốt 2026-11-29** |
+| GĐ-08 | Chỉ Publish được khi có ≥ 1 test mẫu và ≥ 1 test ẩn; khi bài đã Published thì không cho xóa/sửa test làm vi phạm điều này | [CAT §Problem], [S-RS Bước 6]; README chỉ nói "khai báo test mẫu và test ẩn" | F-18, F-19, BR-17 | Chờ xác nhận (đã hiện thực ở Domain) |
 | GĐ-09 | Bài Draft/Archived: không hiện trong danh sách, `Detail.aspx` trả NotFound cho non-Admin, không nộp được; submission cũ vẫn xem được; điểm đã đạt vẫn giữ | Nguồn không nêu | F-13, F-18, F-34 | Chờ xác nhận |
 | GĐ-10 | "Ghi nhớ đăng nhập" giữ cookie 14 ngày; "Đã thử" = có ≥ 1 Submit chưa AC (Run không tính) | [SEC §2]; định nghĩa "Đã thử" không có trong nguồn | F-03, F-11 | Chờ xác nhận |
 | GĐ-11 | % nhanh hơn = tỉ lệ các Submit Accepted **khác** cùng bài, cùng ngôn ngữ có `RuntimeMs` lớn hơn bài này | [R §Tính năng] chỉ nói "các bài nộp khác cùng ngôn ngữ" | F-30 | Chờ xác nhận |
@@ -1314,8 +1387,8 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 | GĐ-13 | Điểm mỗi bài cộng một lần ở lần Submit AC đầu tiên; hòa điểm xếp theo thời điểm đạt tổng điểm sớm hơn | [CAT §Thống kê] | F-34, BR-13 | Chờ xác nhận |
 | GĐ-14 | Chạy thử cũng tạo `Submission(Kind = Run)`, chuyển tới `/Submissions/Detail.aspx?id=`; lịch sử hiển thị cả Run và Submit với cột "Loại" | [SBX "dùng chung pipeline"], [CT §5]; nơi hiển thị không có trong nguồn | F-22, F-29 | Chờ xác nhận |
 | GĐ-15 | Rate limit 5 lần/phút tính chung Run và Submit | [CT §5 `CountSinceAsync` đếm mọi submission] | F-23, BR-07 | Chờ xác nhận |
-| GĐ-16 | Mỗi user like một bình luận tối đa 1 lần; bấm lại để bỏ like | Nguồn chỉ nói "like" | F-40 | Chờ xác nhận |
-| GĐ-17 | Nội dung bình luận không rỗng, ≤ 2000 ký tự, văn bản thuần (không Markdown) | Nguồn không nêu | F-37 | Chờ xác nhận |
+| GĐ-16 | ~~Mỗi user like một bình luận tối đa 1 lần; bấm lại để bỏ like~~ | Nguồn chỉ nói "like" | F-40 | **Đã chốt 2026-11-29: không áp dụng** (F-40 Won't, không có `CommentLike`) |
+| GĐ-17 | Nội dung bình luận không rỗng, ≤ 2000 ký tự (sau trim), văn bản thuần (không Markdown); `Tag.Name` ≤ 50 ký tự | Nguồn không nêu; quyết định người dùng | F-37, F-41, BR-03 | **Đã chốt 2026-11-29** |
 | GĐ-18 | Admin không tự khóa và không tự hạ vai trò của chính mình | Nguồn không nêu | F-42 | Chờ xác nhận |
 | GĐ-19 | Guest thấy đề và hàm mẫu trên `Detail.aspx`; nút nộp thay bằng liên kết "Đăng nhập để nộp bài" | [R §Sơ đồ trang "nộp bài cần đăng nhập"] | F-14, F-21, UC-05 | Chờ xác nhận |
 | GĐ-20 | Ngưỡng hiệu năng NF-08 (p95 ≤ 500 ms, 1.000 bài), NF-09 (ViewState ≤ 10 KB), NF-10 (verdict ≤ 10 s, ≤ 20 test) lấy từ template/catalog | [TPL], [CAT §NFR] | NF-08 – NF-10 | Chờ xác nhận |
@@ -1326,8 +1399,8 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 | GĐ-25 | Giá trị query string không hợp lệ (ví dụ `difficulty=Abc`) bị bỏ qua như không lọc | Nguồn không nêu | F-10, UC-04 | Chờ xác nhận |
 | GĐ-26 | Tiêu chí độ bền worker: 60 phút liên tục, ≥ 200 submission | Nguồn không nêu số | NF-18 | Chờ xác nhận |
 | GĐ-27 | Được phép thêm NuGet Markdig + HtmlSanitizer (README đã nêu Markdig) | [R §Bảo mật], [SEC §6], [C §Không làm "hỏi trước"] | F-13, NF-23 | Chờ xác nhận |
-| GĐ-28 | Kích thước input/expected của một test bị chặn bởi giới hạn request 1 MB của cả form | [SEC §1 `maxRequestLength`]; giới hạn riêng mỗi test không có trong nguồn | F-19, NF-33 | Chờ xác nhận |
-| GĐ-29 | "64KB" được hiểu là 65.536 **ký tự** (`string.Length`), theo `Submission.MaxSourceLength` | [CT §2] | F-21, BR-04 | Chờ xác nhận |
+| GĐ-28 | Không có giới hạn độ dài riêng cho input/expected của một test; kích thước chỉ bị chặn bởi giới hạn request 1 MB của cả form | [SEC §1 `maxRequestLength`]; quyết định người dùng | F-19, NF-33, BR-03c | **Đã chốt 2026-11-29** |
+| GĐ-29 | "64KB" được hiểu là 65.536 **ký tự** (`string.Length`), theo `Submission.MaxSourceLength` | [CT §2] | F-21, BR-04 | Chờ xác nhận (đã hiện thực ở Domain) |
 | GĐ-30 | Đổi ngôn ngữ trong editor thay nội dung bằng hàm mẫu của ngôn ngữ mới sau khi người dùng xác nhận (hộp thoại confirm) nếu code đã bị sửa | Nguồn không nêu | F-14, NF-05 | Chờ xác nhận |
 
 **Phụ thuộc:**
@@ -1345,25 +1418,25 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 |---|---|---|---|
 | Q-01 | Có đề bài/rubric của giảng viên không? Các mục bắt buộc chấm điểm là gì? (MoSCoW hiện chỉ dựa trên README và skill) | Toàn bộ ưu tiên | Người dùng / giảng viên |
 | Q-02 | Chính sách mật khẩu: độ dài tối thiểu, có yêu cầu chữ hoa/số/ký tự đặc biệt? | F-01, F-07, GĐ-01 | Người dùng |
-| Q-03 | "Thống kê cá nhân" gồm những chỉ số nào, hiển thị ở trang nào? Có lưu bảng thống kê riêng hay tính trực tiếp? | F-06, F-33, domain | Người dùng |
+| Q-03 | "Thống kê cá nhân" gồm những chỉ số nào, hiển thị ở trang nào? ~~Có lưu bảng thống kê riêng hay tính trực tiếp?~~ **Phần lưu trữ đã chốt 2026-11-29: tính trực tiếp từ `Submissions`, không có bảng riêng.** Phần chỉ số và trang hiển thị vẫn mở (xem GĐ-05) | F-06, F-33 | Người dùng |
 | Q-04 | Định nghĩa "Đã thử": có tính Run không? Có bộ lọc danh sách theo trạng thái Đã giải/Chưa giải không (catalog có, README không)? | F-10, F-11 | Người dùng |
 | Q-05 | "% nhanh hơn" tính trên tập nào: mọi Submit hay chỉ Submit AC, cùng bài hay toàn hệ thống, có tính bài của chính mình không? | F-30, GĐ-11 | Người dùng |
 | Q-06 | Leaderboard: mỗi bài tính một lần? Tiêu chí hòa điểm? Bài Archived còn tính điểm? Có hiển thị số bài theo độ khó không? | F-34, BR-13 | Người dùng |
-| Q-07 | Bài Archived còn xem/nộp được không? Có chuyển Archived → Published/Draft được không? Admin có xem trước bài Draft trên `Detail.aspx` không? | F-13, F-18, GĐ-09 | Người dùng |
+| Q-07 | Bài Archived còn xem/nộp được không? ~~Có chuyển Archived → Published/Draft được không?~~ **Đã chốt 2026-11-29: Archived là trạng thái cuối, không mở lại; sửa nội dung được ở mọi trạng thái (BR-17).** Còn mở: Archived còn xem được qua `Detail.aspx` không (hiện theo GĐ-09: NotFound cho non-Admin), Admin có xem trước bài Draft trên `Detail.aspx` không? | F-13, F-18, GĐ-09 | Người dùng |
 | Q-08 | Có cần chức năng xóa bài (xóa mềm `IsDeleted` như template EF) không? | F-16 – F-18 | Người dùng |
-| Q-09 | Like: mỗi user 1 like? Có bỏ like? Có like bình luận của chính mình? Like cả trả lời? | F-40, GĐ-16 | Người dùng |
-| Q-10 | Xóa bình luận có trả lời: xóa cả cây hay hiển thị "Bình luận đã bị xóa"? Sửa bình luận có giới hạn thời gian, có hiện "đã sửa"? | F-39, F-44 | Người dùng |
+| Q-09 | ~~Like: mỗi user 1 like? Có bỏ like? Có like bình luận của chính mình? Like cả trả lời?~~ **Đã chốt 2026-11-29: không làm like (F-40 Won't).** | F-40, GĐ-16 | — |
+| Q-10 | Xóa bình luận có trả lời: xóa cả cây hay hiển thị "Bình luận đã bị xóa"? Sửa bình luận có giới hạn thời gian, có hiện "đã sửa"? (Domain hiện có: xóa mềm `IsDeleted` không đụng tới trả lời con; `EditedAt` ghi thời điểm sửa; không giới hạn thời gian sửa. Cách **hiển thị** vẫn cần người dùng chốt) | F-39, F-44 | Người dùng |
 | Q-11 | Khi Admin khóa tài khoản: phiên đang mở có bị hủy ngay? Thông báo khi đăng nhập là chung hay "Tài khoản đã bị khóa"? | F-09, GĐ-03, GĐ-04 | Người dùng |
-| Q-12 | Admin có được tự hạ quyền/tự khóa? Có bắt buộc luôn còn ≥ 1 Admin? | F-42, GĐ-18 | Người dùng |
+| Q-12 | Admin có được tự hạ quyền/tự khóa? Có bắt buộc luôn còn ≥ 1 Admin? (Domain `User.Lock`/`ChangeRole` không chặn cả hai; nếu cần thì kiểm ở Application) | F-42, GĐ-18 | Người dùng |
 | Q-13 | "64KB" là 65.536 ký tự hay 65.536 byte UTF-8? | F-21, BR-04, GĐ-29 | Người dùng |
-| Q-14 | Khoảng hợp lệ của time limit và memory limit khi Admin khai báo (ví dụ 100–10.000 ms, 16–512 MB)? | F-17, BR-22 | Người dùng |
-| Q-15 | Kích thước tối đa input/expected của mỗi test? Expected output rỗng có hợp lệ? | F-19, GĐ-28 | Người dùng |
+| Q-14 | ~~Khoảng hợp lệ của time limit và memory limit khi Admin khai báo?~~ **Đã chốt 2026-11-29: TimeLimitMs 1–10.000 (mặc định 2000), MemoryLimitMb 1–1.024 (mặc định 256) — BR-03b.** | F-17, BR-22 | — |
+| Q-15 | ~~Kích thước tối đa input/expected của mỗi test? Expected output rỗng có hợp lệ?~~ **Đã chốt 2026-11-29: Input và ExpectedOutput đều không được rỗng/chỉ khoảng trắng; không giới hạn độ dài mỗi test (chỉ giới hạn request 1 MB) — BR-03c, GĐ-28.** | F-19, GĐ-28 | — |
 | Q-16 | Chữ ký hàm hỗ trợ những kiểu nào (int, long, double, bool, string, mảng, mảng 2 chiều, ListNode/TreeNode…)? Định dạng input/output của test? | F-14, F-17, sinh driver | Người dùng |
 | Q-17 | Trang chủ "bài nổi bật" chọn theo tiêu chí nào (Admin đánh dấu, mới nhất, nhiều lượt nộp)? | F-15 | Người dùng |
 | Q-18 | Chạy thử có cho nhập input tùy chỉnh không, hay chỉ test mẫu? | F-22 | Người dùng |
 | Q-19 | `/Admin/Submissions.aspx` cần lọc theo gì? Admin có chức năng chấm lại (rejudge) khi sửa test không? | F-43, UC-12 | Người dùng |
 | Q-20 | Có cần editorial/lời giải mẫu không? | F-50 | Người dùng |
-| Q-21 | Audit log có bắt buộc không? Nếu có, xem ở trang nào? | F-45 | Người dùng |
+| Q-21 | ~~Audit log có bắt buộc không? Nếu có, xem ở trang nào?~~ **Đã chốt 2026-11-29: không làm audit log (F-45 Won't).** | F-45 | — |
 | Q-22 | Giảng viên có yêu cầu ngưỡng hiệu năng cụ thể không? | NF-08 – NF-10, GĐ-20 | Người dùng / giảng viên |
 | Q-23 | Có cần quên mật khẩu/xác nhận email không? (cần SMTP, hiện Out of scope) | Phạm vi | Người dùng |
 | Q-24 | Internal Error hiển thị thế nào với người dùng và có tính "Đã thử" không? | F-25, GĐ-24 | Người dùng |
@@ -1372,33 +1445,33 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 | Q-27 | Phiên bản chuẩn ngôn ngữ dùng để chấm: C++ (C++17/20?), C# (phiên bản ngôn ngữ của `csc` trong toolchain)? | F-24, F-25 | Người dùng |
 | Q-28 | Xóa tag đang được bài sử dụng: chặn hay gỡ khỏi bài? | F-41 | Người dùng |
 | Q-29 | Worker xử lý thế nào khi mất kết nối DB hoặc thiếu toolchain của một ngôn ngữ (retry, dừng, IE)? | UC-14, NF-14 | Người dùng |
-
+| Q-30 | Thống kê đã tính trực tiếp từ `Submissions` (không có bảng riêng). Vậy handler của `SubmissionJudgedEvent` làm gì để pattern Domain Event (DC-20, NF-41) vẫn có ý nghĩa: (a) chỉ ghi log "đã chấm xong", (b) xóa cache leaderboard/thống kê nếu có cache, (c) không có handler (chỉ giữ event trong Domain)? | F-35, DC-20, NF-41 | Người dùng |
 ### Phụ lục C. Ma trận truy vết
 
-> **Mọi cột UC/Domain/Application/Trang/Test đều là DỰ KIẾN** vì code chưa tồn tại. Cập nhật lại theo code thật ở quy trình Q6. Tên class trong Application/Domain theo [CT], [SBX], [EF].
+> **Cột Domain đã khớp code `BRIK.Domain` (2026-11-29).** Các cột Application/Trang/Test vẫn là **DỰ KIẾN** vì chưa có code; cập nhật lại theo code thật ở quy trình Q6. Tên class trong Application theo [CT], [SBX], [EF].
 
 | Yêu cầu | UC | Domain (dự kiến) | Application (dự kiến) | Trang .aspx (dự kiến) | Test (dự kiến) |
 |---|---|---|---|---|---|
 | F-01 Đăng ký | UC-01 | `User.Register` | `AccountService.RegisterAsync` | `/Account/Register.aspx` (btnRegister) | `AccountServiceTests`, `UserTests` |
-| F-02 Đăng nhập | UC-02 | `User.RegisterFailedLogin` | `AccountService.LoginAsync`, `IPasswordHasher` | `/Account/Login.aspx` (btnLogin) | `AccountServiceTests`, `FormsAuthSessionTests` |
+| F-02 Đăng nhập | UC-02 | `User.CanSignIn`, `User.RegisterFailedLogin`, `User.RegisterSuccessfulLogin` | `AccountService.LoginAsync`, `IPasswordHasher` | `/Account/Login.aspx` (btnLogin) | `AccountServiceTests`, `FormsAuthSessionTests` |
 | F-03 Ghi nhớ | UC-02 | — | — (Web: `FormsAuthSession.SignIn`) | `/Account/Login.aspx` (chkRemember) | checklist account |
 | F-04 Đăng xuất | UC-03 | — | — (Web: `FormsAuthSession.SignOut`) | `Site.Master` (btnLogout) | checklist account |
 | F-05 Phân quyền | UC-13 | `Role` | `ICurrentUser`, kiểm tra role ở service Admin | `Web.config` `<location>`, `/Admin/*` | Service tests role, checklist security |
 | F-06 Hồ sơ | — | `User` | `AccountQueries.GetProfileAsync` | `/Account/Profile.aspx` | `AccountQueriesTests` |
 | F-07 Đổi mật khẩu | — | `User.ChangePassword` | `AccountService.ChangePasswordAsync` | `/Account/ChangePassword.aspx` | `AccountServiceTests` |
 | F-08 Chống dò mật khẩu | UC-02 | `User.RegisterFailedLogin` | `IRateLimiter`, `AccountService.LoginAsync` | `/Account/Login.aspx` | `UserTests`, `AccountServiceTests` |
-| F-09 Chặn tài khoản khóa | UC-02, UC-13 | `User.IsLocked` | `AccountService.LoginAsync` | `/Account/Login.aspx`, `Global.asax` | `AccountServiceTests` |
+| F-09 Chặn tài khoản khóa | UC-02, UC-13 | `User.IsLocked`, `User.CanSignIn` | `AccountService.LoginAsync` | `/Account/Login.aspx`, `Global.asax` | `AccountServiceTests` |
 | F-10 Danh sách bài | UC-04 | `Problem`, `Difficulty` | `IProblemQueries.Search` | `/Problems/Default.aspx` (lvProblems, pager) | `ProblemReadStoreTests` |
 | F-11 Đã giải/Đã thử | UC-04 | `Submission` | `IProblemQueries.Search` | `/Problems/Default.aspx` | `ProblemReadStoreTests` |
 | F-12 Tỉ lệ AC | UC-04 | `Submission` | `IProblemQueries.Search` | `/Problems/Default.aspx` | `ProblemReadStoreTests` |
-| F-13 Chi tiết bài | UC-05 | `Problem`, `Slug` | `IProblemQueries.GetBySlugAsync`, `IMarkdownRenderer` | `/Problems/Detail.aspx` (litDescription) | `ProblemQueriesTests`, `SafeMarkdownRendererTests` |
+| F-13 Chi tiết bài | UC-05 | `Problem.SampleTests`, `Slug.TryCreate` | `IProblemQueries.GetBySlugAsync`, `IMarkdownRenderer` | `/Problems/Detail.aspx` (litDescription) | `ProblemQueriesTests`, `SafeMarkdownRendererTests` |
 | F-14 Editor + hàm mẫu | UC-05 | `Language` | `ICodeTemplateGenerator` | `/Problems/Detail.aspx`, `Controls/CodeEditor.ascx` | `CodeTemplateGeneratorTests` |
 | F-15 Trang chủ | UC-04 | `Problem` | `IProblemQueries` | `/Default.aspx` | checklist |
 | F-16 Admin DS bài | UC-11 | `Problem`, `ProblemStatus` | `ProblemAdminQueries` | `/Admin/Problems.aspx` | checklist admin |
-| F-17 Tạo/sửa bài | UC-10 | `Problem.Create`, `Problem.Update` | `ProblemAdminService.SaveAsync` | `/Admin/ProblemEdit.aspx` (btnSave) | `ProblemAdminServiceTests`, `ProblemTests` |
+| F-17 Tạo/sửa bài | UC-10 | `Problem.Create`, `Problem.Update`, `Problem.SetTags`, `Slug.Create` | `ProblemAdminService.SaveAsync` | `/Admin/ProblemEdit.aspx` (btnSave) | `ProblemAdminServiceTests`, `ProblemTests` |
 | F-18 Vòng đời bài | UC-11 | `Problem.Publish`, `Problem.Archive` | `ProblemAdminService.PublishAsync/ArchiveAsync` | `/Admin/Problems.aspx` (CommandArgument) | `ProblemTests` |
 | F-19 CRUD test | UC-12 | `Problem.AddTestCase/UpdateTestCase/RemoveTestCase`, `TestCase` | `TestCaseAdminService` | `/Admin/TestCases.aspx` | `ProblemTests`, `TestCaseConfigurationTests` |
-| F-20 Ẩn test ẩn | UC-05, UC-08 | `TestCase.IsHidden` | DTO `ProblemDetailDto`, `SubmissionDetailDto` | `/Problems/Detail.aspx`, `/Submissions/Detail.aspx` | `ProblemQueriesTests`, `SubmissionQueriesTests` |
+| F-20 Ẩn test ẩn | UC-05, UC-08 | `Problem.SampleTests` (công khai) vs `Problem.TestCases` (Admin/Judge), `TestCase.IsHidden` | DTO `ProblemDetailDto`, `SubmissionDetailDto` | `/Problems/Detail.aspx`, `/Submissions/Detail.aspx` | `ProblemQueriesTests`, `SubmissionQueriesTests` |
 | F-21 Nộp bài | UC-06 | `Submission.Create` | `SubmissionService.SubmitAsync` | `/Problems/Detail.aspx` (btnSubmit) | `SubmissionServiceTests`, `SubmissionTests` |
 | F-22 Chạy thử | UC-06 | `SubmissionKind.Run` | `SubmissionService.SubmitAsync`, `JudgeService` | `/Problems/Detail.aspx` (btnRun) | `JudgeServiceTests` |
 | F-23 Rate limit nộp | UC-06 | — | `SubmissionService.SubmitAsync`, `ISubmissionRepository.CountSinceAsync` | `/Problems/Detail.aspx` | `SubmissionServiceTests` |
@@ -1411,27 +1484,28 @@ Mọi giả định đều có trạng thái **Chờ xác nhận**.
 | F-30 % nhanh hơn | UC-08 | `Submission.RuntimeMs` | `ISubmissionQueries` | `/Submissions/Detail.aspx` | `SubmissionQueriesTests` |
 | F-31 Requeue | UC-14 | `Submission.Requeue` | `IJudgeQueue.RequeueRunningAsync` | `/Submissions/Detail.aspx` (quan sát) | `SubmissionTests`, `SqlJudgeQueueTests` |
 | F-32 DEMO MODE | UC-14 | — | — (JudgeWorker `Program`) | — (console) | checklist judge |
-| F-33 Thống kê cá nhân | — | `SubmissionJudgedEvent` | `StatisticsHandler`, `AccountQueries` | `/Account/Profile.aspx` | `StatisticsHandlerTests` |
+| F-33 Thống kê cá nhân | — | `Submission.CountsTowardStatistics`, `Submission.IsAccepted` | `AccountQueries` (tính trực tiếp từ `Submissions`) | `/Account/Profile.aspx` | `AccountQueriesTests` |
 | F-34 Leaderboard | — | `Difficulty` | `LeaderboardQueries` | `/Leaderboard.aspx` | `LeaderboardQueriesTests` |
-| F-35 Domain event | UC-07 | `SubmissionJudgedEvent` | `IDomainEventDispatcher`, `StatisticsHandler` | — | `SubmissionTests` |
+| F-35 Domain event | UC-07 | `SubmissionJudgedEvent`, `BaseEntity.DomainEvents` | `IDomainEventDispatcher`, handler (vai trò: Q-30) | — | `SubmissionTests` |
 | F-36 Xem bình luận | — | `Comment` | `CommentQueries` | `/Problems/Detail.aspx`, `Controls/CommentList.ascx` | checklist comments |
 | F-37 Viết bình luận | — | `Comment.Create` | `CommentService.PostAsync` | `Controls/CommentList.ascx` | `CommentServiceTests` |
 | F-38 Trả lời 1 cấp | — | `Comment.Reply` | `CommentService.ReplyAsync` | `Controls/CommentList.ascx` | `CommentTests` |
-| F-39 Sửa/xóa của mình | — | `Comment.Edit/Delete` | `CommentService.EditAsync/DeleteAsync` | `Controls/CommentList.ascx` (CommandArgument) | `CommentServiceTests` |
-| F-40 Like | — | `CommentLike` (đề xuất) | `CommentService.ToggleLikeAsync` | `Controls/CommentList.ascx` | `CommentServiceTests` |
-| F-41 Tag | — | `Tag.Create/Rename` | `TagAdminService` | `/Admin/Tags.aspx` | `TagAdminServiceTests` |
+| F-39 Sửa/xóa của mình | — | `Comment.Edit(editorId, …)`, `Comment.Delete(actorId, actorIsAdmin)` | `CommentService.EditAsync/DeleteAsync` | `Controls/CommentList.ascx` (CommandArgument) | `CommentServiceTests` |
+| F-40 Like | — | — (Won't, đã chốt 2026-11-29) | — | — | — |
+| F-41 Tag | — | `Tag.Create(name, now)`, `Tag.Rename` | `TagAdminService` | `/Admin/Tags.aspx` | `TagAdminServiceTests` |
 | F-42 Quản lý user | — | `User.Lock/Unlock/ChangeRole` | `UserAdminService` | `/Admin/Users.aspx` | `UserAdminServiceTests` |
 | F-43 Mọi submission | — | `Submission` | `AdminSubmissionQueries` | `/Admin/Submissions.aspx` | checklist admin |
 | F-44 Admin xóa bình luận | — | `Comment.Delete` | `CommentService.DeleteAsync` (role Admin) | `Controls/CommentList.ascx` | `CommentServiceTests` |
-| F-45 Audit log | UC-10, UC-11 | `AuditLog` (đề xuất) | `IAuditLogger` | — | `AuditLoggerTests` |
+| F-45 Audit log | — | — (Won't, đã chốt 2026-11-29) | — | — | — |
 | F-46 Seed | UC-15 | `User`, `Problem`, `Tag` | — (Infrastructure `DbSeeder`) | `/Problems/Default.aspx` (quan sát) | `DbSeederTests` |
 | NF-20 – NF-36 Bảo mật | UC-01 – UC-14 | — | `Pbkdf2PasswordHasher`, `ICurrentUser`, `JobObject`, `ProcessRunner`, `LocalProcessCodeRunner` | `Web.config`, `Site.Master` | `security-scan.ps1`, `local-sandbox-smoke-test.ps1`, unit tests tương ứng |
 | NF-37, NF-38 Kiến trúc | — | — | — | Mọi code-behind | `check-architecture.ps1` |
 
-Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06, F-07, F-33, F-34, F-36 – F-44. Yêu cầu chưa có trang giao diện (bản chất hệ thống/console): F-26, F-32, F-35, F-45.
+Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06, F-07, F-33, F-34, F-36 – F-39, F-41 – F-44. Yêu cầu chưa có trang giao diện (bản chất hệ thống/console): F-26, F-32, F-35.
 
 ### Phụ lục D. Lịch sử phiên bản
 
 | Phiên bản | Ngày | Tác giả | Mô tả |
 |---|---|---|---|
 | v0.1 | 2026-11-25 | spec-analyst | Bản nháp đầu tiên theo ISO/IEC/IEEE 29148:2018, dựa trên `README.md`, `CLAUDE.md` và tài liệu kỹ thuật nội bộ trong `.claude/skills/`. Chưa có code; chờ xác nhận GĐ-01 – GĐ-30 và Q-01 – Q-29 |
+| v0.2 | 2026-11-29 | spec-analyst | Đồng bộ mục 3.5 với code `BRIK.Domain` và `docs/reviews/domain-layer-review.md`: sơ đồ lớp theo chữ ký thật, bảng thực thể có cột hiện trạng, CSDL 7 bảng, bảng mã lỗi Domain, ngoại lệ Problem–Tag. Ghi các quyết định người dùng chốt 2026-11-29: giới hạn time/memory (BR-03b), slug (BR-03a), test case không rỗng (BR-03c), vòng đời bài + giá trị enum `ProblemStatus` (BR-17), Tag.Name ≤ 50 / Comment.Body ≤ 2000 (BR-03), BR-09 mở rộng + fallback IE, BR-19 rõ `SampleTests`/`TestCases`; F-40 (like) và F-45 (audit log) chuyển sang Won't; thống kê tính trực tiếp từ `Submissions`. Đóng: Q-09, Q-14, Q-15, Q-21, GĐ-06, GĐ-07, GĐ-16, GĐ-17, GĐ-28; đóng một phần: Q-03, Q-07. Thêm Q-30 |
