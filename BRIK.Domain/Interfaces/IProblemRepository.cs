@@ -16,10 +16,6 @@ namespace BRIK.Domain.Interfaces
         /// <returns>Null when not found.</returns>
         Task<Problem> GetForUpdateAsync(int id, CancellationToken cancellationToken);
 
-        /// <summary>Same as <see cref="GetForUpdateAsync"/>, looked up by slug.</summary>
-        /// <returns>Null when not found.</returns>
-        Task<Problem> GetBySlugAsync(Slug slug, CancellationToken cancellationToken);
-
         /// <summary>BR-01 pre-check. <paramref name="excludeProblemId"/> skips the problem being edited.</summary>
         Task<bool> ExistsBySlugAsync(Slug slug, int? excludeProblemId, CancellationToken cancellationToken);
 

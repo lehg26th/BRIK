@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
@@ -15,13 +14,15 @@ namespace BRIK.Infrastructure.Events
     /// current DI scope and awaits them one by one (same DbContext: never run them in parallel).
     /// No handler registered → the event is simply ignored.
     /// </summary>
+    /// <remarks>
+    /// Events arrive as IDomainEvent, but handlers are registered per concrete type. One reflection call
+    /// (MakeGenericMethod) bridges the two; no 'dynamic' (would need Microsoft.CSharp) and no cache
+    /// (a few events per request, so the reflection cost does not matter).
+    /// </remarks>
     internal sealed class DomainEventDispatcher : IDomainEventDispatcher
     {
         private static readonly MethodInfo DispatchOneDefinition =
-            typeof(DomainEventDispatcher).GetMethod("DispatchOneAsync", BindingFlags.NonPublic | BindingFlags.Static);
-
-        private static readonly ConcurrentDictionary<Type, Func<IServiceProvider, IDomainEvent, CancellationToken, Task>> Invokers =
-            new ConcurrentDictionary<Type, Func<IServiceProvider, IDomainEvent, CancellationToken, Task>>();
+            typeof(DomainEventDispatcher).GetMethod(nameof(DispatchOneAsync), BindingFlags.NonPublic | BindingFlags.Static);
 
         private readonly IServiceProvider _serviceProvider;
 
@@ -38,27 +39,20 @@ namespace BRIK.Infrastructure.Events
             foreach (var domainEvent in domainEvents)
             {
                 if (domainEvent == null) continue;
-                var invoke = Invokers.GetOrAdd(domainEvent.GetType(), CreateInvoker);
-                await invoke(_serviceProvider, domainEvent, cancellationToken);
+
+                var method = DispatchOneDefinition.MakeGenericMethod(domainEvent.GetType());
+                var task = (Task)method.Invoke(null, new object[] { _serviceProvider, domainEvent, cancellationToken });
+                await task;
             }
         }
 
-        /// <summary>Builds a typed delegate once per event type (no 'dynamic', no Microsoft.CSharp).</summary>
-        private static Func<IServiceProvider, IDomainEvent, CancellationToken, Task> CreateInvoker(Type eventType)
-        {
-            var method = DispatchOneDefinition.MakeGenericMethod(eventType);
-            return (Func<IServiceProvider, IDomainEvent, CancellationToken, Task>)Delegate.CreateDelegate(
-                typeof(Func<IServiceProvider, IDomainEvent, CancellationToken, Task>), method);
-        }
-
-        private static async Task DispatchOneAsync<TEvent>(IServiceProvider serviceProvider, IDomainEvent domainEvent,
+        private static async Task DispatchOneAsync<TEvent>(IServiceProvider serviceProvider, TEvent domainEvent,
                                                            CancellationToken cancellationToken)
             where TEvent : IDomainEvent
         {
-            var typedEvent = (TEvent)domainEvent;
             foreach (var handler in serviceProvider.GetServices<IDomainEventHandler<TEvent>>())
             {
-                await handler.HandleAsync(typedEvent, cancellationToken);
+                await handler.HandleAsync(domainEvent, cancellationToken);
             }
         }
     }

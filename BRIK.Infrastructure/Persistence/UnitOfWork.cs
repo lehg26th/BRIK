@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +12,8 @@ namespace BRIK.Infrastructure.Persistence
     /// Unit of Work over the scoped <see cref="AppDbContext"/> shared by all repositories of the request/job.
     /// Order: collect events → commit → clear events → dispatch. Events are cleared BEFORE dispatching,
     /// so a handler that saves through this same unit of work cannot re-dispatch them.
-    /// A handler failure surfaces to the caller but does not roll back the committed change (documented trade-off).
+    /// After a successful commit nothing is thrown: dispatch ignores cancellation and handler failures
+    /// are only traced, so the caller never reports a committed change as failed (documented trade-off).
     /// </summary>
     internal sealed class UnitOfWork : IUnitOfWork
     {
@@ -41,7 +43,18 @@ namespace BRIK.Infrastructure.Persistence
             foreach (var entity in entitiesWithEvents) entity.ClearDomainEvents();
 
             if (domainEvents.Count > 0)
-                await _dispatcher.DispatchAsync(domainEvents, cancellationToken);
+            {
+                try
+                {
+                    // Already committed: a cancelled request must not skip the handlers.
+                    await _dispatcher.DispatchAsync(domainEvents, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    Trace.TraceError("Domain event dispatch failed after commit ({0} event(s)): {1}",
+                                     domainEvents.Count, ex);
+                }
+            }
 
             return written;
         }

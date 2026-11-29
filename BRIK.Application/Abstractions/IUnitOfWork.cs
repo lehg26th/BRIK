@@ -9,6 +9,12 @@ namespace BRIK.Application.Abstractions
     /// </summary>
     public interface IUnitOfWork
     {
+        /// <summary>
+        /// Commits, then dispatches domain events. Only throws when nothing was committed
+        /// (validation, concurrency, database or cancellation errors). Once the commit succeeded,
+        /// events are dispatched without cancellation and handler failures are only logged
+        /// (System.Diagnostics.Trace), never thrown: the caller must not treat a committed change as failed.
+        /// </summary>
         /// <returns>Number of rows written.</returns>
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
