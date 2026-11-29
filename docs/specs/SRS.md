@@ -336,7 +336,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC3 (XSS): Given đề bài chứa `<script>alert(1)</script>` và `[x](javascript:alert(1))`, When mở trang, Then không có script nào chạy; thẻ bị loại hoặc hiển thị dạng văn bản.
 
 **F-14 — Trình soạn code và hàm mẫu 3 ngôn ngữ** · Must · Guest (xem), User · [TK] · [R §Tính năng (Người dùng)], [CT §8 `AddCodeTemplates`], [SEC §8]
-- Phát biểu: Hệ thống phải cung cấp trên `/Problems/Detail.aspx` editor CodeMirror với dropdown ngôn ngữ C#, Python 3, C++; mỗi ngôn ngữ có hàm mẫu sinh tự động từ chữ ký hàm của bài.
+- Phát biểu: Hệ thống phải cung cấp trên `/Problems/Detail.aspx` editor CodeMirror với dropdown ngôn ngữ C#, Python 3, C++; mỗi ngôn ngữ có hàm mẫu sinh tự động từ chữ ký hàm của bài (định dạng BR-24). Hàm mẫu và driver chấm bài (F-24) dùng chung **một parser chữ ký hàm duy nhất ở Application** (đã chốt 2026-11-29).
 - AC1: Given bài có chữ ký `twoSum(int[] nums, int target) -> int[]`, When chọn Python 3, Then editor chứa hàm mẫu Python tương ứng; When chọn C++, Then chứa hàm mẫu C++ (GĐ-30 cho việc ghi đè code đang soạn).
 - AC2 (lỗi): Given code chứa `<`, `>` (ví dụ `vector<int>`), When bấm **Nộp bài**, Then không bị lỗi Request Validation (HiddenField chứa code có `ValidateRequestMode="Disabled"`), code hiển thị lại đã mã hóa.
 
@@ -355,7 +355,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Quyền dữ liệu: chỉ Admin; `?id=` không tồn tại → NotFound.
 - AC1: When Admin nhập đủ dữ liệu hợp lệ, slug `two-sum-2`, bấm **Lưu**, Then bài được tạo ở trạng thái Draft và xuất hiện trên `/Admin/Problems.aspx`.
 - AC2 (lỗi trùng slug): When lưu với slug đã tồn tại, Then form hiện "Slug đã tồn tại", không lưu.
-- AC3 (lỗi validation): When time limit ngoài 1–10.000 ms, memory limit ngoài 1–1.024 MB, slug sai định dạng (GĐ-06), hoặc chữ ký hàm không hợp lệ, Then form hiện lỗi tương ứng (khoảng giới hạn: đã chốt 2026-11-29, đóng Q-14; kiểu hỗ trợ: Q-16).
+- AC3 (lỗi validation): When time limit ngoài 1–10.000 ms, memory limit ngoài 1–1.024 MB, slug sai định dạng (GĐ-06), hoặc chữ ký hàm không đúng BR-24 (JSON sai, kiểu ngoài danh sách hỗ trợ, thiếu `name`/`returns`), Then form hiện lỗi tương ứng (khoảng giới hạn: đã chốt 2026-11-29, đóng Q-14; định dạng chữ ký: đã chốt 2026-11-29, đóng Q-16).
+- Ví dụ chữ ký hợp lệ nhập vào ô chữ ký hàm: `{"name":"twoSum","params":[{"name":"nums","type":"int[]"},{"name":"target","type":"int"}],"returns":"int[]"}`.
 - Ghi chú: slug do Admin tự nhập, hệ thống không tự sinh từ tiêu đề; hệ thống tự trim và chuyển chữ thường trước khi kiểm tra (đã chốt 2026-11-29). Sửa nội dung bài được ở mọi trạng thái (Draft, Published, Archived).
 
 **F-18 — Vòng đời bài Draft → Published → Archived** · Must · Admin · [TK] · [R §Tính năng (Admin)], [R §Kiến trúc `problem.Publish()`], [CAT §Problem]
@@ -373,7 +374,8 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC1: When Admin nhập input `[2,7,11,15]\n9`, expected `[0,1]`, Order 1, không đánh dấu ẩn, bấm **Thêm**, Then test xuất hiện trong danh sách với nhãn "Mẫu".
 - AC2 (lỗi): When thêm test có Order trùng với test đã có, Then hiện "Thứ tự đã tồn tại", không lưu.
 - AC3 (lỗi): Given bài Published chỉ có 1 test ẩn, When xóa test ẩn đó (hoặc sửa nó thành test mẫu), Then hiện thông báo vi phạm BR-17 và không lưu (GĐ-08).
-- AC4 (lỗi, đã chốt 2026-11-29): When input hoặc expected output rỗng hoặc chỉ có khoảng trắng, Then hiện lỗi cạnh trường tương ứng, không lưu. Không có giới hạn độ dài riêng cho mỗi test; nội dung được lưu nguyên văn (không trim).
+- AC4 (lỗi, đã chốt 2026-11-29): When input hoặc expected output rỗng hoặc chỉ có khoảng trắng, Then hiện lỗi cạnh trường tương ứng, không lưu.
+- Định dạng (BR-25, đã chốt 2026-11-29): input mỗi dòng một giá trị JSON theo thứ tự tham số của chữ ký hàm; expected output là một giá trị JSON. Việc service có kiểm tra input/expected khớp kiểu của chữ ký khi lưu hay không: xem Q-31. Không có giới hạn độ dài riêng cho mỗi test; nội dung được lưu nguyên văn (không trim).
 
 **F-20 — Test mẫu hiển thị, test ẩn không bao giờ lộ** · Must · Guest, User · [TK] · [R §Bảo mật], [SBX §Quyết định thiết kế], [TM §Information disclosure]
 - Phát biểu: Hệ thống phải hiển thị test mẫu trong đề bài, và không bao giờ đưa input/expected output của test ẩn vào DTO, ViewState, HTML, thông báo lỗi hay trang kết quả của người không phải Admin.
@@ -402,7 +404,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC2: Given đã qua 60 giây kể từ lần gửi thứ nhất, When nộp lại, Then được chấp nhận.
 
 **F-24 — Chấm bất đồng bộ bởi JudgeWorker** · Must · System/Judge · [TK] · [R §Luồng nộp bài], [SBX §Kiến trúc], [EF §Worker claim job]
-- Phát biểu: Hệ thống (JudgeWorker) phải poll bảng `Submissions` mỗi 1 giây, claim submission `Pending` theo thứ tự `Id` bằng `StartJudging()` + RowVersion, thuê một slot, sinh driver từ chữ ký hàm, compile (C#/C++) rồi chạy từng test theo `Order` dưới `brik-runner` trong Job Object, và ghi kết quả bằng `Submission.Complete(...)`. Số job song song = số slot (mặc định 4).
+- Phát biểu: Hệ thống (JudgeWorker) phải poll bảng `Submissions` mỗi 1 giây, claim submission `Pending` theo thứ tự `Id` bằng `StartJudging()` + RowVersion, thuê một slot, sinh driver từ chữ ký hàm (BR-24, dùng chung parser với F-14; driver đọc input theo BR-25 và in kết quả dạng JSON để so với ExpectedOutput), compile (C#/C++) rồi chạy từng test theo `Order` dưới `brik-runner` trong Job Object, và ghi kết quả bằng `Submission.Complete(...)`. Số job song song = số slot (mặc định 4).
 - Quyền dữ liệu: worker chỉ cập nhật submission mà chính nó claim thành công.
 - AC1: Given Submission N `Pending` code Python đúng, When worker đang chạy, Then trong ≤ NF-10 giây, `/Submissions/Detail.aspx?id=N` hiện "Accepted" và `TotalTests` = tổng số test của bài.
 - AC2 (chống chấm trùng): Given 2 worker cùng chạy và 1 submission Pending, Then submission được chấm đúng 1 lần (worker còn lại gặp xung đột RowVersion và bỏ qua).
@@ -774,8 +776,8 @@ Cột "Hiện trạng": **Code** = đã có trong `BRIK.Domain`; ràng buộc un
 | Entity / Aggregate | Thuộc tính chính (độ dài) | Invariant (kiểm trong Domain) | Hiện trạng | Nguồn |
 |---|---|---|---|---|
 | `User` (root) | UserName (≤ 50, trim, unique), Email (≤ 256, trim + chữ thường, unique), PasswordHash (≤ 512, `v1.<iter>.<salt>.<key>`), Role, IsLocked, LockedUntil, FailedLoginCount, FailedLoginWindowStart | `Register` luôn gán `Role = User` (không có tham số role, BR-21); Role chỉ đổi qua `ChangeRole`; PasswordHash không bao giờ là plaintext; lần sai thứ 5 trong cửa sổ 15 phút → `LockedUntil = now + 15'`, đặt lại bộ đếm; lần sai khi đang bị khóa tạm bị bỏ qua (không kéo dài khóa); `Unlock` xóa cả khóa Admin lẫn khóa tạm | Code | [EF §Chuỗi, §Index], [SEC §3, §5], `User.cs` |
-| `Problem` (root) | Title (≤ 200, trim), Slug (value object, ≤ 100, unique), Description (Markdown, max, không rỗng), Difficulty, FunctionSignature (JSON ≤ 2000), TimeLimitMs (1–10.000, mặc định 2000), MemoryLimitMb (1–1.024, mặc định 256), Status, Tags (qua `ProblemTags`) | Tạo mới luôn Draft; chuyển trạng thái theo BR-17 (Archived là trạng thái cuối); Publish cần ≥ 1 test mẫu và ≥ 1 test ẩn; khi Published, thêm/sửa/xóa test không được làm mất điều kiện này (GĐ-08); `Update` cho phép ở mọi trạng thái; chỉ gắn Tag đã lưu | Code | [EF §Configurations], [CAT §Problem], `Problem.cs`; giới hạn: đã chốt 2026-11-29 |
-| `TestCase` (thuộc Problem) | ProblemId, Input (max), ExpectedOutput (max), IsHidden, Order (≥ 1) | Input và ExpectedOutput không rỗng/không chỉ khoảng trắng, lưu nguyên văn, không giới hạn độ dài riêng; (ProblemId, Order) unique (BR-18); chỉ thay đổi qua method của `Problem` | Code (unique index: chưa) | [EF §TestCaseConfiguration], `TestCase.cs`; đã chốt 2026-11-29 |
+| `Problem` (root) | Title (≤ 200, trim), Slug (value object, ≤ 100, unique), Description (Markdown, max, không rỗng), Difficulty, FunctionSignature (JSON ≤ 2000 theo BR-24; Domain chỉ kiểm không rỗng + độ dài, cấu trúc JSON và kiểu do parser ở Application kiểm), TimeLimitMs (1–10.000, mặc định 2000), MemoryLimitMb (1–1.024, mặc định 256), Status, Tags (qua `ProblemTags`) | Tạo mới luôn Draft; chuyển trạng thái theo BR-17 (Archived là trạng thái cuối); Publish cần ≥ 1 test mẫu và ≥ 1 test ẩn; khi Published, thêm/sửa/xóa test không được làm mất điều kiện này (GĐ-08); `Update` cho phép ở mọi trạng thái; chỉ gắn Tag đã lưu | Code | [EF §Configurations], [CAT §Problem], `Problem.cs`; giới hạn: đã chốt 2026-11-29 |
+| `TestCase` (thuộc Problem) | ProblemId, Input (max, định dạng BR-25), ExpectedOutput (max, định dạng BR-25), IsHidden, Order (≥ 1) | Input và ExpectedOutput không rỗng/không chỉ khoảng trắng, lưu nguyên văn, không giới hạn độ dài riêng; định dạng JSON theo chữ ký (BR-25) kiểm ở Application; (ProblemId, Order) unique (BR-18); chỉ thay đổi qua method của `Problem` | Code (unique index: chưa) | [EF §TestCaseConfiguration], `TestCase.cs`; đã chốt 2026-11-29 |
 | `Tag` (root) | Name (≤ 50, trim, unique) | Name không rỗng | Code (unique index: chưa) | [EF §DbSeeder], `Tag.cs`; độ dài: đã chốt 2026-11-29 |
 | `Submission` (root) | UserId, ProblemId, Language, Kind, SourceCode (≤ 65.536 ký tự), Status, Verdict, PassedTests, TotalTests, RuntimeMs, FailedSampleOrder, CompileOutput (cắt còn ≤ 4000, không cắt đôi cặp surrogate), JudgedAt, RowVersion | BR-04, BR-05, BR-08, BR-09 (mở rộng), BR-10, BR-12; `IsOwnedBy(0)` luôn false; index (UserId, CreatedAt), (ProblemId, Verdict), (Status, Id) | Code (index, RowVersion mapping: chưa) | [CT §2], [EF §SubmissionConfiguration], `Submission.cs` |
 | `Comment` (root) | ProblemId, AuthorId, ParentId, Body (≤ 2000, trim, văn bản thuần), IsDeleted, EditedAt | BR-15 (`Reply` chỉ trên bình luận gốc đã lưu, chưa xóa; reply kế thừa ProblemId); BR-16 (`Edit` chỉ tác giả, ghi `EditedAt`; `Delete` là xóa mềm bởi tác giả hoặc Admin, gọi lại là no-op; không sửa/trả lời bình luận đã xóa); BR-14 kiểm ở Application | Code | [R §Tính năng], `Comment.cs`; độ dài: đã chốt 2026-11-29 |
@@ -831,6 +833,8 @@ Cột "Hiện trạng": **Code** = đã có trong `BRIK.Domain`; ràng buộc un
 | BR-21 | Role chỉ gán phía server; đăng ký mới luôn `Role = User` | [TM §EoP] |
 | BR-22 | Timeout thực tế mỗi test = `TimeLimitMs + Judge:ExecOverheadMs` (200 ms); CPU time backstop = `TimeLimitMs + 1000 ms`; RAM = `MemoryLimitMb` của bài | [SBX §Cài đặt], [JI §7] |
 | BR-23 | Chuẩn hóa output: `\r\n`/`\r` → `\n`, bỏ khoảng trắng cuối dòng, bỏ dòng trống cuối, giữ khoảng trắng đầu dòng | [SBX §Thuật toán] |
+| BR-24 | Định dạng chữ ký hàm (`Problem.FunctionSignature`, ≤ 2000 ký tự): một object JSON `{"name": <tên hàm>, "params": [{"name": <tên tham số>, "type": <kiểu>}, …], "returns": <kiểu>}`. Ví dụ: `{"name":"twoSum","params":[{"name":"nums","type":"int[]"},{"name":"target","type":"int"}],"returns":"int[]"}`. Kiểu hỗ trợ (cho cả `params[].type` và `returns`): `int`, `long`, `double`, `bool`, `string`, `int[]`, `string[]`; kiểu khác bị từ chối. Chỉ có **một parser duy nhất ở Application**, dùng chung cho sinh hàm mẫu C#/Python 3/C++ (F-14) và sinh driver chấm bài (F-24); Domain chỉ kiểm không rỗng và độ dài | Quyết định người dùng, đã chốt 2026-11-29 (đóng Q-16) |
+| BR-25 | Định dạng test case: `Input` gồm **mỗi dòng một giá trị JSON** cho một tham số, đúng thứ tự `params` của BR-24 (ví dụ `[2,7,11,15]\n9`); `ExpectedOutput` là **một giá trị JSON** đúng kiểu `returns` (ví dụ `[0,1]`, `true`). Driver in giá trị trả về dạng JSON; output được so với ExpectedOutput sau chuẩn hóa BR-23 | Quyết định người dùng, đã chốt 2026-11-29 (đóng Q-16) |
 
 ### 3.6 Ràng buộc thiết kế
 
@@ -1101,7 +1105,7 @@ flowchart LR
 | Luồng thay thế | A1 (bước 1): worker khác claim trước (xung đột RowVersion) → bỏ qua submission đó. A2: không có slot trống → chờ vòng poll sau. A3: chưa cấu hình runner → chạy DEMO MODE (UC-14) |
 | Ngoại lệ | E1: compile thất bại → CE, `CompileOutput` cắt ≤ 4 KB, bỏ đường dẫn. E2: hết giờ → `TerminateJobObject`, TLE. E3: exit ≠ 0, đỉnh RAM ≥ 90% → MLE. E4: exit ≠ 0 → RE. E5: output bị cắt hoặc khác → WA, ghi `FailedSampleOrder` nếu là test mẫu. E6: gán Job thất bại hoặc exception bất kỳ → kill process, IE, log; worker tiếp tục. E7: `Submission.Complete` ném `DomainException(Submission.InvalidResult)` vì kết quả không nhất quán (BR-09) → JudgeService ghi log rồi gọi lại `Complete(InternalError, 0, 0, null, null, null, now)`; submission thành `Completed`/IE, không kẹt ở `Running` |
 | Hậu điều kiện | Submission `Completed` với đúng một verdict; slot sạch |
-| Business rule | BR-08, BR-09, BR-10, BR-11, BR-12, BR-22, BR-23 |
+| Business rule | BR-08, BR-09, BR-10, BR-11, BR-12, BR-22, BR-23, BR-24, BR-25 |
 | Yêu cầu liên quan | F-24, F-25, F-26, F-35, NF-06, NF-10, NF-11, NF-12, NF-14, NF-15, NF-16, NF-27 – NF-30 |
 
 ##### UC-08 Xem kết quả submission
@@ -1150,9 +1154,9 @@ flowchart LR
 | Kích hoạt | Nút **Tạo bài** / liên kết **Sửa** trên `/Admin/Problems.aspx` |
 | Luồng chính | 1. Mở trang. 2. Nhập tiêu đề, slug, đề Markdown, độ khó, tag, chữ ký hàm, time limit, memory limit. 3. Bấm **Lưu**. 4. Service kiểm tra role, validate, kiểm tra slug duy nhất. 5. Tạo `Problem` (Draft) hoặc gọi `Update`. 6. Quay về `/Admin/Problems.aspx` với thông báo "Đã lưu" |
 | Luồng thay thế | A1 (bước 2): để trống time/memory limit → dùng mặc định 2000 ms / 256 MB (GĐ-07) |
-| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng (BR-03a) → "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" (GĐ-06). E3: time limit ngoài 1–10.000 ms hoặc memory limit ngoài 1–1.024 MB (BR-03b) → lỗi cạnh trường. E4: chữ ký hàm không hợp lệ → "Chữ ký hàm không hợp lệ" (Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → `/Account/Login.aspx` |
+| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng (BR-03a) → "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" (GĐ-06). E3: time limit ngoài 1–10.000 ms hoặc memory limit ngoài 1–1.024 MB (BR-03b) → lỗi cạnh trường. E4: chữ ký hàm không đúng BR-24 → "Chữ ký hàm không hợp lệ" (đã chốt 2026-11-29, đóng Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → `/Account/Login.aspx` |
 | Hậu điều kiện | Problem được lưu, trạng thái không đổi khi sửa |
-| Business rule | BR-01, BR-03, BR-03a, BR-03b |
+| Business rule | BR-01, BR-03, BR-03a, BR-03b, BR-24 |
 | Yêu cầu liên quan | F-17, F-16, NF-25 |
 
 ##### UC-11 Đổi trạng thái bài
@@ -1186,7 +1190,7 @@ flowchart LR
 | Luồng thay thế | — |
 | Ngoại lệ | E1: Order trùng → "Thứ tự đã tồn tại". E2: input hoặc expected rỗng/chỉ khoảng trắng → lỗi cạnh trường (BR-03c, đã chốt 2026-11-29). E3: tổng request > 1 MB → trang lỗi, không lưu (GĐ-28; không có giới hạn riêng mỗi test). E4: xóa test làm bài Published vi phạm BR-17 → "Bài đã xuất bản cần ít nhất 1 test mẫu và 1 test ẩn" (GĐ-08). E5: `problemId` không tồn tại hoặc Id test không thuộc bài → `/NotFound.aspx` |
 | Hậu điều kiện | Bộ test cập nhật; submission sau đó dùng bộ test mới (chấm lại bài cũ: Q-19) |
-| Business rule | BR-03c, BR-17, BR-18, BR-19 |
+| Business rule | BR-03c, BR-17, BR-18, BR-19, BR-25 |
 | Yêu cầu liên quan | F-19, F-20, NF-25, NF-33 |
 
 ##### UC-13 Truy cập trang được bảo vệ
@@ -1431,7 +1435,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (ngườ
 | Q-13 | "64KB" là 65.536 ký tự hay 65.536 byte UTF-8? | F-21, BR-04, GĐ-29 | Người dùng |
 | Q-14 | ~~Khoảng hợp lệ của time limit và memory limit khi Admin khai báo?~~ **Đã chốt 2026-11-29: TimeLimitMs 1–10.000 (mặc định 2000), MemoryLimitMb 1–1.024 (mặc định 256) — BR-03b.** | F-17, BR-22 | — |
 | Q-15 | ~~Kích thước tối đa input/expected của mỗi test? Expected output rỗng có hợp lệ?~~ **Đã chốt 2026-11-29: Input và ExpectedOutput đều không được rỗng/chỉ khoảng trắng; không giới hạn độ dài mỗi test (chỉ giới hạn request 1 MB) — BR-03c, GĐ-28.** | F-19, GĐ-28 | — |
-| Q-16 | Chữ ký hàm hỗ trợ những kiểu nào (int, long, double, bool, string, mảng, mảng 2 chiều, ListNode/TreeNode…)? Định dạng input/output của test? | F-14, F-17, sinh driver | Người dùng |
+| Q-16 | ~~Chữ ký hàm hỗ trợ những kiểu nào? Định dạng input/output của test?~~ **Đã chốt 2026-11-29: JSON `{name, params[{name,type}], returns}`; kiểu int, long, double, bool, string, int[], string[] (BR-24); input mỗi dòng một giá trị JSON theo thứ tự params, expected là một giá trị JSON (BR-25); một parser duy nhất ở Application.** | F-14, F-17, F-19, F-24 | — |
 | Q-17 | Trang chủ "bài nổi bật" chọn theo tiêu chí nào (Admin đánh dấu, mới nhất, nhiều lượt nộp)? | F-15 | Người dùng |
 | Q-18 | Chạy thử có cho nhập input tùy chỉnh không, hay chỉ test mẫu? | F-22 | Người dùng |
 | Q-19 | `/Admin/Submissions.aspx` cần lọc theo gì? Admin có chức năng chấm lại (rejudge) khi sửa test không? | F-43, UC-12 | Người dùng |
@@ -1445,6 +1449,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (ngườ
 | Q-27 | Phiên bản chuẩn ngôn ngữ dùng để chấm: C++ (C++17/20?), C# (phiên bản ngôn ngữ của `csc` trong toolchain)? | F-24, F-25 | Người dùng |
 | Q-28 | Xóa tag đang được bài sử dụng: chặn hay gỡ khỏi bài? | F-41 | Người dùng |
 | Q-29 | Worker xử lý thế nào khi mất kết nối DB hoặc thiếu toolchain của một ngôn ngữ (retry, dừng, IE)? | UC-14, NF-14 | Người dùng |
+| Q-31 | Khi Admin lưu test case, service có kiểm tra Input/ExpectedOutput đúng BR-25 (đủ số dòng, mỗi dòng parse được JSON đúng kiểu tham số, expected đúng kiểu `returns`) và báo lỗi cạnh trường không, hay chỉ phát hiện lúc chấm (khi đó submission nhận IE)? Khi sửa chữ ký hàm của bài đã có test thì xử lý thế nào? | F-17, F-19, UC-12 | Người dùng |
 | Q-30 | Thống kê đã tính trực tiếp từ `Submissions` (không có bảng riêng). Vậy handler của `SubmissionJudgedEvent` làm gì để pattern Domain Event (DC-20, NF-41) vẫn có ý nghĩa: (a) chỉ ghi log "đã chấm xong", (b) xóa cache leaderboard/thống kê nếu có cache, (c) không có handler (chỉ giữ event trong Domain)? | F-35, DC-20, NF-41 | Người dùng |
 ### Phụ lục C. Ma trận truy vết
 
@@ -1509,3 +1514,4 @@ Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06
 |---|---|---|---|
 | v0.1 | 2026-11-25 | spec-analyst | Bản nháp đầu tiên theo ISO/IEC/IEEE 29148:2018, dựa trên `README.md`, `CLAUDE.md` và tài liệu kỹ thuật nội bộ trong `.claude/skills/`. Chưa có code; chờ xác nhận GĐ-01 – GĐ-30 và Q-01 – Q-29 |
 | v0.2 | 2026-11-29 | spec-analyst | Đồng bộ mục 3.5 với code `BRIK.Domain` và `docs/reviews/domain-layer-review.md`: sơ đồ lớp theo chữ ký thật, bảng thực thể có cột hiện trạng, CSDL 7 bảng, bảng mã lỗi Domain, ngoại lệ Problem–Tag. Ghi các quyết định người dùng chốt 2026-11-29: giới hạn time/memory (BR-03b), slug (BR-03a), test case không rỗng (BR-03c), vòng đời bài + giá trị enum `ProblemStatus` (BR-17), Tag.Name ≤ 50 / Comment.Body ≤ 2000 (BR-03), BR-09 mở rộng + fallback IE, BR-19 rõ `SampleTests`/`TestCases`; F-40 (like) và F-45 (audit log) chuyển sang Won't; thống kê tính trực tiếp từ `Submissions`. Đóng: Q-09, Q-14, Q-15, Q-21, GĐ-06, GĐ-07, GĐ-16, GĐ-17, GĐ-28; đóng một phần: Q-03, Q-07. Thêm Q-30 |
+| v0.2.1 | 2026-11-29 | spec-analyst | Chốt Q-16: thêm BR-24 (định dạng JSON chữ ký hàm, 7 kiểu hỗ trợ, một parser duy nhất ở Application) và BR-25 (input mỗi dòng một giá trị JSON theo thứ tự params; expected một giá trị JSON, so sau BR-23). Cập nhật 3.5.2 (FunctionSignature, TestCase), F-14, F-17, F-19, F-24, UC-07, UC-10, UC-12. Thêm Q-31 (kiểm tra test theo chữ ký khi lưu) |

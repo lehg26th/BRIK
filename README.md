@@ -213,7 +213,7 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
 
 **Yêu cầu:** Windows 10/11 x64, Visual Studio 2022 17.13+ hoặc 2026 có workload *ASP.NET and web development* và *.NET Framework 4.7.2 targeting pack*, SQL Server LocalDB (đi kèm Visual Studio) hoặc SQL Server.
 
-1. **Cấu hình bí mật.** Ở thư mục gốc, copy `ConnectionStrings.example.config` thành `ConnectionStrings.config` và `AppSettings.secrets.example.config` thành `AppSettings.secrets.config`, rồi điền giá trị. Các file thật đã nằm trong `.gitignore`.
+1. **Cấu hình kết nối database.** Copy `ConnectionStrings.example.config` thành `ConnectionStrings.config` ở **hai chỗ**: thư mục gốc (web) và `BRIK.JudgeWorker\` (worker). Hai file phải trỏ cùng một database (`Initial Catalog`), nếu lệch thì bài nộp sẽ kẹt ở Pending. Các file thật đã nằm trong `.gitignore`; khi deploy, server phải tự tạo file này cạnh `Web.config`. *(File `AppSettings.secrets.config` cho mật khẩu admin/runner sẽ được thêm khi làm phần tài khoản và máy chấm.)*
    ```xml
    <connectionStrings>
      <add name="Default" providerName="System.Data.SqlClient"
@@ -228,7 +228,9 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
    ```powershell
    Update-Database -ProjectName BRIK.Infrastructure -StartUpProjectName BRIK
    ```
-   Ở môi trường Debug, seeder tạo sẵn tag, vài bài mẫu và tài khoản admin (mật khẩu lấy từ `Seed:AdminPassword`).
+   Lệnh này áp migration rồi chạy seeder (sau **mọi** lần `Update-Database`): tạo 6 tag và 3 bài mẫu Published (two-sum, valid-parentheses, longest-substring-without-repeating-characters). Seeder chỉ thêm khi chưa có (theo tên tag / slug), không ghi đè. Tài khoản admin chưa được seed (sẽ thêm cùng phần tài khoản, mật khẩu lấy từ `Seed:AdminPassword`).
+
+   Xem dữ liệu: Visual Studio → *View → SQL Server Object Explorer* → `(localdb)\MSSQLLocalDB` → `BRIK` → *Tables*.
 4. **Chuẩn bị máy chấm** (một lần):
    1. Mở PowerShell **Administrator** ở thư mục gốc repo, rồi chạy:
       ```powershell

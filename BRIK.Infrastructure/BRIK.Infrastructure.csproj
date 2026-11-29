@@ -5,7 +5,22 @@
     <LangVersion>7.3</LangVersion>
     <RootNamespace>BRIK.Infrastructure</RootNamespace>
     <AssemblyName>BRIK.Infrastructure</AssemblyName>
+    <!-- EF6 migration snapshots (.resx) must be embedded as <Namespace>.<MigrationClass>.resources,
+         which the SDK only does for net472 when this convention is switched on. -->
+    <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Nest <timestamp>_<Name>.Designer.cs under <timestamp>_<Name>.cs in Solution Explorer. -->
+    <Compile Update="Persistence\Migrations\*.Designer.cs">
+      <DependentUpon>$([System.String]::Copy('%(Filename)').Replace('.Designer', '')).cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets tests call DbSeeder / migrations Configuration directly instead of via reflection. -->
+    <InternalsVisibleTo Include="BRIK.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="EntityFramework" Version="6.5.2" />
