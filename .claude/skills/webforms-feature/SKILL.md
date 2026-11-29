@@ -33,7 +33,8 @@ Duyệt bảng từ trên xuống, dừng ở dòng đầu tiên khớp:
 |---|---|
 | Là quy tắc luôn đúng bất kể UI/DB (invariant, chuyển trạng thái, tính toán nghiệp vụ)? | **Domain**, dưới dạng method của entity/value object |
 | Là điều phối một hành động người dùng (lấy dữ liệu, kiểm tra quyền sở hữu, gọi domain, lưu)? | **Application**, trong service theo feature |
-| Cần nói chuyện với thế giới bên ngoài (DB, file, process, Job Object, đồng hồ, băm mật khẩu)? | Interface ở **Application/Abstractions**, hiện thực ở **Infrastructure** |
+| Cần lấy/lưu một aggregate (User, Problem, Tag, Submission, Comment)? | Repository interface ở **Domain/Interfaces**, hiện thực ở **Infrastructure** |
+| Cần nói chuyện với thế giới bên ngoài khác (file, process, Job Object, đồng hồ, băm mật khẩu, user hiện tại, UoW)? | Interface ở **Application/Abstractions**, hiện thực ở **Infrastructure** (hoặc Web với `ICurrentUser`) |
 | Liên quan HTTP/Web Forms (control, postback, query string, cookie, Session, Forms Auth, redirect)? | **BRIK (Web)**: code-behind / `.ascx` / `Global.asax` |
 | Chỉ là định dạng dữ liệu vào/ra? | DTO (class bất biến) ở **Application** |
 | Phần UI lặp lại ở ≥ 2 trang? | User Control `.ascx` trong `BRIK/Controls/` |
@@ -47,7 +48,7 @@ Các phản mẫu thường gặp và cách sửa:
 
 ## Bước 2 — Domain (`BRIK.Domain`)
 
-- Tạo trong `Entities/`, `ValueObjects/`, `Enums/`, `Exceptions/`, `Events/`.
+- Tạo trong `Entities/`, `ValueObjects/`, `Enums/`, `Common/` (BaseEntity, DomainException, DomainErrorCodes), `Events/`, `Interfaces/` (repository interface theo aggregate root, chỉ dùng kiểu Domain + BCL).
 - Constructor `protected` không tham số (cho EF6) + factory `static Create(...)` kiểm tra invariant, ném `DomainException` khi sai.
 - Setter `private`. Collection cho EF6 khai báo `internal virtual ICollection<T>` và expose ra ngoài dạng `IReadOnlyCollection<T>`. `AssemblyInfo`/csproj có `InternalsVisibleTo("BRIK.Infrastructure")` và `InternalsVisibleTo("BRIK.Tests")`.
 - Mỗi lần chuyển trạng thái là một method có tên nghiệp vụ, có kiểm tra trạng thái nguồn.
@@ -56,8 +57,8 @@ Các phản mẫu thường gặp và cách sửa:
 ## Bước 3 — Application (`BRIK.Application`)
 
 - Mỗi feature một thư mục `BRIK.Application/<Feature>/`, gồm `Dtos/`, `<Feature>Service.cs` (lệnh) và `<Feature>Queries.cs` (đọc, trả DTO), cùng validator.
-- Interface hạ tầng đặt ở `BRIK.Application/Abstractions/`.
-- Service trả `Result` / `Result<T>` cho lỗi nghiệp vụ dự kiến (NotFound, Validation, Conflict, Forbidden, TooManyRequests). Chỉ ném exception cho lỗi không lường trước.
+- Interface hạ tầng (không phải repository) đặt ở `BRIK.Application/Abstractions/`. Repository interface ở `BRIK.Domain/Interfaces/`.
+- Service trả `Result` / `Result<T>` cho lỗi nghiệp vụ dự kiến (NotFound, Validation, Conflict, Forbidden, RateLimited). Chỉ ném exception cho lỗi không lường trước.
 - Kiểm tra **quyền sở hữu và role** ở đây. Lấy user từ `ICurrentUser` được inject, không nhận `userId` từ query string, HiddenField hay ViewState.
 - Map entity sang DTO bằng method tĩnh hoặc projection. Không lộ entity ra ngoài.
 - Method I/O là `async Task<...>` và nhận `CancellationToken`.

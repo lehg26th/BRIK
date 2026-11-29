@@ -8,7 +8,7 @@ namespace BRIK.Infrastructure.Persistence
     /// <summary>
     /// EF6 context for BRIK. Schema is managed only by Code First Migrations
     /// (Persistence/Migrations); no database initializer runs at startup.
-    /// Repositories / unit of work are added on top of this class in a later step.
+    /// Wrapped by <see cref="UnitOfWork"/> and the repositories in Persistence/Repositories (one instance per DI scope).
     /// </summary>
     public class AppDbContext : DbContext
     {

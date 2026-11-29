@@ -1,0 +1,49 @@
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using BRIK.Application.Abstractions;
+using BRIK.Domain.Common;
+
+namespace BRIK.Infrastructure.Persistence
+{
+    /// <summary>
+    /// Unit of Work over the scoped <see cref="AppDbContext"/> shared by all repositories of the request/job.
+    /// Order: collect events → commit → clear events → dispatch. Events are cleared BEFORE dispatching,
+    /// so a handler that saves through this same unit of work cannot re-dispatch them.
+    /// A handler failure surfaces to the caller but does not roll back the committed change (documented trade-off).
+    /// </summary>
+    internal sealed class UnitOfWork : IUnitOfWork
+    {
+        private readonly AppDbContext _db;
+        private readonly IDomainEventDispatcher _dispatcher;
+
+        public UnitOfWork(AppDbContext db, IDomainEventDispatcher dispatcher)
+        {
+            if (db == null) throw new ArgumentNullException("db");
+            if (dispatcher == null) throw new ArgumentNullException("dispatcher");
+            _db = db;
+            _dispatcher = dispatcher;
+        }
+
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            var entitiesWithEvents = _db.ChangeTracker.Entries<BaseEntity>()
+                                        .Select(e => e.Entity)
+                                        .Where(e => e.DomainEvents.Count > 0)
+                                        .ToList();
+            var domainEvents = entitiesWithEvents.SelectMany(e => e.DomainEvents).ToList();
+
+            // Throws DbUpdateConcurrencyException when Submission.RowVersion changed (worker claim).
+            // No ConfigureAwait(false): handlers may need the ASP.NET context (e.g. ICurrentUser).
+            var written = await _db.SaveChangesAsync(cancellationToken);
+
+            foreach (var entity in entitiesWithEvents) entity.ClearDomainEvents();
+
+            if (domainEvents.Count > 0)
+                await _dispatcher.DispatchAsync(domainEvents, cancellationToken);
+
+            return written;
+        }
+    }
+}
