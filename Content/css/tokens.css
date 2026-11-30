@@ -1,0 +1,96 @@
+﻿:root {
+    --color-bg-page: #F6F7F9;
+    --color-bg-surface: #FFFFFF;
+    --color-border-default: #E5E7EB;
+    --color-border-input: #D1D5DB;
+    --color-text-primary: #111827;
+    --color-text-secondary: #4B5563;
+    --color-text-muted: #6B7280;
+    --color-text-on-action: #FFFFFF;
+    --color-action-primary: #2F66D0;
+    --color-action-primary-hover: #2752B0;
+    --color-action-submit: #15803D;
+    --color-action-submit-hover: #166534;
+    --color-danger: #B91C1C;
+    --color-danger-hover: #991B1B;
+    --color-focus-ring: #9DC2EE;
+    --color-focus-shadow: #C6DBF5;
+    --color-code-bg: #1E1E1E;
+
+    --color-white: #FFFFFF;
+    --color-neutral-100: #F3F4F6;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-700: #374151;
+    --color-btn-soft-bg: var(--color-neutral-100);
+    --color-blue-200: #C6DBF5;
+    --color-blue-300: #9DC2EE;
+
+    --color-case-pass-bg: #F0FDF4;
+    --color-case-pass-fg: #166534;
+    --color-case-pass-border: #BBF7D0;
+    --color-case-fail-bg: #FEF2F2;
+    --color-case-fail-fg: #991B1B;
+    --color-case-fail-border: #FECACA;
+
+    --color-dark-bg: #1A1A1A;
+    --color-dark-surface: #262626;
+    --color-dark-border: #333333;
+    --color-dark-border-2: #404040;
+    --color-dark-text: #EFF1F6;
+    --color-dark-text-dim: #71717A;
+    --color-dark-text-soft: #A1A1AA;
+    --color-dark-accent: #4680E0;
+    --color-dark-accent-soft: #6EA2E6;
+    --color-dark-accent-hover: #2F66D0;
+    --color-dark-text-strong: #FFFFFF;
+    --color-dark-success-bg: rgba(0, 184, 163, 0.12);
+    --color-dark-success-border: rgba(0, 184, 163, 0.30);
+    --color-dark-success-text: #E6FFFA;
+    --color-dark-easy-bg: rgba(0, 184, 163, 0.12);
+    --color-dark-easy-fg: #00B8A3;
+    --color-dark-check: #00B8A3;
+    --color-grid-line: rgba(255, 255, 255, 0.04);
+
+    --color-easy-dark: #5EEAD4;
+    --color-medium-dark: #FCD34D;
+    --color-hard-dark: #FCA5A5;
+
+    --font-sans: Inter, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 999px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-bg-page: #1A1A1A;
+    --color-bg-surface: #262626;
+    --color-border-default: #333333;
+    --color-border-input: #404040;
+    --color-text-primary: #EFF1F6;
+    --color-text-secondary: #A1A1AA;
+    --color-text-muted: #71717A;
+    --color-action-primary: #4680E0;
+    --color-action-primary-hover: #6EA2E6;
+    --color-action-submit: #00B8A3;
+    --color-action-submit-hover: #00A390;
+    --color-danger: #FF375F;
+    --color-danger-hover: #E02B51;
+    --color-focus-ring: #6EA2E6;
+    --color-focus-shadow: rgba(110, 162, 230, 0.35);
+
+    --color-neutral-100: #2F2F2F;
+    --color-neutral-200: #3B3B3B;
+    --color-neutral-700: #D4D4D8;
+
+    --color-case-pass-bg: rgba(0, 184, 163, 0.12);
+    --color-case-pass-fg: #00B8A3;
+    --color-case-pass-border: rgba(0, 184, 163, 0.30);
+    --color-case-fail-bg: rgba(255, 55, 95, 0.12);
+    --color-case-fail-fg: #FF375F;
+    --color-case-fail-border: rgba(255, 55, 95, 0.30);
+}

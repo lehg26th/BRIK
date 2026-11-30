@@ -1,0 +1,190 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="BRIK.SiteMaster" %>
+<%@ Import Namespace="BRIK.Common" %>
+<%@ Register Src="~/Controls/UserMenu.ascx" TagPrefix="uc" TagName="UserMenu" %>
+<!DOCTYPE html>
+<html lang="vi" id="htmlRoot" runat="server">
+    <head runat="server">
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <asp:PlaceHolder runat="server">
+            <script src="<%: Asset.Url("~/Scripts/theme-init.js") %>"></script>
+            <link rel="icon" type="image/png" href="<%: ResolveUrl("~/Content/images/favicon-32.png") %>" />
+            <link rel="stylesheet" href="<%: ResolveUrl("~/Content/bootstrap.min.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/fonts.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/tokens.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/bootstrap-bridge.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/base.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/app.css") %>" />
+        </asp:PlaceHolder>
+        <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+    </head>
+    <body>
+        <a class="visually-hidden-focusable brik-skip" href="#main-content">Bỏ qua tới nội dung</a>
+        <form id="MainForm" runat="server">
+            <asp:ScriptManager ID="ScriptManager" runat="server" EnablePartialRendering="true" />
+
+            <header class="app-header">
+                <div class="app-header__inner">
+                    <a class="app-logo" href="~/" runat="server" aria-label="BRIK - Trang chủ">
+                        <img
+                            class="app-logo__img app-logo__img--light"
+                            src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                            width="83"
+                            height="28"
+                            alt="BRIK" />
+                        <img
+                            class="app-logo__img app-logo__img--dark"
+                            src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                            width="82"
+                            height="28"
+                            alt="BRIK" />
+                    </a>
+                    <nav id="brikNav" class="app-nav collapse" aria-label="Điều hướng chính">
+                        <ul class="app-nav__list">
+                            <li>
+                                <a id="lnkNavHome" class="brik-nav-link" href="~/" runat="server"><span>Trang chủ</span></a>
+                            </li>
+                            <li>
+                                <a id="lnkNavProblems" class="brik-nav-link" href="~/Problems/" runat="server"><span>Bài tập</span></a>
+                            </li>
+                            <li>
+                                <a
+                                    id="lnkNavLeaderboard"
+                                    class="brik-nav-link"
+                                    href="~/Leaderboard.aspx"
+                                    runat="server"><span>Bảng xếp hạng</span></a>
+                            </li>
+                            <asp:PlaceHolder ID="phNavMember" runat="server" Visible="false">
+                                <li>
+                                    <a
+                                        id="lnkNavSubmissions"
+                                        class="brik-nav-link"
+                                        href="~/Submissions/"
+                                        runat="server"><span>Lịch sử nộp</span></a>
+                                </li>
+                            </asp:PlaceHolder>
+                            <asp:PlaceHolder ID="phNavAdmin" runat="server" Visible="false">
+                                <li>
+                                    <a
+                                        id="lnkNavAdmin"
+                                        class="brik-nav-link"
+                                        href="~/Admin/Problems.aspx"
+                                        runat="server"><span>Quản trị</span></a>
+                                </li>
+                            </asp:PlaceHolder>
+                        </ul>
+                    </nav>
+                    <div class="app-header__actions">
+                        <asp:PlaceHolder ID="phThemeToggle" runat="server">
+                            <button
+                                type="button"
+                                class="theme-toggle js-theme-toggle"
+                                aria-pressed="false"
+                                aria-label="Chuyển sang giao diện tối"
+                                title="Chuyển sang giao diện tối"
+                                data-label-to-dark="Chuyển sang giao diện tối"
+                                data-label-to-light="Chuyển sang giao diện sáng">
+                                <i data-lucide="moon" class="brik-theme-icon-moon" aria-hidden="true"></i>
+                                <i data-lucide="sun" class="brik-theme-icon-sun" aria-hidden="true"></i>
+                            </button>
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phGuest" runat="server">
+                            <div class="hdr-actions hdr-actions--tight hdr-auth">
+                                <a class="hdr-btn hdr-btn--text hdr-btn--login" href="~/Account/Login.aspx" runat="server">Đăng nhập</a>
+                                <span class="auth-sep">hoặc</span>
+                                <a class="hdr-btn hdr-btn--text hdr-btn--register" href="~/Account/Register.aspx" runat="server">Đăng ký</a>
+                            </div>
+                        </asp:PlaceHolder>
+                        <asp:PlaceHolder ID="phUser" runat="server" Visible="false">
+                            <uc:UserMenu ID="ucUserMenu" runat="server" />
+                        </asp:PlaceHolder>
+                        <button
+                            type="button"
+                            class="nav-toggle"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#brikNav"
+                            aria-controls="brikNav"
+                            aria-expanded="false"
+                            aria-label="Mở menu điều hướng">
+                            <span class="nav-toggle__bar" aria-hidden="true"></span>
+                            <span class="nav-toggle__bar" aria-hidden="true"></span>
+                            <span class="nav-toggle__bar" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main id="main-content" class="app-main">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </main>
+
+            <footer class="app-footer">
+                <div class="app-footer__top">
+                    <div class="app-footer__grid">
+                        <div class="app-footer__col app-footer__col--brand">
+                            <a href="~/" runat="server" class="app-footer__logo-link" aria-label="BRIK - Trang chủ">
+                                <img
+                                    class="app-logo__img app-logo__img--light app-footer__logo"
+                                    src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                                    width="94"
+                                    height="32"
+                                    alt="BRIK" />
+                                <img
+                                    class="app-logo__img app-logo__img--dark app-footer__logo"
+                                    src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                                    width="94"
+                                    height="32"
+                                    alt="BRIK" />
+                            </a>
+                            <p class="app-footer__desc">
+                                Nền tảng luyện thuật toán thu nhỏ trên ASP.NET Web Forms &amp; .NET Framework 4.7.2.
+                                Chấm code tự động với C++, Python 3 và C#.
+                            </p>
+                        </div>
+                        <div class="app-footer__col">
+                            <h2 class="app-footer__heading">Luyện tập</h2>
+                            <ul class="app-footer__list">
+                                <li><a href="~/Problems/" runat="server">Bài tập</a></li>
+                                <li><a href="~/Problems/?difficulty=Easy" runat="server">Easy (Cơ bản)</a></li>
+                                <li><a href="~/Problems/?difficulty=Medium" runat="server">Medium (Trung cấp)</a></li>
+                                <li><a href="~/Problems/?difficulty=Hard" runat="server">Hard (Nâng cao)</a></li>
+                            </ul>
+                        </div>
+                        <div class="app-footer__col">
+                            <h2 class="app-footer__heading">Khám phá</h2>
+                            <ul class="app-footer__list">
+                                <li><a href="~/Leaderboard.aspx" runat="server">Bảng xếp hạng</a></li>
+                                <asp:PlaceHolder ID="phFooterMember" runat="server" Visible="false">
+                                    <li><a href="~/Submissions/" runat="server">Lịch sử nộp bài</a></li>
+                                </asp:PlaceHolder>
+                            </ul>
+                        </div>
+                        <div class="app-footer__col">
+                            <h2 class="app-footer__heading">Tài khoản</h2>
+                            <ul class="app-footer__list">
+                                <asp:PlaceHolder ID="phFooterGuest" runat="server">
+                                    <li><a href="~/Account/Login.aspx" runat="server">Đăng nhập</a></li>
+                                    <li><a href="~/Account/Register.aspx" runat="server">Đăng ký</a></li>
+                                </asp:PlaceHolder>
+                                <asp:PlaceHolder ID="phFooterUser" runat="server" Visible="false">
+                                    <li><a href="~/Account/Profile.aspx" runat="server">Hồ sơ cá nhân</a></li>
+                                </asp:PlaceHolder>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-footer__bottom">
+                    <p class="app-footer__copyright">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
+                </div>
+            </footer>
+
+            <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
+                <i data-lucide="arrow-up" aria-hidden="true"></i>
+            </button>
+        </form>
+        <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
+        <script src="<%: ResolveUrl("~/Scripts/lib/lucide/lucide.min.js") %>"></script>
+        <script src="<%: Asset.Url("~/Scripts/site.js") %>"></script>
+        <asp:ContentPlaceHolder ID="ScriptsContent" runat="server" />
+    </body>
+</html>
