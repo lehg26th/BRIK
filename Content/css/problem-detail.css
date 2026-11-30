@@ -1,0 +1,164 @@
+/* Stylesheet cho trang Problem Detail chia doi (Split Layout) */
+
+.brik-split-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+}
+
+@media (min-width: 992px) {
+    .brik-split-layout {
+        flex-direction: row;
+        height: calc(100vh - 145px);
+        min-height: 560px;
+        overflow: hidden;
+    }
+
+    .brik-pane-left {
+        flex: 0 0 45%;
+        max-width: 45%;
+        height: 100%;
+        overflow-y: auto;
+        padding-right: 0.75rem;
+    }
+
+    .brik-pane-right {
+        flex: 1 1 55%;
+        max-width: 55%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding-left: 0.75rem;
+    }
+}
+
+/* Thiet lap panel trai: De bai va Tab */
+.brik-pane-card {
+    background-color: var(--brik-surface, var(--bs-body-bg));
+    border: 1px solid var(--brik-border, var(--bs-border-color));
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.brik-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.brik-badge-diff {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.brik-badge-diff-easy {
+    background-color: rgba(34, 197, 94, 0.15);
+    color: #16a34a;
+}
+
+.brik-badge-diff-medium {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+}
+
+.brik-badge-diff-hard {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #dc2626;
+}
+
+.brik-tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background-color: var(--brik-subtle, var(--bs-secondary-bg));
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--brik-text-muted, var(--bs-secondary-color));
+}
+
+.brik-limits {
+    font-size: 0.8rem;
+    color: var(--brik-text-muted, var(--bs-secondary-color));
+}
+
+.brik-sample-box {
+    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
+    border-left: 3px solid var(--brik-primary, #2563eb);
+    border-radius: 0.25rem;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    font-size: 0.85rem;
+}
+
+.brik-sample-box pre {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+/* Thiet lap panel phai: Editor CodeMirror */
+.brik-editor-panel {
+    background-color: var(--brik-surface, var(--bs-body-bg));
+    border: 1px solid var(--brik-border, var(--bs-border-color));
+    border-radius: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.brik-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--brik-border, var(--bs-border-color));
+    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
+}
+
+.brik-editor-container {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 280px;
+}
+
+.brik-editor-container .CodeMirror {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.brik-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid var(--brik-border, var(--bs-border-color));
+    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
+}
+
+.brik-output-console {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--brik-border, var(--bs-border-color));
+    padding: 0.75rem;
+    background-color: var(--brik-surface, var(--bs-body-bg));
+    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    font-size: 0.85rem;
+    max-height: 160px;
+    overflow-y: auto;
+}
