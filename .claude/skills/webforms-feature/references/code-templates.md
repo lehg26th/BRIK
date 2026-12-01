@@ -482,6 +482,8 @@ public class Global : HttpApplication
 ```
 Package cho project web (qua NuGet trong VS để có bindingRedirect): `Microsoft.Extensions.DependencyInjection` 8.0.x.
 
+Quy ước: Page/UserControl dùng DI chỉ có đúng 1 constructor public (có tham số). Lý do: `ScopedWebObjectActivator` tạo bằng `Activator` thường các kiểu có thêm constructor không tham số, khi đó field cần inject sẽ là `null`.
+
 ## 9. Web — ICurrentUser & BasePage
 
 ```csharp

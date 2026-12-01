@@ -1,4 +1,4 @@
-// @ts-nocheck
+﻿// @ts-nocheck
 (function (window, document) {
     'use strict';
 

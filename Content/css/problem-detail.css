@@ -36,8 +36,8 @@
 
 /* Thiet lap panel trai: De bai va Tab */
 .brik-pane-card {
-    background-color: var(--brik-surface, var(--bs-body-bg));
-    border: 1px solid var(--brik-border, var(--bs-border-color));
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
     border-radius: 0.5rem;
     padding: 1.25rem;
     margin-bottom: 1rem;
@@ -78,25 +78,25 @@
 .brik-tag {
     display: inline-block;
     padding: 0.15rem 0.5rem;
-    background-color: var(--brik-subtle, var(--bs-secondary-bg));
+    background-color: var(--color-neutral-100);
     border-radius: 0.25rem;
     font-size: 0.75rem;
-    color: var(--brik-text-muted, var(--bs-secondary-color));
+    color: var(--color-text-secondary);
 }
 
 .brik-limits {
     font-size: 0.8rem;
-    color: var(--brik-text-muted, var(--bs-secondary-color));
+    color: var(--color-text-secondary);
 }
 
 .brik-sample-box {
-    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
-    border-left: 3px solid var(--brik-primary, #2563eb);
+    background-color: var(--color-bg-page);
+    border-left: 3px solid var(--color-action-primary);
     border-radius: 0.25rem;
     padding: 0.75rem 1rem;
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
-    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    font-family: var(--font-mono);
     font-size: 0.85rem;
 }
 
@@ -107,8 +107,8 @@
 
 /* Thiet lap panel phai: Editor CodeMirror */
 .brik-editor-panel {
-    background-color: var(--brik-surface, var(--bs-body-bg));
-    border: 1px solid var(--brik-border, var(--bs-border-color));
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
     border-radius: 0.5rem;
     display: flex;
     flex-direction: column;
@@ -121,8 +121,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--brik-border, var(--bs-border-color));
-    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
+    border-bottom: 1px solid var(--color-border-default);
+    background-color: var(--color-bg-page);
 }
 
 .brik-editor-container {
@@ -138,7 +138,7 @@
     left: 0;
     right: 0;
     height: 100%;
-    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    font-family: var(--font-mono);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -148,16 +148,16 @@
     justify-content: space-between;
     align-items: center;
     padding: 0.6rem 0.75rem;
-    border-top: 1px solid var(--brik-border, var(--bs-border-color));
-    background-color: var(--brik-subtle, var(--bs-tertiary-bg));
+    border-top: 1px solid var(--color-border-default);
+    background-color: var(--color-bg-page);
 }
 
 .brik-output-console {
     margin-top: 0.5rem;
-    border-top: 1px solid var(--brik-border, var(--bs-border-color));
+    border-top: 1px solid var(--color-border-default);
     padding: 0.75rem;
-    background-color: var(--brik-surface, var(--bs-body-bg));
-    font-family: var(--brik-code-font, Consolas, "JetBrains Mono", monospace);
+    background-color: var(--color-bg-surface);
+    font-family: var(--font-mono);
     font-size: 0.85rem;
     max-height: 160px;
     overflow-y: auto;

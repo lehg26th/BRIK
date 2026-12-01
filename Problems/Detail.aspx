@@ -1,4 +1,4 @@
-<%@ Page Title="Chi tiết bài tập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" ValidateRequest="false" %>
+﻿<%@ Page Title="Chi tiết bài tập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" %>
 
 <script runat="server">
     protected string ProblemTitle = "1. Tính tổng tích lũy (Prefix Sum)";
@@ -49,6 +49,11 @@ public:
             txtInitialSource.Text = CodeTemplateCSharp;
             hfCurrentSource.Value = CodeTemplateCSharp;
         }
+        else
+        {
+            // Keep the editor mode in sync with the selected language after Run/Submit postbacks.
+            ActiveLanguage = ddlLanguage.SelectedValue;
+        }
     }
 
     protected void ddlLanguage_SelectedIndexChanged(object sender, EventArgs e)
@@ -94,12 +99,11 @@ public:
 
         ShowRunResult = true;
         AlertCssClass = "alert-success";
-        RunResultText = "<strong>[Chạy thử] Chấp nhận (Accepted)!</strong> Đã vượt qua 2/2 test case mẫu.<br/>" +
-                        "<small class='text-muted'>Thời gian thực thi: 36 ms · Bộ nhớ sử dụng: 14.2 MB</small><br/>" +
-                        "<div class='mt-2 p-2 bg-light border rounded small'>" +
-                        "<strong>Test 1:</strong> nums = [1, 2, 3, 4] &rarr; Output: [1, 3, 6, 10] (Khớp Expected)<br/>" +
-                        "<strong>Test 2:</strong> nums = [1, 1, 1, 1] &rarr; Output: [1, 2, 3, 4] (Khớp Expected)" +
-                        "</div>";
+        // Plain text only: the console HTML-encodes it, so markup would show up as literal tags.
+        RunResultText = "[Chạy thử] Chấp nhận (Accepted)! Đã vượt qua 2/2 test case mẫu. " +
+                        "Thời gian thực thi: 36 ms · Bộ nhớ sử dụng: 14.2 MB. " +
+                        "Test 1: nums = [1, 2, 3, 4] → Output: [1, 3, 6, 10] (Khớp Expected). " +
+                        "Test 2: nums = [1, 1, 1, 1] → Output: [1, 2, 3, 4] (Khớp Expected).";
     }
 
     protected void btnSubmit_Click(object sender, EventArgs e)
@@ -116,8 +120,8 @@ public:
 
         ShowRunResult = true;
         AlertCssClass = "alert-info";
-        RunResultText = "<strong>[Nộp bài thành công]</strong> Mã bài nộp đã được đưa vào hàng đợi chấm (Pending)...<br/>" +
-                        "<small class='text-muted'>Hệ thống đang chuyển tới trang theo dõi kết quả /Submissions/Detail.aspx?id=101</small>";
+        RunResultText = "[Nộp bài thành công] Mã bài nộp đã được đưa vào hàng đợi chấm (Pending)... " +
+                        "Hệ thống đang chuyển tới trang theo dõi kết quả /Submissions/Detail.aspx?id=101";
     }
 </script>
 
@@ -269,8 +273,10 @@ public:
                          data-language="<%: ActiveLanguage %>"
                          data-target="<%: hfCurrentSource.ClientID %>">
                         
-                        <asp:TextBox ID="txtInitialSource" runat="server" TextMode="MultiLine" CssClass="d-none" />
-                        <asp:HiddenField ID="hfCurrentSource" runat="server" />
+                        <%-- Source code legitimately contains "<" (e.g. #include <vector>): request validation is
+                             disabled only for these two fields, never for the page. Values are always re-encoded on output. --%>
+                        <asp:TextBox ID="txtInitialSource" runat="server" TextMode="MultiLine" CssClass="d-none" ValidateRequestMode="Disabled" />
+                        <asp:HiddenField ID="hfCurrentSource" runat="server" ValidateRequestMode="Disabled" />
                     </div>
 
                     <!-- Bảng thông báo kết quả chạy thử / nộp bài (Console Output) -->

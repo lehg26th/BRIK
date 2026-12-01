@@ -37,7 +37,9 @@ namespace BRIK.Infrastructure.Persistence
             var domainEvents = entitiesWithEvents.SelectMany(e => e.DomainEvents).ToList();
 
             // Throws DbUpdateConcurrencyException when Submission.RowVersion changed (worker claim).
-            // No ConfigureAwait(false): handlers may need the ASP.NET context (e.g. ICurrentUser).
+            // No ConfigureAwait(false): the handlers below are resolved from the scope after this await.
+            // HttpCurrentUser captures the principal when it is first created in the request, so a scoped
+            // service created for the first time on a context-less continuation would see an anonymous user.
             var written = await _db.SaveChangesAsync(cancellationToken);
 
             foreach (var entity in entitiesWithEvents) entity.ClearDomainEvents();
