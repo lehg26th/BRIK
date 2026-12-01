@@ -217,6 +217,8 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
+    <Content Include="ConnectionStrings.config" />
+    <None Include=".editorconfig" />
     <None Include="packages.config" />
     <!-- Connection strings: the template is committed; the real file is gitignored.
          Both are None, so neither is ever published (the server gets its own ConnectionStrings.config).
