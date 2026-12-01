@@ -10,6 +10,12 @@
   <ItemGroup>
     <!-- Only IServiceCollection for AddApplication(); the container itself lives in Infrastructure/web. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+    <!-- T09: strict JSON for the BR-24 signature parser and BR-25 test case validator. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BRIK.Tests" />
   </ItemGroup>
 
   <ItemGroup>
