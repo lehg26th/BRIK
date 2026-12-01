@@ -2,6 +2,7 @@
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
+using BRIK.Common;
 using BRIK.Domain.Enums;
 
 namespace BRIK
@@ -131,6 +132,14 @@ namespace BRIK
             MarkActive(lnkNavLeaderboard, StartsWith(path, "~/Leaderboard.aspx"));
             MarkActive(lnkNavSubmissions, StartsWith(path, "~/Submissions/"));
             MarkActive(lnkNavAdmin, StartsWith(path, "~/Admin/"));
+        }
+
+        protected void ScriptManager_AsyncPostBackError(object sender, AsyncPostBackErrorEventArgs e)
+        {
+            string reference = ErrorPages.NewReference();
+            ErrorLogger.LogUnhandled(reference, Context != null ? Context.Request : null, e.Exception);
+            ScriptManager.AsyncPostBackErrorMessage =
+                "Đã xảy ra lỗi khi xử lý yêu cầu (mã: " + reference + "). Vui lòng thử lại.";
         }
 
         private static bool StartsWith(string path, string prefix)

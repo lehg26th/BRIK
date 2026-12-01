@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Web;
+using BRIK.Common;
 
 namespace BRIK
 {
     /// <summary>
-    /// Application events. Only wiring lives here: DI container (T08).
-    /// TODO(T10): Application_Error + error pages. TODO(T21): Application_PostAuthenticateRequest (restore principal).
+    /// Application events: DI container lifecycle (T08) and global error handling (T10).
+    /// TODO(T21): Application_PostAuthenticateRequest (restore principal).
     /// </summary>
     public class Global : HttpApplication
     {
@@ -17,6 +18,33 @@ namespace BRIK
         protected void Application_BeginRequest(object sender, EventArgs e)
         {
             DependencyConfig.BeginRequest(Context);
+        }
+
+        protected void Application_Error(object sender, EventArgs e)
+        {
+            HttpContext ctx = HttpContext.Current;
+            Exception ex = Server.GetLastError();
+            if (ctx == null || ex == null)
+            {
+                return;
+            }
+
+            int clientCode = ErrorPages.GetClientHttpCode(ex);
+            if (clientCode == 404)
+            {
+                ErrorLogger.LogNotFound(ctx.Request);
+                Server.ClearError();
+                ctx.Response.Clear();
+                ErrorPages.Render(ctx, 404, string.Empty);
+                return;
+            }
+
+            int statusCode = (clientCode >= 400 && clientCode < 500) ? clientCode : 500;
+            string reference = ErrorPages.NewReference();
+            ErrorLogger.LogUnhandled(reference, ctx.Request, ex);
+            Server.ClearError();
+            ctx.Response.Clear();
+            ErrorPages.Render(ctx, statusCode, reference);
         }
 
         protected void Application_EndRequest(object sender, EventArgs e)

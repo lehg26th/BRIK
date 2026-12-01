@@ -1,6 +1,7 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="BRIK.SiteMaster" %>
 <%@ Import Namespace="BRIK.Common" %>
 <%@ Register Src="~/Controls/UserMenu.ascx" TagPrefix="uc" TagName="UserMenu" %>
+<%@ Register Src="~/Controls/FlashMessage.ascx" TagPrefix="uc" TagName="FlashMessage" %>
 <!DOCTYPE html>
 <html lang="vi" id="htmlRoot" runat="server">
     <head runat="server">
@@ -15,13 +16,14 @@
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/bootstrap-bridge.css") %>" />
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/base.css") %>" />
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/app.css") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/components.css") %>" />
         </asp:PlaceHolder>
         <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
     </head>
     <body>
         <a class="visually-hidden-focusable brik-skip" href="#main-content">Bỏ qua tới nội dung</a>
         <form id="MainForm" runat="server">
-            <asp:ScriptManager ID="ScriptManager" runat="server" EnablePartialRendering="true" />
+            <asp:ScriptManager ID="ScriptManager" runat="server" EnablePartialRendering="true" OnAsyncPostBackError="ScriptManager_AsyncPostBackError" />
 
             <header class="app-header">
                 <div class="app-header__inner">
@@ -115,6 +117,7 @@
             </header>
 
             <main id="main-content" class="app-main">
+                <uc:FlashMessage ID="ucFlashMessage" runat="server" />
                 <asp:ContentPlaceHolder ID="MainContent" runat="server" />
             </main>
 

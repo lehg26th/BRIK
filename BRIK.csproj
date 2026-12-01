@@ -150,7 +150,13 @@
     <Content Include="Content\css\fonts.css" />
     <Content Include="Content\css\base.css" />
     <Content Include="Content\css\app.css" />
+    <Content Include="Content\css\components.css" />
     <Content Include="Content\css\landing.css" />
+    <Content Include="Error.aspx" />
+    <Content Include="NotFound.aspx" />
+    <Content Include="Controls\FlashMessage.ascx" />
+    <Content Include="Controls\DifficultyBadge.ascx" />
+    <Content Include="Controls\VerdictBadge.ascx" />
     <Content Include="Content\fonts\inter-latin-ext-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-latin-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-vietnamese-wght-normal.woff2" />
@@ -168,6 +174,46 @@
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Common\Asset.cs" />
+    <Compile Include="Common\ErrorLogger.cs" />
+    <Compile Include="Common\ErrorPages.cs" />
+    <Compile Include="Common\Flash.cs" />
+    <Compile Include="Common\FlashNotice.cs" />
+    <Compile Include="Common\FlashType.cs" />
+    <Compile Include="Error.aspx.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Error.aspx.designer.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="NotFound.aspx.cs">
+      <DependentUpon>NotFound.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="NotFound.aspx.designer.cs">
+      <DependentUpon>NotFound.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\FlashMessage.ascx.cs">
+      <DependentUpon>FlashMessage.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\FlashMessage.ascx.designer.cs">
+      <DependentUpon>FlashMessage.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\DifficultyBadge.ascx.cs">
+      <DependentUpon>DifficultyBadge.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\DifficultyBadge.ascx.designer.cs">
+      <DependentUpon>DifficultyBadge.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\VerdictBadge.ascx.cs">
+      <DependentUpon>VerdictBadge.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\VerdictBadge.ascx.designer.cs">
+      <DependentUpon>VerdictBadge.ascx</DependentUpon>
+    </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
