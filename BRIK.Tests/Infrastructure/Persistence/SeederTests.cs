@@ -3,6 +3,8 @@ using System.Data.Entity;
 using System.Linq;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
+using BRIK.Infrastructure.Persistence.Seed;
+using BRIK.Infrastructure.Security;
 using Xunit;
 
 namespace BRIK.Tests.Infrastructure.Persistence
@@ -50,6 +52,25 @@ namespace BRIK.Tests.Infrastructure.Persistence
                     Assert.NotEmpty(p.Tags);
                 });
                 Assert.Contains(problems, p => p.Slug.Value == "two-sum" && p.TestCases.Count == 5);
+            }
+        }
+
+        [Fact]
+        public void SeedAdmin_CreatesAdminOnceWhenPasswordProvided_AndSkipsWhenEmpty()
+        {
+            using (var db = _database.CreateContext())
+            {
+                Assert.False(DbSeeder.SeedAdmin(db, "   ", DbSeeder.SeedTimestampUtc));
+                Assert.True(DbSeeder.SeedAdmin(db, "AdminSecret#2026", DbSeeder.SeedTimestampUtc));
+                db.SaveChanges();
+
+                Assert.False(DbSeeder.SeedAdmin(db, "AdminSecret#2026", DbSeeder.SeedTimestampUtc));
+                db.SaveChanges();
+
+                var admins = db.Users.Where(u => u.Role == Role.Admin).ToList();
+                Assert.Single(admins);
+                Assert.Equal(DbSeeder.DefaultAdminUserName, admins[0].UserName);
+                Assert.True(new Pbkdf2PasswordHasher().Verify("AdminSecret#2026", admins[0].PasswordHash));
             }
         }
     }
