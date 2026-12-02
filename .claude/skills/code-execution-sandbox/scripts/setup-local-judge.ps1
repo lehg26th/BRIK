@@ -12,9 +12,15 @@
      for <JudgeRoot>\python\python.exe and every slots\N\main.exe.
   It does NOT download toolchains: copy them yourself (see SKILL.md, "Cai dat toolchain").
   Safe to re-run (idempotent). Use -WhatIf to preview.
+  Refuses to run unless -ProjectRoot contains BRIK.slnx (an elevated shell starts in
+  C:\Windows\System32, and a Deny ACE there would break every process the runner starts).
 .EXAMPLE
+  # In an elevated Windows PowerShell 5.1, at the repo root. Call the script with '&' in the
+  # SAME session: 'powershell -File ... -RunnerPassword $pw' turns the SecureString into a string.
+  Set-ExecutionPolicy -Scope Process Bypass -Force
   $pw = Read-Host -AsSecureString "Password for brik-runner"
-  powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/setup-local-judge.ps1 -RunnerPassword $pw
+  & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw -WhatIf
+  & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -33,6 +39,10 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 1
 }
 $ProjectRoot = (Resolve-Path $ProjectRoot).Path.TrimEnd('\')
+if (-not (Test-Path (Join-Path $ProjectRoot "BRIK.slnx"))) {
+    Write-Host "ProjectRoot '$ProjectRoot' does not contain BRIK.slnx. cd to the repo root or pass -ProjectRoot." -ForegroundColor Red
+    exit 1
+}
 $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 
 # --- 1. folders + ACL ---------------------------------------------------------------
@@ -91,4 +101,5 @@ Write-Host ""
 Write-Host "Done. Next steps:" -ForegroundColor Green
 Write-Host "  1. Copy toolchains: Python embeddable -> $JudgeRoot\python, MinGW-w64 -> $JudgeRoot\mingw, Roslyn csc -> $JudgeRoot\roslyn"
 Write-Host "  2. Put the runner password in BRIK.JudgeWorker secrets (Judge:RunnerPassword), never in a committed file."
-Write-Host "  3. Verify: local-sandbox-smoke-test.ps1 -RunnerUser $RunnerUser -RunnerPassword <same SecureString>"
+Write-Host "  3. Verify (same session, call with '&', not 'powershell -File'):"
+Write-Host "     & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser $RunnerUser -RunnerPassword `$pw"

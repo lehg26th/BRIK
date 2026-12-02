@@ -14,8 +14,11 @@
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1
 .EXAMPLE
+  # With the runner account: call the script with '&' in the SAME session
+  # ('powershell -File ... -RunnerPassword $pw' turns the SecureString into a string and fails).
+  Set-ExecutionPolicy -Scope Process Bypass -Force
   $pw = Read-Host -AsSecureString "brik-runner password"
-  powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+  & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
 #>
 param(
     [string]$JudgeRoot = "C:\brik-judge",

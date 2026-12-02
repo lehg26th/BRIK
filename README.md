@@ -233,20 +233,23 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
 
    Xem dữ liệu: Visual Studio → *View → SQL Server Object Explorer* → `(localdb)\MSSQLLocalDB` → `BRIK` → *Tables*.
 4. **Chuẩn bị máy chấm** (một lần):
-   1. Mở PowerShell **Administrator** ở thư mục gốc repo, rồi chạy:
+   Hướng dẫn chi tiết từng bước (link tải toolchain, kiểm tra, xử lý sự cố, ai trong nhóm cần làm): [`docs/setup/local-judge-setup.md`](docs/setup/local-judge-setup.md).
+
+   1. Mở **Windows PowerShell Administrator** ở thư mục gốc repo, rồi chạy (gọi bằng `&` trong cùng phiên; `powershell -File ... -RunnerPassword $pw` sẽ lỗi):
       ```powershell
+      Set-ExecutionPolicy -Scope Process Bypass -Force
       $pw = Read-Host -AsSecureString "Password for brik-runner"
-      powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/setup-local-judge.ps1 -RunnerPassword $pw
+      & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
       ```
       Script tạo `C:\brik-judge\` (khóa ACL), tài khoản `brik-runner`, ACL Deny trên thư mục project và firewall rule chặn mạng.
    2. Copy toolchain:
-      - Python 3.12 *embeddable* (x64) vào `C:\brik-judge\python\`.
+      - Python 3.13 *embeddable* (x64) vào `C:\brik-judge\python\`.
       - MinGW-w64 vào `C:\brik-judge\mingw\`.
       - Thư mục `tasks\net472\` của package NuGet `Microsoft.Net.Compilers.Toolset` vào `C:\brik-judge\roslyn\`.
    3. Ghi `Judge:RunnerUser` và `Judge:RunnerPassword` vào `BRIK.JudgeWorker/AppSettings.secrets.config`.
    4. Kiểm tra:
       ```powershell
-      powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+      & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
       ```
 
    Bỏ qua bước này thì worker chạy ở **DEMO MODE**: vẫn có giới hạn thời gian/RAM/số process, nhưng code chạy dưới user của bạn, đọc được file và có mạng. Chế độ này chỉ dùng để thử nghiệm một mình.
