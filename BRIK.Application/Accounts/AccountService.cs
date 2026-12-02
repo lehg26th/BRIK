@@ -1,0 +1,125 @@
+using System;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using BRIK.Application.Abstractions;
+using BRIK.Application.Common;
+using BRIK.Domain.Common;
+using BRIK.Domain.Entities;
+using BRIK.Domain.Interfaces;
+
+namespace BRIK.Application.Accounts
+{
+    /// <summary>
+    /// Coordinates account registration (T18): server-side validation, duplicate checks (BR-02),
+    /// PBKDF2 hashing (IPasswordHasher) and persistence via UnitOfWork.
+    /// </summary>
+    public sealed class AccountService : IAccountService
+    {
+        public const int MinUserNameLength = 3;
+        public const int MinPasswordLength = 6;
+        public const int MaxPasswordLength = 128;
+
+        private static readonly Regex UserNamePattern = new Regex(
+            @"^[a-zA-Z0-9_-]{3,50}$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        private static readonly Regex EmailPattern = new Regex(
+            @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+        private readonly IUserRepository _users;
+        private readonly IPasswordHasher _passwordHasher;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IClock _clock;
+
+        public AccountService(
+            IUserRepository users,
+            IPasswordHasher passwordHasher,
+            IUnitOfWork unitOfWork,
+            IClock clock)
+        {
+            if (users == null) throw new ArgumentNullException("users");
+            if (passwordHasher == null) throw new ArgumentNullException("passwordHasher");
+            if (unitOfWork == null) throw new ArgumentNullException("unitOfWork");
+            if (clock == null) throw new ArgumentNullException("clock");
+
+            _users = users;
+            _passwordHasher = passwordHasher;
+            _unitOfWork = unitOfWork;
+            _clock = clock;
+        }
+
+        public async Task<Result<int>> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
+        {
+            if (request == null)
+            {
+                return Result<int>.Failure(Error.Validation(
+                    AccountErrorCodes.RequestRequired,
+                    "Vui lòng nhập thông tin đăng ký."));
+            }
+
+            string userName = (request.UserName ?? string.Empty).Trim();
+            if (!UserNamePattern.IsMatch(userName))
+            {
+                return Result<int>.Failure(Error.Validation(
+                    AccountErrorCodes.UserNameInvalid,
+                    "Tên đăng nhập phải dài 3–50 ký tự, chỉ gồm chữ cái, số, '_' hoặc '-'."));
+            }
+
+            string email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+            if (email.Length == 0 || email.Length > User.MaxEmailLength || !EmailPattern.IsMatch(email))
+            {
+                return Result<int>.Failure(Error.Validation(
+                    AccountErrorCodes.EmailInvalid,
+                    "Địa chỉ email không hợp lệ."));
+            }
+
+            string rawPass = request.Password ?? string.Empty;
+            if (rawPass.Length < MinPasswordLength || rawPass.Length > MaxPasswordLength)
+            {
+                return Result<int>.Failure(Error.Validation(
+                    AccountErrorCodes.PasswordInvalid,
+                    "Mật khẩu phải có từ 6 đến 128 ký tự."));
+            }
+
+            if (!string.Equals(rawPass, request.ConfirmPassword ?? string.Empty, StringComparison.Ordinal))
+            {
+                return Result<int>.Failure(Error.Validation(
+                    AccountErrorCodes.PasswordMismatch,
+                    "Mật khẩu xác nhận không khớp."));
+            }
+
+            if (await _users.ExistsByUserNameAsync(userName, cancellationToken).ConfigureAwait(false))
+            {
+                return Result<int>.Failure(Error.Conflict(
+                    AccountErrorCodes.UserNameTaken,
+                    "Tên đăng nhập đã được sử dụng."));
+            }
+
+            if (await _users.ExistsByEmailAsync(email, cancellationToken).ConfigureAwait(false))
+            {
+                return Result<int>.Failure(Error.Conflict(
+                    AccountErrorCodes.EmailTaken,
+                    "Email đã được đăng ký."));
+            }
+
+            string passwordHash = _passwordHasher.Hash(rawPass);
+
+            User user;
+            try
+            {
+                user = User.Register(userName, email, passwordHash, _clock.UtcNow);
+            }
+            catch (DomainException ex)
+            {
+                return Result<int>.Failure(Error.Validation(ex.Code, ex.Message));
+            }
+
+            _users.Add(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            return Result<int>.Success(user.Id);
+        }
+    }
+}

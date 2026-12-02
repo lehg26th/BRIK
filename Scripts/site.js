@@ -193,10 +193,42 @@
         update();
     }
 
+    function initAutoHideAlerts() {
+        var elements = document.querySelectorAll('[data-autohide-ms]');
+        if (!elements.length) {
+            return;
+        }
+
+        function scheduleHide(el) {
+            var delay = parseInt(el.getAttribute('data-autohide-ms'), 10);
+            if (!delay || delay <= 0 || el.style.display === 'none') {
+                return;
+            }
+            if (el._brikHideTimer) {
+                window.clearTimeout(el._brikHideTimer);
+            }
+            el._brikHideTimer = window.setTimeout(function () {
+                el.style.display = 'none';
+            }, delay);
+        }
+
+        Array.prototype.forEach.call(elements, function (el) {
+            scheduleHide(el);
+            if (typeof window.MutationObserver === 'function') {
+                new window.MutationObserver(function () {
+                    if (el.style.display !== 'none') {
+                        scheduleHide(el);
+                    }
+                }).observe(el, { attributes: true, attributeFilter: ['style'] });
+            }
+        });
+    }
+
     onReady(renderIcons);
     onReady(initTheme);
     onReady(initSmartHeader);
     onReady(initBackToTop);
+    onReady(initAutoHideAlerts);
     initSubmitOnce();
 
     window.BRIK = {

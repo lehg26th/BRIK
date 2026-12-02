@@ -154,6 +154,7 @@
     <Content Include="Content\css\landing.css" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
+    <Content Include="Account\Register.aspx" />
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
@@ -192,6 +193,13 @@
     </Compile>
     <Compile Include="NotFound.aspx.designer.cs">
       <DependentUpon>NotFound.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Register.aspx.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Register.aspx.designer.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
     </Compile>
     <Compile Include="Controls\FlashMessage.ascx.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
