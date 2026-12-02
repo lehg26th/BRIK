@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.ValueObjects;
+using BRIK.Infrastructure.Security;
 
 namespace BRIK.Infrastructure.Persistence.Seed
 {
@@ -28,11 +30,15 @@ namespace BRIK.Infrastructure.Persistence.Seed
     /// Test input: one line per parameter, in parameter order, each line a JSON value;
     /// expected output is a single JSON value.
     ///
-    /// TODO: seed the admin account once Pbkdf2PasswordHasher exists (password from
-    /// AppSettings "Seed:AdminPassword", never hard-coded). No users are seeded yet.
+    /// Seeds the initial admin account when an admin password is configured in AppSettings
+    /// ("Seed:AdminPassword") and no Admin account exists yet.
     /// </summary>
     internal static class DbSeeder
     {
+        public const string AdminPasswordSettingKey = "Seed:AdminPassword";
+        public const string DefaultAdminUserName = "admin";
+        public const string DefaultAdminEmail = "admin@brik.local";
+
         /// <summary>Fixed UTC time for seeded rows (deterministic, no DateTime.Now).</summary>
         public static readonly DateTime SeedTimestampUtc = new DateTime(2026, 11, 29, 0, 0, 0, DateTimeKind.Utc);
 
@@ -53,7 +59,26 @@ namespace BRIK.Infrastructure.Persistence.Seed
             SeedTwoSum(db, tags, now);
             SeedValidParentheses(db, tags, now);
             SeedLongestSubstring(db, tags, now);
+            SeedAdmin(db, ConfigurationManager.AppSettings[AdminPasswordSettingKey], now);
             db.SaveChanges();
+        }
+
+        public static bool SeedAdmin(AppDbContext db, string adminPassword, DateTime now)
+        {
+            if (db == null) throw new ArgumentNullException("db");
+            if (string.IsNullOrWhiteSpace(adminPassword)) return false;
+
+            bool exists = db.Users.Any(u =>
+                u.Role == Role.Admin
+                || u.UserName == DefaultAdminUserName
+                || u.Email == DefaultAdminEmail);
+            if (exists) return false;
+
+            var hasher = new Pbkdf2PasswordHasher();
+            var admin = User.Register(DefaultAdminUserName, DefaultAdminEmail, hasher.Hash(adminPassword), now);
+            admin.ChangeRole(Role.Admin);
+            db.Users.Add(admin);
+            return true;
         }
 
         private static void SeedTags(AppDbContext db, DateTime now)
