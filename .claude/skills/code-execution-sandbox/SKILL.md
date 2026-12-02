@@ -69,20 +69,26 @@ Vị trí code: interface, `JudgeService`, `OutputNormalizer` ở **Application*
 
 ## Cài đặt toolchain (một lần)
 
-1. Chạy `setup-local-judge.ps1` trong PowerShell **Administrator**:
+Hướng dẫn từng bước cho người dùng (link tải, kiểm tra chữ ký, xử lý sự cố, gỡ bỏ): `docs/setup/local-judge-setup.md`.
+
+1. Chạy `setup-local-judge.ps1` trong **Windows PowerShell 5.1 Administrator**, đứng ở thư mục gốc repo:
    ```powershell
+   Set-ExecutionPolicy -Scope Process Bypass -Force
    $pw = Read-Host -AsSecureString "Password for brik-runner"
-   powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/setup-local-judge.ps1 -RunnerPassword $pw
+   & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
    ```
-2. Copy toolchain vào đúng chỗ (mỗi cái là một bản riêng cho judge, không dùng bản bạn đang lập trình):
-   - `C:\brik-judge\python\`: **Python embeddable** 3.12 x64 (zip từ python.org), giải nén, có `python.exe`. Không dùng `python` của Microsoft Store hay của venv, vì đó là launcher sẽ tạo process con và bị Job chặn.
+   - Phải gọi bằng `&` trong cùng phiên. Gọi `powershell -File ... -RunnerPassword $pw` sẽ lỗi, vì SecureString bị đổi thành chuỗi khi truyền sang process mới.
+   - Luôn truyền `-ProjectRoot`. Cửa sổ Admin mở ở `C:\Windows\System32`; script từ chối chạy nếu `-ProjectRoot` không chứa `BRIK.slnx`.
+2. Copy toolchain vào đúng chỗ bằng `Expand-Archive`/`Copy-Item` (không kéo thả hay move, vì file bị move giữ ACL cũ và `brik-runner` không chạy được). Mỗi cái là một bản riêng cho judge, không dùng bản bạn đang lập trình:
+   - `C:\brik-judge\python\`: **Python embeddable** 3.13 x64 (zip từ python.org), giải nén, có `python.exe`. Python 3.12 không còn bản embeddable từ 3.12.11 trở đi. Không dùng `python` của Microsoft Store hay của venv, vì đó là launcher sẽ tạo process con và bị Job chặn.
    - `C:\brik-judge\mingw\`: **MinGW-w64** (ví dụ bản WinLibs UCRT), có `bin\g++.exe`.
    - `C:\brik-judge\roslyn\`: nội dung thư mục `tasks\net472\` của NuGet package `Microsoft.Net.Compilers.Toolset`, có `csc.exe`.
 3. Ghi `Judge:RunnerUser` và `Judge:RunnerPassword` vào file bí mật của worker (`BRIK.JudgeWorker/AppSettings.secrets.config`, đã gitignore).
 4. Kiểm tra:
    ```powershell
+   Set-ExecutionPolicy -Scope Process Bypass -Force
    $pw = Read-Host -AsSecureString "brik-runner password"
-   powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+   & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
    ```
    Tất cả phải PASS. Khi chạy không có `-RunnerUser`, các mục mạng và file sẽ FAIL; đó là bằng chứng DEMO MODE không an toàn.
 
