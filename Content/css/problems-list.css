@@ -105,6 +105,7 @@
     gap: 18px;
     padding: 10px 16px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     border-bottom: 1px solid var(--color-border-subtle);
 }
 
@@ -905,8 +906,10 @@
         width: 100%;
     }
 
-    .pl-select {
+    .pl-select,
+    .pl-filters__end .brik-select {
         flex: 1;
+        min-width: 0;
     }
 
     .pl-table th,

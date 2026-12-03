@@ -341,10 +341,11 @@ html.brik-landing body {
 
 .editor {
     overflow: hidden;
-    border: 1px solid var(--color-dark-border);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
     background-color: var(--color-code-bg);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: editorFloat 4s ease-in-out infinite;
 }
 
 .editor__bar {
@@ -596,6 +597,12 @@ html.brik-landing body {
 @keyframes blink {
     50% {
         opacity: 0;
+    }
+}
+
+@keyframes editorFloat {
+    50% {
+        transform: translateY(-6px);
     }
 }
 
@@ -1003,6 +1010,7 @@ html.brik-landing body {
         display: none;
     }
 
+    .editor,
     .editor__cursor,
     .editor__spinner {
         animation: none;
