@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Web;
 using BRIK.Common;
+using BRIK.Security;
 
 namespace BRIK
 {
     /// <summary>
-    /// Application events: DI container lifecycle (T08) and global error handling (T10).
-    /// TODO(T21): Application_PostAuthenticateRequest (restore principal).
+    /// Application events: DI container lifecycle (T08), global error handling (T10),
+    /// and Forms Auth principal restoration (T21).
     /// </summary>
     public class Global : HttpApplication
     {
@@ -18,6 +19,11 @@ namespace BRIK
         protected void Application_BeginRequest(object sender, EventArgs e)
         {
             DependencyConfig.BeginRequest(Context);
+        }
+
+        protected void Application_PostAuthenticateRequest(object sender, EventArgs e)
+        {
+            FormsAuthHelper.RestorePrincipal(Context);
         }
 
         protected void Application_Error(object sender, EventArgs e)

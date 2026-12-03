@@ -9,6 +9,7 @@ using BRIK.Application.Common;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.Interfaces;
+using BRIK.Infrastructure.Security;
 using Xunit;
 
 namespace BRIK.Tests.Application.Accounts
@@ -22,7 +23,7 @@ namespace BRIK.Tests.Application.Accounts
             var hasher = new StubPasswordHasher();
             var uow = new StubUnitOfWork();
             var clock = new StubClock(new DateTime(2026, 12, 2, 10, 0, 0, DateTimeKind.Utc));
-            var service = new AccountService(users, hasher, uow, clock);
+            var service = CreateService(users, hasher, uow, clock);
 
             var result = await service.RegisterAsync(
                 new RegisterRequest("  coder_01  ", "  Coder.01@Example.COM ", "example-pass-1", "example-pass-1"),
@@ -46,7 +47,7 @@ namespace BRIK.Tests.Application.Accounts
             var now = new DateTime(2026, 12, 2, 10, 0, 0, DateTimeKind.Utc);
             users.Add(User.Register("coder_01", "other@example.com", "hash1", now));
 
-            var service = new AccountService(users, new StubPasswordHasher(), uow, new StubClock(now));
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(now));
 
             var result = await service.RegisterAsync(
                 new RegisterRequest("Coder_01", "new@example.com", "example-pass-1", "example-pass-1"),
@@ -66,7 +67,7 @@ namespace BRIK.Tests.Application.Accounts
             var now = new DateTime(2026, 12, 2, 10, 0, 0, DateTimeKind.Utc);
             users.Add(User.Register("first_user", "taken@example.com", "hash1", now));
 
-            var service = new AccountService(users, new StubPasswordHasher(), uow, new StubClock(now));
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(now));
 
             var result = await service.RegisterAsync(
                 new RegisterRequest("second_user", "  TAKEN@Example.com ", "example-pass-1", "example-pass-1"),
@@ -82,7 +83,7 @@ namespace BRIK.Tests.Application.Accounts
         public async Task RegisterAsync_WithNullRequest_ReturnsValidationError()
         {
             var uow = new StubUnitOfWork();
-            var service = new AccountService(
+            var service = CreateService(
                 new InMemoryUserRepository(),
                 new StubPasswordHasher(),
                 uow,
@@ -112,7 +113,7 @@ namespace BRIK.Tests.Application.Accounts
         {
             var users = new InMemoryUserRepository();
             var uow = new StubUnitOfWork();
-            var service = new AccountService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
 
             var result = await service.RegisterAsync(
                 new RegisterRequest(userName, email, password, confirmPassword),
@@ -123,6 +124,121 @@ namespace BRIK.Tests.Application.Accounts
             Assert.Equal(expectedCode, result.Error.Code);
             Assert.Empty(users.Items);
             Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithValidCredentials_SucceedsAndClearsFailedAttempts()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var clock = new StubClock(now);
+            var users = new InMemoryUserRepository();
+            var uow = new StubUnitOfWork();
+            var user = User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now);
+            user.RegisterFailedLogin(now.AddMinutes(-5));
+            users.Add(user);
+
+            var service = CreateService(users, new StubPasswordHasher(), uow, clock);
+            var result = await service.LoginAsync(
+                new LoginRequest("  coder_01 ", "example-pass-1", true, "127.0.0.1"),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("coder_01", result.Value.UserName);
+            Assert.Equal(Role.User, result.Value.Role);
+            Assert.True(result.Value.RememberMe);
+            Assert.Equal(0, user.FailedLoginCount);
+            Assert.Equal(1, uow.SaveCount);
+        }
+
+        [Fact]
+        public async Task LoginAsync_AfterFiveWrongPasswords_LocksOutForFifteenMinutes()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var clock = new StubClock(now);
+            var users = new InMemoryUserRepository();
+            var uow = new StubUnitOfWork();
+            var user = User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now);
+            users.Add(user);
+
+            var service = CreateService(users, new StubPasswordHasher(), uow, clock);
+
+            for (int i = 0; i < 4; i++)
+            {
+                var wrong = await service.LoginAsync(
+                    new LoginRequest("coder_01", "wrong-pass", false, "10.0.0.1"),
+                    CancellationToken.None);
+                Assert.True(wrong.IsFailure);
+                Assert.Equal(AccountErrorCodes.InvalidCredentials, wrong.Error.Code);
+            }
+
+            var fifth = await service.LoginAsync(
+                new LoginRequest("coder_01", "wrong-pass", false, "10.0.0.1"),
+                CancellationToken.None);
+            Assert.True(fifth.IsFailure);
+            Assert.Equal(AccountErrorCodes.AccountLocked, fifth.Error.Code);
+            Assert.True(user.IsTemporarilyLocked(now));
+
+            var duringLockout = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "10.0.0.1"),
+                CancellationToken.None);
+            Assert.True(duringLockout.IsFailure);
+            Assert.Equal(AccountErrorCodes.AccountLocked, duringLockout.Error.Code);
+
+            clock.UtcNow = now.AddMinutes(15).AddSeconds(1);
+            var afterLockout = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "10.0.0.1"),
+                CancellationToken.None);
+            Assert.True(afterLockout.IsSuccess);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WhenAdminLocked_ReturnsAccountLocked()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            var user = User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now);
+            user.Lock();
+            users.Add(user);
+
+            var service = CreateService(users, new StubPasswordHasher(), new StubUnitOfWork(), new StubClock(now));
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "127.0.0.1"),
+                CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(AccountErrorCodes.AccountLocked, result.Error.Code);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WhenIpRateLimitExceeded_ReturnsRateLimited()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var clock = new StubClock(now);
+            var service = CreateService(new InMemoryUserRepository(), new StubPasswordHasher(), new StubUnitOfWork(), clock);
+
+            for (int i = 0; i < AccountService.MaxLoginAttemptsPerIp; i++)
+            {
+                var attempt = await service.LoginAsync(
+                    new LoginRequest("missing", "wrong-pass", false, "192.168.1.50"),
+                    CancellationToken.None);
+                Assert.Equal(AccountErrorCodes.InvalidCredentials, attempt.Error.Code);
+            }
+
+            var blocked = await service.LoginAsync(
+                new LoginRequest("missing", "wrong-pass", false, "192.168.1.50"),
+                CancellationToken.None);
+            Assert.True(blocked.IsFailure);
+            Assert.Equal(ErrorType.RateLimited, blocked.Error.Type);
+            Assert.Equal(AccountErrorCodes.RateLimited, blocked.Error.Code);
+        }
+
+        private static AccountService CreateService(
+            IUserRepository users,
+            IPasswordHasher hasher,
+            IUnitOfWork uow,
+            IClock clock)
+        {
+            return new AccountService(users, hasher, new MemoryRateLimiter(clock), uow, clock);
         }
 
         private sealed class InMemoryUserRepository : IUserRepository
@@ -189,7 +305,7 @@ namespace BRIK.Tests.Application.Accounts
                 UtcNow = utcNow;
             }
 
-            public DateTime UtcNow { get; private set; }
+            public DateTime UtcNow { get; set; }
         }
     }
 }

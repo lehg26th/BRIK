@@ -13,6 +13,7 @@ namespace BRIK.Common
         public const int MaxLength = 500;
         public const string SessionKey = "BrikFlashNotice";
         public const string CookieName = "brik_flash";
+        public const string SessionAbandonedItemKey = "BrikSessionAbandoned";
 
         public static void Set(HttpContext context, FlashType type, string message)
         {
@@ -28,7 +29,8 @@ namespace BRIK.Common
             }
 
             var notice = new FlashNotice(type, normalized);
-            if (context.Session != null)
+            bool sessionAbandoned = context.Items[SessionAbandonedItemKey] is bool abandoned && abandoned;
+            if (context.Session != null && !sessionAbandoned)
             {
                 context.Session[SessionKey] = notice;
                 return;

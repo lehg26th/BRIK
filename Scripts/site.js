@@ -224,11 +224,34 @@
         });
     }
 
+    function initPasswordToggles() {
+        document.addEventListener('click', function (event) {
+            var button = event.target && event.target.closest ? event.target.closest('.js-pw-toggle') : null;
+            if (!button) {
+                return;
+            }
+            var wrapper = button.closest('.brik-auth-password');
+            var input = wrapper ? wrapper.querySelector('input') : null;
+            if (!input) {
+                return;
+            }
+            var showing = input.type === 'password';
+            input.type = showing ? 'text' : 'password';
+            button.setAttribute('aria-pressed', showing ? 'true' : 'false');
+            var label = showing ? button.getAttribute('data-label-hide') : button.getAttribute('data-label-show');
+            if (label) {
+                button.setAttribute('aria-label', label);
+                button.setAttribute('title', label);
+            }
+        });
+    }
+
     onReady(renderIcons);
     onReady(initTheme);
     onReady(initSmartHeader);
     onReady(initBackToTop);
     onReady(initAutoHideAlerts);
+    initPasswordToggles();
     initSubmitOnce();
 
     window.BRIK = {

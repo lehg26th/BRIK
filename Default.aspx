@@ -6,7 +6,13 @@
 </asp:Content>
 
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
-    <section aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__bg" aria-hidden="true">
+            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1">
+                <source src="<%: ResolveUrl("~/Content/images/code-screen.mp4") %>" type="video/mp4" />
+            </video>
+            <div class="hero__scrim"></div>
+        </div>
         <div class="hero__inner">
             <div class="hero__copy">
                 <h1 id="hero-title" class="hero__title">

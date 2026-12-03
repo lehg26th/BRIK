@@ -287,6 +287,68 @@
     box-shadow: inset 0 0 0 0.3px rgba(255, 255, 255, 0.22);
 }
 
+.brik-auth-password {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.brik-auth-input--password {
+    padding-right: 42px;
+}
+
+.brik-auth-input--password::-ms-reveal,
+.brik-auth-input--password::-ms-clear {
+    display: none;
+}
+
+.brik-auth-pw-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+.brik-auth-pw-toggle:hover {
+    color: var(--color-text-primary);
+}
+
+.brik-auth-pw-toggle:focus-visible {
+    color: var(--color-text-primary);
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}
+
+.brik-auth-pw-toggle svg,
+.brik-auth-pw-toggle [data-lucide] {
+    width: 16px;
+    height: 16px;
+}
+
+.brik-pw-icon-hide {
+    display: none;
+}
+
+.brik-auth-pw-toggle[aria-pressed="true"] .brik-pw-icon-show {
+    display: none;
+}
+
+.brik-auth-pw-toggle[aria-pressed="true"] .brik-pw-icon-hide {
+    display: inline-block;
+}
+
 .brik-field-error {
     display: block;
     font-size: 12.5px;
@@ -312,6 +374,22 @@
 .brik-auth-submit:hover,
 .brik-auth-submit:focus-visible {
     opacity: 0.9;
+}
+
+.brik-auth-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brik-auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    user-select: none;
 }
 
 .brik-auth-footer {

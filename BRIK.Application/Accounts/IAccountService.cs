@@ -10,5 +10,7 @@ namespace BRIK.Application.Accounts
     public interface IAccountService
     {
         Task<Result<int>> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
+
+        Task<Result<AuthenticatedUserDto>> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
     }
 }

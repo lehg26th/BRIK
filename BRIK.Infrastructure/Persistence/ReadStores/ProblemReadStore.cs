@@ -31,7 +31,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             var safeSkip = skip < 0 ? 0 : skip;
             var safeTake = ClampTake(take);
 
-            var query = BuildFilteredQuery(filter);
+            var query = BuildFilteredQuery(filter, userId);
             var total = query.Count();
             if (total == 0)
                 return new PagedResult<ProblemListItemDto>(Array.Empty<ProblemListItemDto>(), 0);
@@ -46,7 +46,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             var safeSkip = skip < 0 ? 0 : skip;
             var safeTake = ClampTake(take);
 
-            var query = BuildFilteredQuery(filter);
+            var query = BuildFilteredQuery(filter, userId);
             var total = await query.CountAsync(cancellationToken);
             if (total == 0)
                 return new PagedResult<ProblemListItemDto>(Array.Empty<ProblemListItemDto>(), 0);
@@ -109,7 +109,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             };
         }
 
-        private IQueryable<Problem> BuildFilteredQuery(ProblemFilter filter)
+        private IQueryable<Problem> BuildFilteredQuery(ProblemFilter filter, int? userId)
         {
             var query = _db.Problems.AsNoTracking()
                 .Where(p => p.Status == ProblemStatus.Published);
@@ -132,6 +132,50 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             {
                 var keyword = filter.Search.Trim();
                 query = query.Where(p => p.Title.Contains(keyword));
+            }
+
+            if (filter.Progress.HasValue)
+            {
+                if (!userId.HasValue)
+                {
+                    if (filter.Progress.Value == ProblemProgressFilter.Solved
+                        || filter.Progress.Value == ProblemProgressFilter.Attempted)
+                    {
+                        return query.Where(p => false);
+                    }
+                }
+                else
+                {
+                    var uid = userId.Value;
+                    switch (filter.Progress.Value)
+                    {
+                        case ProblemProgressFilter.Solved:
+                            query = query.Where(p => _db.Submissions.Any(s =>
+                                s.ProblemId == p.Id
+                                && s.UserId == uid
+                                && s.Kind == SubmissionKind.Submit
+                                && s.Verdict == Verdict.Accepted));
+                            break;
+                        case ProblemProgressFilter.Attempted:
+                            query = query.Where(p =>
+                                _db.Submissions.Any(s =>
+                                    s.ProblemId == p.Id
+                                    && s.UserId == uid
+                                    && s.Kind == SubmissionKind.Submit)
+                                && !_db.Submissions.Any(s =>
+                                    s.ProblemId == p.Id
+                                    && s.UserId == uid
+                                    && s.Kind == SubmissionKind.Submit
+                                    && s.Verdict == Verdict.Accepted));
+                            break;
+                        case ProblemProgressFilter.None:
+                            query = query.Where(p => !_db.Submissions.Any(s =>
+                                s.ProblemId == p.Id
+                                && s.UserId == uid
+                                && s.Kind == SubmissionKind.Submit));
+                            break;
+                    }
+                }
             }
 
             return query;

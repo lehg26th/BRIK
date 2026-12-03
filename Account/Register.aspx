@@ -35,14 +35,40 @@
 
                 <div class="brik-auth-field">
                     <label class="form-label" for="<%: txtPassword.ClientID %>">Mật khẩu</label>
-                    <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input" TextMode="Password" MaxLength="128" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                    <div class="brik-auth-password">
+                        <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" MaxLength="128" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                        <button
+                            type="button"
+                            class="brik-auth-pw-toggle js-pw-toggle"
+                            aria-pressed="false"
+                            aria-label="Hiện mật khẩu"
+                            title="Hiện mật khẩu"
+                            data-label-show="Hiện mật khẩu"
+                            data-label-hide="Ẩn mật khẩu">
+                            <i data-lucide="eye" class="brik-pw-icon-show" aria-hidden="true"></i>
+                            <i data-lucide="eye-off" class="brik-pw-icon-hide" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="Register" Display="None" ErrorMessage="Vui lòng nhập mật khẩu." />
                     <asp:RegularExpressionValidator ID="revPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="Register" ValidationExpression="^.{6,128}$" Display="None" ErrorMessage="Mật khẩu phải có từ 6 đến 128 ký tự." />
                 </div>
 
                 <div class="brik-auth-field">
                     <label class="form-label" for="<%: txtConfirmPassword.ClientID %>">Xác nhận mật khẩu</label>
-                    <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="brik-auth-input" TextMode="Password" MaxLength="128" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+                    <div class="brik-auth-password">
+                        <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" MaxLength="128" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+                        <button
+                            type="button"
+                            class="brik-auth-pw-toggle js-pw-toggle"
+                            aria-pressed="false"
+                            aria-label="Hiện mật khẩu"
+                            title="Hiện mật khẩu"
+                            data-label-show="Hiện mật khẩu"
+                            data-label-hide="Ẩn mật khẩu">
+                            <i data-lucide="eye" class="brik-pw-icon-show" aria-hidden="true"></i>
+                            <i data-lucide="eye-off" class="brik-pw-icon-hide" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ValidationGroup="Register" Display="None" ErrorMessage="Vui lòng xác nhận mật khẩu." />
                     <asp:CompareValidator ID="cvConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ControlToCompare="txtPassword" Operator="Equal" Type="String" ValidationGroup="Register" Display="None" ErrorMessage="Mật khẩu xác nhận không khớp." />
                 </div>

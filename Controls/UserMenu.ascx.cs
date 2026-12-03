@@ -1,13 +1,13 @@
 using System;
 using System.Web.UI;
+using BRIK.Security;
 
 namespace BRIK.Controls
 {
     /// <summary>
     /// Account dropdown shown in the header for signed-in users: profile, submissions,
-    /// admin link (Admin only) and a sign-out placeholder.
+    /// admin link (Admin only) and sign-out (T21).
     /// </summary>
-    /// <remarks>TODO(T21): sign-out (Forms ticket + session) belongs to the login task.</remarks>
     public partial class UserMenu : UserControl
     {
         /// <summary>User name to display. Rendered HTML-encoded.</summary>
@@ -35,6 +35,13 @@ namespace BRIK.Controls
         {
             phAdmin.Visible = IsAdmin;
             base.OnPreRender(e);
+        }
+
+        protected void lnkLogout_Click(object sender, EventArgs e)
+        {
+            FormsAuthHelper.SignOut(Context);
+            Response.Redirect("~/", false);
+            Context.ApplicationInstance.CompleteRequest();
         }
     }
 }

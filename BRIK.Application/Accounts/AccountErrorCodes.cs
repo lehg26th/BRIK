@@ -9,5 +9,8 @@ namespace BRIK.Application.Accounts
         public const string PasswordMismatch = "Account.PasswordMismatch";
         public const string UserNameTaken = "Account.UserNameTaken";
         public const string EmailTaken = "Account.EmailTaken";
+        public const string InvalidCredentials = "Account.InvalidCredentials";
+        public const string AccountLocked = "Account.AccountLocked";
+        public const string RateLimited = "Account.RateLimited";
     }
 }

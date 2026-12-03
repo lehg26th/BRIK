@@ -13,7 +13,7 @@ namespace BRIK.Application.Problems
     /// </summary>
     public sealed class ProblemQueries : IProblemQueries
     {
-        public const int DefaultPageSize = 20;
+        public const int DefaultPageSize = 10;
         public const int MaxPageSize = 100;
 
         private readonly IProblemReadStore _readStore;

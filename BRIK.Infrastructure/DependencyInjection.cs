@@ -34,6 +34,7 @@ namespace BRIK.Infrastructure
 
             services.AddSingleton<IClock, SystemClock>();
             services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+            services.AddSingleton<IRateLimiter, MemoryRateLimiter>();
             return services;
         }
     }

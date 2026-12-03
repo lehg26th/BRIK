@@ -158,6 +158,8 @@
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
+    <Content Include="Account\Login.aspx" />
+    <Content Include="Account\Logout.aspx" />
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
@@ -169,6 +171,7 @@
     <Content Include="Content\fonts\jetbrains-mono-vietnamese-wght-normal.woff2" />
     <Content Include="Content\images\brik-logo.png" />
     <Content Include="Content\images\brik-logo-white.png" />
+    <Content Include="Content\images\code-screen.mp4" />
     <Content Include="Content\images\favicon-32.png" />
     <Content Include="Scripts\theme-init.js" />
     <Content Include="Scripts\site.js" />
@@ -204,6 +207,21 @@
     <Compile Include="Account\Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Account\Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.designer.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Security\FormsAuthHelper.cs" />
     <Compile Include="Controls\FlashMessage.ascx.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -341,7 +359,7 @@
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>
           </CustomServerUrl>
-          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+          <SaveServerSettingsInUserFile>True</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
     </VisualStudio>

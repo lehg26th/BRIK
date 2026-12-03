@@ -19,6 +19,8 @@ namespace BRIK.Application.Accounts
         public const int MinUserNameLength = 3;
         public const int MinPasswordLength = 6;
         public const int MaxPasswordLength = 128;
+        public const int MaxLoginAttemptsPerIp = 20;
+        public static readonly TimeSpan LoginIpWindow = TimeSpan.FromMinutes(15);
 
         private static readonly Regex UserNamePattern = new Regex(
             @"^[a-zA-Z0-9_-]{3,50}$",
@@ -30,22 +32,26 @@ namespace BRIK.Application.Accounts
 
         private readonly IUserRepository _users;
         private readonly IPasswordHasher _passwordHasher;
+        private readonly IRateLimiter _rateLimiter;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IClock _clock;
 
         public AccountService(
             IUserRepository users,
             IPasswordHasher passwordHasher,
+            IRateLimiter rateLimiter,
             IUnitOfWork unitOfWork,
             IClock clock)
         {
             if (users == null) throw new ArgumentNullException("users");
             if (passwordHasher == null) throw new ArgumentNullException("passwordHasher");
+            if (rateLimiter == null) throw new ArgumentNullException("rateLimiter");
             if (unitOfWork == null) throw new ArgumentNullException("unitOfWork");
             if (clock == null) throw new ArgumentNullException("clock");
 
             _users = users;
             _passwordHasher = passwordHasher;
+            _rateLimiter = rateLimiter;
             _unitOfWork = unitOfWork;
             _clock = clock;
         }
@@ -120,6 +126,77 @@ namespace BRIK.Application.Accounts
             await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
             return Result<int>.Success(user.Id);
+        }
+
+        public async Task<Result<AuthenticatedUserDto>> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
+        {
+            string ipKey = "login:ip:" + (request != null && !string.IsNullOrWhiteSpace(request.IpAddress)
+                ? request.IpAddress.Trim()
+                : "unknown");
+
+            if (!_rateLimiter.TryAcquire(ipKey, MaxLoginAttemptsPerIp, LoginIpWindow))
+            {
+                return Result<AuthenticatedUserDto>.Failure(Error.RateLimited(
+                    AccountErrorCodes.RateLimited,
+                    "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ít phút."));
+            }
+
+            if (request == null)
+            {
+                return Result<AuthenticatedUserDto>.Failure(InvalidCredentialsError());
+            }
+
+            string userName = (request.UserName ?? string.Empty).Trim();
+            string rawPass = request.Password ?? string.Empty;
+            if (userName.Length == 0 || rawPass.Length == 0)
+            {
+                return Result<AuthenticatedUserDto>.Failure(InvalidCredentialsError());
+            }
+
+            User user = await _users.GetByUserNameAsync(userName, cancellationToken).ConfigureAwait(false);
+            if (user == null)
+            {
+                return Result<AuthenticatedUserDto>.Failure(InvalidCredentialsError());
+            }
+
+            DateTime now = _clock.UtcNow;
+            if (!user.CanSignIn(now))
+            {
+                string lockMessage = user.IsLocked
+                    ? "Tài khoản đã bị quản trị viên khóa."
+                    : "Tài khoản đang tạm khóa 15 phút do đăng nhập sai nhiều lần. Vui lòng thử lại sau.";
+                return Result<AuthenticatedUserDto>.Failure(Error.Validation(
+                    AccountErrorCodes.AccountLocked,
+                    lockMessage));
+            }
+
+            if (!_passwordHasher.Verify(rawPass, user.PasswordHash))
+            {
+                user.RegisterFailedLogin(now);
+                await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+                if (user.IsTemporarilyLocked(now))
+                {
+                    return Result<AuthenticatedUserDto>.Failure(Error.Validation(
+                        AccountErrorCodes.AccountLocked,
+                        "Bạn đã nhập sai mật khẩu 5 lần. Tài khoản tạm khóa 15 phút."));
+                }
+
+                return Result<AuthenticatedUserDto>.Failure(InvalidCredentialsError());
+            }
+
+            user.RegisterSuccessfulLogin();
+            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            return Result<AuthenticatedUserDto>.Success(
+                new AuthenticatedUserDto(user.Id, user.UserName, user.Role, request.RememberMe));
+        }
+
+        private static Error InvalidCredentialsError()
+        {
+            return Error.Validation(
+                AccountErrorCodes.InvalidCredentials,
+                "Tên đăng nhập hoặc mật khẩu không đúng.");
         }
     }
 }
