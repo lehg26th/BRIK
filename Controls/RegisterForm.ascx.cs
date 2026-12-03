@@ -51,7 +51,6 @@ namespace BRIK.Controls
         protected void Page_Init(object sender, EventArgs e)
         {
             Page.UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
-            ValidationDisplay.DisableNativeValidation(Page);
             revUserName.ValidationExpression = AccountInputPatterns.UserName;
             revEmail.ValidationExpression = AccountInputPatterns.Email;
 
@@ -69,6 +68,7 @@ namespace BRIK.Controls
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
+            ValidationDisplay.DisableNativeValidation(Page);
             ValidationDisplay.HighlightInvalidInputs(Page);
         }
 

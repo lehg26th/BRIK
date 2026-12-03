@@ -17,7 +17,8 @@ namespace BRIK.Common
 
         /// <summary>
         /// Turns off the browser's native constraint validation (e.g. the English tooltip of type="email"),
-        /// so only the Vietnamese messages of the Validation Controls are shown. Call from Page_Init.
+        /// so only the Vietnamese messages of the Validation Controls are shown. Call from PreRender
+        /// (in Init of a control inside the form, Page.Form is still null).
         /// </summary>
         public static void DisableNativeValidation(Page page)
         {
