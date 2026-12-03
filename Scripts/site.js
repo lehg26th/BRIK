@@ -299,6 +299,159 @@
         };
     }
 
+    var NON_TYPING_INPUT_TYPES = ['checkbox', 'radio', 'submit', 'button', 'image', 'reset', 'file', 'hidden', 'range', 'color'];
+
+    function isTypingField(el) {
+        if (!el || !el.tagName) {
+            return false;
+        }
+        if (el.tagName === 'TEXTAREA') {
+            return true;
+        }
+        if (el.tagName !== 'INPUT') {
+            return false;
+        }
+        return NON_TYPING_INPUT_TYPES.indexOf((el.type || 'text').toLowerCase()) === -1;
+    }
+
+    function normalizeText(text) {
+        return (text || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function messageText(html) {
+        if (!document.implementation || !document.implementation.createHTMLDocument) {
+            return normalizeText(html);
+        }
+        var holder = document.implementation.createHTMLDocument('').createElement('div');
+        holder.innerHTML = html;
+        return normalizeText(holder.textContent);
+    }
+
+    function validatorsFor(controlId) {
+        var result = [];
+        var validators = window.Page_Validators || [];
+        if (!controlId) {
+            return result;
+        }
+        for (var i = 0; i < validators.length; i++) {
+            if (validators[i].controltovalidate === controlId) {
+                result.push(validators[i]);
+            }
+        }
+        return result;
+    }
+
+    function sameValidationGroup(a, b) {
+        return (a.validationGroup || '') === (b.validationGroup || '');
+    }
+
+    function isValidationSummary(el) {
+        var summaries = window.Page_ValidationSummaries || [];
+        for (var i = 0; i < summaries.length; i++) {
+            if (summaries[i] === el) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function removeSummaryItems(validators) {
+        var summaries = window.Page_ValidationSummaries || [];
+        for (var i = 0; i < summaries.length; i++) {
+            var summary = summaries[i];
+            var messages = [];
+            validators.forEach(function (val) {
+                if (sameValidationGroup(summary, val) && typeof val.errormessage === 'string' && val.errormessage) {
+                    messages.push(messageText(val.errormessage));
+                }
+            });
+            if (!messages.length) {
+                continue;
+            }
+            var removed = false;
+            Array.prototype.forEach.call(summary.querySelectorAll('li'), function (li) {
+                if (messages.indexOf(normalizeText(li.textContent)) !== -1) {
+                    li.parentNode.removeChild(li);
+                    removed = true;
+                }
+            });
+            if (removed && !summary.querySelector('li')) {
+                summary.style.display = 'none';
+            }
+        }
+    }
+
+    function clearFieldError(input) {
+        input.classList.remove('is-invalid');
+        input.removeAttribute('aria-invalid');
+        input._brikRevalidate = true;
+
+        var validators = validatorsFor(input.id);
+        if (!validators.length) {
+            return;
+        }
+        var failed = validators.filter(function (val) {
+            return val.isvalid === false;
+        });
+        removeSummaryItems(failed.length ? failed : validators);
+        validators.forEach(function (val) {
+            val.isvalid = true;
+            if (typeof window.ValidatorUpdateDisplay === 'function') {
+                window.ValidatorUpdateDisplay(val);
+            }
+        });
+        if (typeof window.ValidatorUpdateIsValid === 'function') {
+            window.ValidatorUpdateIsValid();
+        }
+    }
+
+    function hideServerErrors(input) {
+        var host = input.closest ? input.closest('.brik-auth-form-host') : null;
+        if (!host) {
+            return;
+        }
+        Array.prototype.forEach.call(host.querySelectorAll('.brik-auth-alert.alert-danger'), function (panel) {
+            if (!isValidationSummary(panel) && panel.style.display !== 'none') {
+                panel.style.display = 'none';
+            }
+        });
+    }
+
+    function revalidateField(input) {
+        var validators = validatorsFor(input.id);
+        if (!validators.length || typeof window.ValidatorValidate !== 'function') {
+            return;
+        }
+        validators.forEach(function (val) {
+            window.ValidatorValidate(val, null, null);
+        });
+        if (typeof window.ValidatorUpdateIsValid === 'function') {
+            window.ValidatorUpdateIsValid();
+        }
+    }
+
+    function initClearErrorsOnInput() {
+        document.addEventListener('input', function (event) {
+            var input = event.target;
+            if (!isTypingField(input)) {
+                return;
+            }
+            hideServerErrors(input);
+            if (input.classList.contains('is-invalid')) {
+                clearFieldError(input);
+            }
+        });
+
+        document.addEventListener('focusout', function (event) {
+            var input = event.target;
+            if (!input || input._brikRevalidate !== true) {
+                return;
+            }
+            input._brikRevalidate = false;
+            revalidateField(input);
+        });
+    }
+
     function initPasswordToggles() {
         document.addEventListener('click', function (event) {
             var button = event.target && event.target.closest ? event.target.closest('.js-pw-toggle') : null;
@@ -1176,6 +1329,7 @@
     onReady(initAuthModal);
     initPasswordToggles();
     initEnterSubmit();
+    initClearErrorsOnInput();
     initSubmitOnce();
 
     window.BRIK = {
