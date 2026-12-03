@@ -160,3 +160,176 @@
 :root[data-theme="dark"] .brik-badge--pending {
     color: var(--color-medium-dark);
 }
+
+/* Auth pages (Register / Login) */
+.brik-auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 140px);
+    padding: 2rem 1rem;
+}
+
+.brik-auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 26px 24px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: 14px;
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.14);
+}
+
+:root[data-theme="dark"] .brik-auth-card {
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.5);
+}
+
+.brik-auth-header {
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.brik-auth-logo {
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.brik-auth-logo-img {
+    width: auto;
+    height: 28px;
+    margin: 0 auto;
+}
+
+.brik-auth-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+}
+
+.brik-auth-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.brik-auth-alert {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.brik-auth-alert ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.brik-auth-alert li + li {
+    display: none;
+}
+
+.brik-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.brik-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.brik-auth-field .form-label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-text-secondary);
+}
+
+.brik-auth-input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    padding: 0 14px;
+    background: var(--color-bg-page);
+    border: 1px solid var(--color-border-input);
+    border-radius: 9px;
+    color: var(--color-text-primary);
+    font-size: 14px;
+    outline: none;
+}
+
+.brik-auth-input::placeholder {
+    color: var(--color-text-muted);
+    font-size: 13.5px;
+}
+
+.brik-auth-input:hover {
+    border-color: var(--color-border-input);
+}
+
+.brik-auth-input:focus,
+.brik-auth-input:focus-visible {
+    border-color: #cbd5e1;
+    box-shadow: inset 0 0 0 0.3px #cbd5e1;
+    outline: none;
+}
+
+:root[data-theme="dark"] .brik-auth-input:focus,
+:root[data-theme="dark"] .brik-auth-input:focus-visible {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 0 0.3px rgba(255, 255, 255, 0.22);
+}
+
+.brik-field-error {
+    display: block;
+    font-size: 12.5px;
+    color: var(--color-danger);
+}
+
+.brik-auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 42px;
+    margin-top: 4px;
+    background: var(--color-text-primary);
+    color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.brik-auth-submit:hover,
+.brik-auth-submit:focus-visible {
+    opacity: 0.9;
+}
+
+.brik-auth-footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border-default);
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.brik-auth-link {
+    color: var(--color-text-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.brik-auth-link:hover {
+    text-decoration: none;
+    opacity: 0.8;
+}
