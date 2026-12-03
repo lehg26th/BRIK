@@ -1,4 +1,4 @@
-﻿<%@ Page Title="BRIK - Luyện thuật toán và chấm code tự động" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="BRIK._Default" MetaDescription="Luyện bài toán thuật toán từ Easy đến Hard bằng C#, Python 3, C++. Hệ thống chấm tự động trên test công khai và test ẩn, trả về verdict AC/WA/TLE/MLE/RE/CE." %>
+﻿<%@ Page Title="BRIK - Luyện thuật toán và chấm code tự động" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" Async="true" CodeBehind="Default.aspx.cs" Inherits="BRIK._Default" MetaDescription="Luyện bài toán thuật toán từ Easy đến Hard bằng C#, Python 3, C++. Hệ thống chấm tự động trên test công khai và test ẩn, trả về verdict AC/WA/TLE/MLE/RE/CE." %>
 <%@ MasterType VirtualPath="~/Site.Master" %>
 <%@ Import Namespace="BRIK.Common" %>
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
@@ -6,7 +6,13 @@
 </asp:Content>
 
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
-    <section aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__bg" aria-hidden="true">
+            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1">
+                <source src="<%: ResolveUrl("~/Content/images/code-screen.mp4") %>" type="video/mp4" />
+            </video>
+            <div class="hero__scrim"></div>
+        </div>
         <div class="hero__inner">
             <div class="hero__copy">
                 <h1 id="hero-title" class="hero__title">
@@ -235,7 +241,7 @@
             <div class="cta__actions">
                 <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">Xem danh sách bài</a>
                 <asp:PlaceHolder ID="phCtaRegister" runat="server">
-                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server">Tạo tài khoản</a>
+                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Tạo tài khoản</a>
                 </asp:PlaceHolder>
             </div>
         </div>

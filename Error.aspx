@@ -6,10 +6,10 @@
             <div class="brik-error-icon brik-error-icon--danger" aria-hidden="true">
                 <i data-lucide="alert-triangle"></i>
             </div>
-            <p class="brik-error-code">LỖI HỆ THỐNG</p>
-            <h1 id="errorTitle" class="brik-error-title">Không thể xử lý yêu cầu lúc này</h1>
+            <p class="brik-error-code"><%: CodeLabel %></p>
+            <h1 id="errorTitle" class="brik-error-title"><%: ErrorTitle %></h1>
             <p class="brik-error-desc">
-                Đã có sự cố ngoài ý muốn khi xử lý trang này. Vui lòng thử lại sau hoặc quay về trang chủ.
+                <%: ErrorDescription %>
             </p>
             <% if (!string.IsNullOrEmpty(ReferenceCode)) { %>
             <p class="brik-error-ref">

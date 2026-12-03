@@ -1,9 +1,12 @@
 using System;
+using System.Data.Entity.Infrastructure;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Application.Abstractions;
+using BRIK.Application.Common;
 using BRIK.Domain.Common;
 
 namespace BRIK.Infrastructure.Persistence
@@ -14,6 +17,8 @@ namespace BRIK.Infrastructure.Persistence
     /// so a handler that saves through this same unit of work cannot re-dispatch them.
     /// After a successful commit nothing is thrown: dispatch ignores cancellation and handler failures
     /// are only traced, so the caller never reports a committed change as failed (documented trade-off).
+    /// A unique index/constraint violation (SQL Server error 2601/2627) is translated to
+    /// <see cref="UniqueConstraintViolationException"/> so use cases can report a Conflict without EF/SqlClient.
     /// </summary>
     internal sealed class UnitOfWork : IUnitOfWork
     {
@@ -40,7 +45,16 @@ namespace BRIK.Infrastructure.Persistence
             // No ConfigureAwait(false): the handlers below are resolved from the scope after this await.
             // HttpCurrentUser captures the principal when it is first created in the request, so a scoped
             // service created for the first time on a context-less continuation would see an anonymous user.
-            var written = await _db.SaveChangesAsync(cancellationToken);
+            int written;
+            try
+            {
+                written = await _db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+            {
+                throw new UniqueConstraintViolationException(
+                    "The changes violate a unique index or constraint.", ex);
+            }
 
             foreach (var entity in entitiesWithEvents) entity.ClearDomainEvents();
 
@@ -59,6 +73,29 @@ namespace BRIK.Infrastructure.Persistence
             }
 
             return written;
+        }
+
+        /// <summary>SQL Server: 2601 = duplicate key in unique index, 2627 = unique/primary key constraint.</summary>
+        private static bool IsUniqueConstraintViolation(Exception exception)
+        {
+            for (Exception current = exception; current != null; current = current.InnerException)
+            {
+                var sql = current as SqlException;
+                if (sql == null)
+                {
+                    continue;
+                }
+
+                foreach (SqlError error in sql.Errors)
+                {
+                    if (error.Number == 2601 || error.Number == 2627)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }

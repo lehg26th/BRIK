@@ -12,13 +12,32 @@ namespace BRIK.Problems
     public partial class Default
     {
         protected global::System.Web.UI.WebControls.Literal litSummary;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkAllQuickTag;
+        protected global::System.Web.UI.WebControls.Repeater rptQuickTags;
         protected global::System.Web.UI.WebControls.Panel pnlFilter;
-        protected global::System.Web.UI.WebControls.DropDownList ddlDifficulty;
-        protected global::System.Web.UI.WebControls.DropDownList ddlTag;
         protected global::System.Web.UI.WebControls.TextBox txtSearch;
         protected global::System.Web.UI.WebControls.Button btnFilter;
+        protected global::System.Web.UI.WebControls.LinkButton btnDiffAll;
+        protected global::System.Web.UI.WebControls.LinkButton btnDiffEasy;
+        protected global::System.Web.UI.WebControls.LinkButton btnDiffMedium;
+        protected global::System.Web.UI.WebControls.LinkButton btnDiffHard;
+        protected global::System.Web.UI.WebControls.DropDownList ddlTag;
+        protected global::System.Web.UI.WebControls.DropDownList ddlStatus;
+        protected global::System.Web.UI.WebControls.LinkButton btnPickOne;
         protected global::System.Web.UI.WebControls.ListView lvProblems;
         protected global::System.Web.UI.WebControls.PlaceHolder phPager;
+        protected global::System.Web.UI.WebControls.Literal litPagerRange;
+        protected global::System.Web.UI.WebControls.Literal litPagerTotal;
+        protected global::System.Web.UI.WebControls.DropDownList ddlPageSize;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divPagerButtons;
         protected global::System.Web.UI.WebControls.DataPager pager;
+        protected global::System.Web.UI.WebControls.Literal litSolved;
+        protected global::System.Web.UI.WebControls.Literal litSolvedOf;
+        protected global::System.Web.UI.WebControls.Literal litProgressMeta;
+        protected global::System.Web.UI.WebControls.Repeater rptProgress;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spnTopicCount;
+        protected global::System.Web.UI.WebControls.Literal litTopicCount;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkClearTopic;
+        protected global::System.Web.UI.WebControls.Repeater rptTopics;
     }
 }

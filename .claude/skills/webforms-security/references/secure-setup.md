@@ -259,30 +259,17 @@ Trang **không** dùng `Site.Master` (ví dụ trang trơn) thì phải tự đ�
 ## 5. Rate limit đăng nhập (in-memory theo IP + khóa theo tài khoản trong DB)
 
 ```csharp
-public interface IRateLimiter { bool TryAcquire(string key, int limit, TimeSpan window); }
-
-internal sealed class MemoryRateLimiter : IRateLimiter   // Infrastructure, System.Runtime.Caching
+public interface IRateLimiter
 {
-    private readonly MemoryCache _cache = MemoryCache.Default;
-    private readonly object _lock = new object();
-
-    public bool TryAcquire(string key, int limit, TimeSpan window)
-    {
-        lock (_lock)
-        {
-            var counter = _cache.Get(key) as int[];
-            if (counter == null)
-            {
-                _cache.Set(key, new[] { 1 }, DateTimeOffset.UtcNow.Add(window));
-                return true;
-            }
-            if (counter[0] >= limit) return false;
-            counter[0]++;
-            return true;
-        }
-    }
+    bool IsLimited(string key, int limit, TimeSpan window);   // chỉ kiểm tra, không đếm
+    void RecordAttempt(string key, TimeSpan window);          // ghi nhận 1 lần (fixed window từ lần đầu)
 }
-// AccountService.LoginAsync: if (!_limiter.TryAcquire("login:" + ip, 20, TimeSpan.FromMinutes(1))) → TooManyRequests
+
+// BRIK.Infrastructure/Security/MemoryRateLimiter.cs: ConcurrentDictionary + IClock, prune bucket hết hạn.
+// AccountService.LoginAsync:
+//   if (_limiter.IsLimited("login:ip:" + ip, 20, 15')) → RateLimited (kể cả khi mật khẩu đúng)
+//   mọi nhánh thất bại (input trống, user không tồn tại, bị khóa, sai mật khẩu) → RecordAttempt 1 lần
+//   đăng nhập thành công KHÔNG được đếm và KHÔNG reset bộ đếm (tránh bypass bằng tài khoản của chính attacker)
 // User.RegisterFailedLogin(now): ≥ 5 lần trong 15 phút → LockedUntil = now + 15 phút (luật nằm trong Domain)
 ```
 IP lấy ở web (`Request.UserHostAddress`) rồi truyền vào service dưới dạng tham số. Không tin header `X-Forwarded-For` nếu không có reverse proxy đáng tin.

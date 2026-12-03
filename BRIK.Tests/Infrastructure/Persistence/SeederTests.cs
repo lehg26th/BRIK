@@ -29,10 +29,10 @@ namespace BRIK.Tests.Infrastructure.Persistence
 
             using (var db = _database.CreateContext())
             {
-                Assert.Equal(3, db.Problems.Count());
-                Assert.Equal(6, db.Tags.Count());
-                Assert.Equal(18, db.Set<TestCase>().Count());
-                Assert.Equal(6, db.Database.SqlQuery<int>("SELECT COUNT(*) FROM dbo.ProblemTags").Single());
+                Assert.Equal(27, db.Problems.Count());
+                Assert.Equal(12, db.Tags.Count());
+                Assert.Equal(135, db.Set<TestCase>().Count());
+                Assert.Equal(65, db.Database.SqlQuery<int>("SELECT COUNT(*) FROM dbo.ProblemTags").Single());
                 Assert.Equal(0, db.Users.Count());
             }
         }
@@ -44,13 +44,15 @@ namespace BRIK.Tests.Infrastructure.Persistence
             {
                 var problems = db.Problems.Include(p => p.TestCaseSet).Include(p => p.TagSet).ToList();
 
-                Assert.Equal(3, problems.Count);
-                Assert.All(problems, p =>
+                Assert.Equal(27, problems.Count);
+                var published = problems.Where(p => p.Status == ProblemStatus.Published).ToList();
+                Assert.Equal(26, published.Count);
+                Assert.All(published, p =>
                 {
-                    Assert.Equal(ProblemStatus.Published, p.Status);
                     Assert.True(p.HasRequiredTests);
                     Assert.NotEmpty(p.Tags);
                 });
+                Assert.Contains(problems, p => p.Slug.Value == "longest-valid-parentheses" && p.Status == ProblemStatus.Draft);
                 Assert.Contains(problems, p => p.Slug.Value == "two-sum" && p.TestCases.Count == 5);
             }
         }

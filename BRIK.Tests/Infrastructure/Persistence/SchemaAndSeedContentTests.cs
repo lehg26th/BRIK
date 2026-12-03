@@ -78,10 +78,10 @@ namespace BRIK.Tests.Infrastructure.Persistence
             using (var db = _database.CreateContext())
             {
                 var names = db.Tags.Select(t => t.Name).ToList();
-                Assert.Equal(6, names.Count);
-                Assert.Equal(6, names.Select(n => n.ToLowerInvariant()).Distinct().Count());
+                Assert.Equal(12, names.Count);
+                Assert.Equal(12, names.Select(n => n.ToLowerInvariant()).Distinct().Count());
                 Assert.Contains("array", names);
-                Assert.Equal(3, db.Problems.Count());
+                Assert.Equal(27, db.Problems.Count());
             }
         }
 
@@ -91,7 +91,7 @@ namespace BRIK.Tests.Infrastructure.Persistence
             using (var db = _database.CreateContext())
             {
                 var problems = db.Problems.Include(p => p.TestCaseSet).ToList();
-                Assert.Equal(3, problems.Count);
+                Assert.Equal(27, problems.Count);
 
                 foreach (var problem in problems)
                 {

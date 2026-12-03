@@ -44,14 +44,10 @@
         </asp:PlaceHolder>
         <li><hr class="dropdown-divider" /></li>
         <li>
-            <button
-                type="button"
-                class="dropdown-item brik-user-menu__logout disabled"
-                disabled="disabled"
-                aria-disabled="true">
+            <asp:LinkButton ID="lnkLogout" runat="server" CssClass="dropdown-item brik-user-menu__logout" CausesValidation="false" OnClick="lnkLogout_Click">
                 <i data-lucide="log-out" aria-hidden="true"></i>
                 <span>Đăng xuất</span>
-            </button>
+            </asp:LinkButton>
         </li>
     </ul>
 </div>

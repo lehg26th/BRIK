@@ -158,9 +158,14 @@
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
+    <Content Include="Account\Login.aspx" />
+    <Content Include="Account\Logout.aspx" />
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
+    <Content Include="Controls\LoginForm.ascx" />
+    <Content Include="Controls\RegisterForm.ascx" />
+    <Content Include="Controls\AuthModal.ascx" />
     <Content Include="Content\fonts\inter-latin-ext-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-latin-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-vietnamese-wght-normal.woff2" />
@@ -169,6 +174,7 @@
     <Content Include="Content\fonts\jetbrains-mono-vietnamese-wght-normal.woff2" />
     <Content Include="Content\images\brik-logo.png" />
     <Content Include="Content\images\brik-logo-white.png" />
+    <Content Include="Content\images\code-screen.mp4" />
     <Content Include="Content\images\favicon-32.png" />
     <Content Include="Scripts\theme-init.js" />
     <Content Include="Scripts\site.js" />
@@ -183,6 +189,7 @@
     <Compile Include="Common\Flash.cs" />
     <Compile Include="Common\FlashNotice.cs" />
     <Compile Include="Common\FlashType.cs" />
+    <Compile Include="Common\ValidationDisplay.cs" />
     <Compile Include="Error.aspx.cs">
       <DependentUpon>Error.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -204,6 +211,21 @@
     <Compile Include="Account\Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Account\Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.designer.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Security\FormsAuthHelper.cs" />
     <Compile Include="Controls\FlashMessage.ascx.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -246,6 +268,29 @@
     <Compile Include="Controls\UserMenu.ascx.designer.cs">
       <DependentUpon>UserMenu.ascx</DependentUpon>
     </Compile>
+    <Compile Include="Controls\LoginForm.ascx.cs">
+      <DependentUpon>LoginForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\LoginForm.ascx.designer.cs">
+      <DependentUpon>LoginForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegisterForm.ascx.cs">
+      <DependentUpon>RegisterForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\RegisterForm.ascx.designer.cs">
+      <DependentUpon>RegisterForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AuthModal.ascx.cs">
+      <DependentUpon>AuthModal.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\AuthModal.ascx.designer.cs">
+      <DependentUpon>AuthModal.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AuthRedirectMode.cs" />
+    <Compile Include="Controls\AuthModalSignal.cs" />
     <Compile Include="Problems\Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -341,7 +386,7 @@
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>
           </CustomServerUrl>
-          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+          <SaveServerSettingsInUserFile>True</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
     </VisualStudio>

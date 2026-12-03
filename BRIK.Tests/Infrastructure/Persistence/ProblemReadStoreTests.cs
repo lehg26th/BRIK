@@ -251,6 +251,18 @@ namespace BRIK.Tests.Infrastructure.Persistence
                     Assert.False(item.IsAttempted);
                 });
                 Assert.InRange(forGuest.Items.Single(x => x.Id == pSolved).AcceptanceRate, 0.666, 0.667);
+
+                var onlySolved = await store.SearchAsync(new ProblemFilter(null, null, prefix, ProblemProgressFilter.Solved), 0, 20, aliceId, Ct);
+                Assert.Equal(new[] { pSolved }, onlySolved.Items.Select(x => x.Id).ToArray());
+
+                var onlyAttempted = await store.SearchAsync(new ProblemFilter(null, null, prefix, ProblemProgressFilter.Attempted), 0, 20, aliceId, Ct);
+                Assert.Equal(new[] { pAttempted }, onlyAttempted.Items.Select(x => x.Id).ToArray());
+
+                var onlyNone = await store.SearchAsync(new ProblemFilter(null, null, prefix, ProblemProgressFilter.None), 0, 20, aliceId, Ct);
+                Assert.Equal(new[] { pRunOnly }, onlyNone.Items.Select(x => x.Id).ToArray());
+
+                var guestSolved = await store.SearchAsync(new ProblemFilter(null, null, prefix, ProblemProgressFilter.Solved), 0, 20, null, Ct);
+                Assert.Equal(0, guestSolved.Total);
             }
         }
 
