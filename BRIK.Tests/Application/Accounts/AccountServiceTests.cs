@@ -98,12 +98,12 @@ namespace BRIK.Tests.Application.Accounts
         }
 
         [Theory]
-        [InlineData("", "a@b.com", "123456", "123456", AccountErrorCodes.UserNameInvalid)]
-        [InlineData("ab", "a@b.com", "123456", "123456", AccountErrorCodes.UserNameInvalid)]
-        [InlineData("bad name", "a@b.com", "123456", "123456", AccountErrorCodes.UserNameInvalid)]
-        [InlineData("coder_01", "not-an-email", "123456", "123456", AccountErrorCodes.EmailInvalid)]
-        [InlineData("coder_01", "a@b.com", "12345", "12345", AccountErrorCodes.PasswordInvalid)]
-        [InlineData("coder_01", "a@b.com", "123456", "123457", AccountErrorCodes.PasswordMismatch)]
+        [InlineData("", "a@b.com", "12345678", "12345678", AccountErrorCodes.UserNameInvalid)]
+        [InlineData("ab", "a@b.com", "12345678", "12345678", AccountErrorCodes.UserNameInvalid)]
+        [InlineData("bad name", "a@b.com", "12345678", "12345678", AccountErrorCodes.UserNameInvalid)]
+        [InlineData("coder_01", "not-an-email", "12345678", "12345678", AccountErrorCodes.EmailInvalid)]
+        [InlineData("coder_01", "a@b.com", "1234567", "1234567", AccountErrorCodes.PasswordInvalid)]
+        [InlineData("coder_01", "a@b.com", "12345678", "12345679", AccountErrorCodes.PasswordMismatch)]
         public async Task RegisterAsync_WithInvalidFields_ReturnsExpectedValidationError(
             string userName,
             string email,
@@ -124,6 +124,76 @@ namespace BRIK.Tests.Application.Accounts
             Assert.Equal(expectedCode, result.Error.Code);
             Assert.Empty(users.Items);
             Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Fact]
+        public void PasswordLengthLimits_AreEightToOneHundredTwentyEight()
+        {
+            Assert.Equal(8, AccountService.MinPasswordLength);
+            Assert.Equal(128, AccountService.MaxPasswordLength);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(129)]
+        [InlineData(500)]
+        public async Task RegisterAsync_WithPasswordLengthOutsideRange_ReturnsPasswordInvalidWithExactMessage(int length)
+        {
+            var users = new InMemoryUserRepository();
+            var uow = new StubUnitOfWork();
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
+            string password = new string('a', length);
+
+            var result = await service.RegisterAsync(
+                new RegisterRequest("coder_01", "coder@example.com", password, password),
+                CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Validation, result.Error.Type);
+            Assert.Equal(AccountErrorCodes.PasswordInvalid, result.Error.Code);
+            Assert.Equal("Mật khẩu phải có từ 8 đến 128 ký tự.", result.Error.Message);
+            Assert.Empty(users.Items);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(8)]
+        [InlineData(9)]
+        [InlineData(127)]
+        [InlineData(128)]
+        public async Task RegisterAsync_WithPasswordLengthInsideRange_Succeeds(int length)
+        {
+            var users = new InMemoryUserRepository();
+            var uow = new StubUnitOfWork();
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
+            string password = new string('a', length);
+
+            var result = await service.RegisterAsync(
+                new RegisterRequest("coder_01", "coder@example.com", password, password),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, uow.SaveCount);
+            Assert.Equal("HASHED:" + password, Assert.Single(users.Items).PasswordHash);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithLegacySixCharacterPassword_Succeeds()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("old_user", "old@example.com", "HASHED:123456", now));
+            var service = CreateService(users, new StubPasswordHasher(), new StubUnitOfWork(), new StubClock(now));
+
+            var result = await service.LoginAsync(
+                new LoginRequest("old_user", "123456", false, "127.0.0.1"),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("old_user", result.Value.UserName);
         }
 
         [Fact]

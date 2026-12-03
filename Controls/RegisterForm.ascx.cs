@@ -53,6 +53,8 @@ namespace BRIK.Controls
             Page.UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
             revUserName.ValidationExpression = AccountInputPatterns.UserName;
             revEmail.ValidationExpression = AccountInputPatterns.Email;
+            revPassword.ValidationExpression = AccountInputPatterns.Password;
+            revPassword.ErrorMessage = AccountService.PasswordLengthMessage;
 
             rfvUserName.ValidationGroup = _validationGroup;
             revUserName.ValidationGroup = _validationGroup;

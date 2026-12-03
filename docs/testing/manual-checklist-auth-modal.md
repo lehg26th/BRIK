@@ -35,6 +35,10 @@
 | AC2.3 | Đăng nhập với tên đăng nhập không tồn tại | Cùng thông báo chung như AC2.2 (không lộ tài khoản có tồn tại hay không) | |
 | AC2.4 | Tab Đăng ký: để trống toàn bộ rồi gửi | Modal mở lại đúng tab Đăng ký; summary liệt kê ĐỦ lỗi (tên, email, mật khẩu, xác nhận), không chỉ lỗi đầu | |
 | AC2.5 | Tab Đăng ký: mật khẩu và xác nhận khác nhau | Modal tab Đăng ký mở lại; lỗi xác nhận hiển thị; chỉ ô sai được tô đỏ | |
+| AC2.5b | Tab Đăng ký: mật khẩu 7 ký tự (vd `abcdefg`, cả ô xác nhận) | Modal mở lại tab Đăng ký; hiện đúng "Mật khẩu phải có từ 8 đến 128 ký tự."; chỉ ô mật khẩu bị tô đỏ | |
+| AC2.5c | Tab Đăng ký: mật khẩu đúng 8 ký tự (`abcdefgh`) và đúng 128 ký tự | Cả hai đều đăng ký thành công | |
+| AC2.5d | Tab Đăng ký: mật khẩu 129 ký tự | Hiện "Mật khẩu phải có từ 8 đến 128 ký tự." | |
+| AC2.5e | Tab Đăng nhập: tài khoản cũ có mật khẩu 6-7 ký tự | Vẫn đăng nhập được (đăng nhập không kiểm tra độ dài) | |
 | AC2.6 | Tab Đăng ký: email `abc` | Chỉ hiện thông báo tiếng Việt của ứng dụng; KHÔNG có tooltip tiếng Anh của trình duyệt | |
 | AC2.7 | Tab Đăng ký: trùng username (khác hoa/thường) rồi trùng email | Thông báo trùng bằng tiếng Việt, không 500; modal mở lại tab Đăng ký | |
 | AC2.8 | Gây lỗi ở tab Đăng nhập, sau đó sửa đúng ô đang đỏ | Viền đỏ và `aria-invalid` được gỡ (JS bật) | |

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace BRIK.Application.Accounts
 {
     /// <summary>
@@ -21,5 +23,15 @@ namespace BRIK.Application.Accounts
         /// so such input gets a validation message instead of tripping ASP.NET request validation.
         /// </summary>
         public const string Email = @"^[^@\s<>""'&]+@[^@\s<>""'&]+\.[^@\s<>""'&]+$";
+
+        /// <summary>
+        /// Any characters, length from <see cref="AccountService.MinPasswordLength"/> to
+        /// <see cref="AccountService.MaxPasswordLength"/> (same UTF-16 length check as the service).
+        /// </summary>
+        public static readonly string Password = string.Format(
+            CultureInfo.InvariantCulture,
+            "^.{{{0},{1}}}$",
+            AccountService.MinPasswordLength,
+            AccountService.MaxPasswordLength);
     }
 }

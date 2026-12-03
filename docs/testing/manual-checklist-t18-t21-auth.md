@@ -64,3 +64,18 @@ Form có `novalidate` (để chỉ hiện thông báo tiếng Việt của ứng
 | E2 | Tên đăng nhập chứa `<` ở Login | Trang Đăng nhập: nhập tên đăng nhập `<abc`, mật khẩu bất kỳ, gửi | Hiện lỗi validate tiếng Việt, KHÔNG ra trang lỗi 500 | [ ] |
 | E3 | Bỏ qua validator | Dùng DevTools/curl gửi POST thủ công, ô không phải mật khẩu chứa `<script` | Trang lỗi 400 thân thiện (không phải 500, không lộ stack trace) | [ ] |
 | E4 | Mật khẩu vẫn chấp nhận `<` | Sau E1-E3, lặp lại A1-A2 | Vẫn đăng ký/đăng nhập được với `abc<def123` | [ ] |
+
+## F. Độ dài mật khẩu (GĐ-01: 8 đến 128 ký tự)
+
+Quy tắc áp dụng khi ĐĂNG KÝ. Đăng nhập không kiểm tra độ dài, nên tài khoản cũ có mật khẩu 6-7 ký tự vẫn đăng nhập được.
+
+| # | Kịch bản | Thao tác | Kết quả mong đợi | Đạt |
+|---|---|---|---|---|
+| F1 | 7 ký tự bị từ chối | Đăng ký với mật khẩu `abcdefg` (7 ký tự, cả ô xác nhận) | Hiện đúng thông báo "Mật khẩu phải có từ 8 đến 128 ký tự.", không tạo tài khoản | [ ] |
+| F2 | 6 ký tự bị từ chối | Đăng ký với mật khẩu `abcdef` | Giống F1 | [ ] |
+| F3 | 8 ký tự được chấp nhận | Đăng ký với mật khẩu `abcdefgh` | Đăng ký thành công | [ ] |
+| F4 | 128 ký tự được chấp nhận | Đăng ký với mật khẩu 128 ký tự (vd 128 chữ `a`) | Đăng ký thành công | [ ] |
+| F5 | 129 ký tự bị từ chối | Đăng ký với mật khẩu 129 ký tự | Hiện "Mật khẩu phải có từ 8 đến 128 ký tự." | [ ] |
+| F6 | Tắt JavaScript | Lặp lại F1 khi tắt JS | Vẫn hiện đúng thông báo (validate server) | [ ] |
+| F7 | Thông báo của validator | Gõ mật khẩu 7 ký tự rồi rời ô (JS bật) | Thông báo phía client cùng nội dung "8 đến 128", không còn chữ "6" | [ ] |
+| F8 | Tài khoản cũ (6-7 ký tự) vẫn đăng nhập | Với tài khoản có mật khẩu 6 ký tự đã tồn tại từ trước (tạo trực tiếp trong DB hoặc seed cũ), đăng nhập | Đăng nhập thành công, không báo lỗi độ dài | [ ] |

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,8 +18,18 @@ namespace BRIK.Application.Accounts
     public sealed class AccountService : IAccountService
     {
         public const int MinUserNameLength = 3;
-        public const int MinPasswordLength = 6;
+        public const int MinPasswordLength = 8;
         public const int MaxPasswordLength = 128;
+
+        /// <summary>
+        /// Password length rule message (SRS GĐ-01, UC-01 E3), built from the limits so it cannot drift;
+        /// also used as the ErrorMessage of the client-side validator.
+        /// </summary>
+        public static readonly string PasswordLengthMessage = string.Format(
+            CultureInfo.InvariantCulture,
+            "Mật khẩu phải có từ {0} đến {1} ký tự.",
+            MinPasswordLength,
+            MaxPasswordLength);
         public const int MaxLoginAttemptsPerIp = 20;
         public static readonly TimeSpan LoginIpWindow = TimeSpan.FromMinutes(15);
 
@@ -86,7 +97,7 @@ namespace BRIK.Application.Accounts
             {
                 return Result<int>.Failure(Error.Validation(
                     AccountErrorCodes.PasswordInvalid,
-                    "Mật khẩu phải có từ 6 đến 128 ký tự."));
+                    PasswordLengthMessage));
             }
 
             if (!string.Equals(rawPass, request.ConfirmPassword ?? string.Empty, StringComparison.Ordinal))

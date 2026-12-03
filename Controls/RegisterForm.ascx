@@ -24,7 +24,7 @@
         <div class="brik-auth-field">
             <label class="form-label" for="<%: txtPassword.ClientID %>">Mật khẩu</label>
             <div class="brik-auth-password">
-                <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" />
                 <button
                     type="button"
                     class="brik-auth-pw-toggle js-pw-toggle"
@@ -38,7 +38,7 @@
                 </button>
             </div>
             <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" Display="None" ErrorMessage="Vui lòng nhập mật khẩu." />
-            <asp:RegularExpressionValidator ID="revPassword" runat="server" ControlToValidate="txtPassword" ValidationExpression="^.{6,128}$" Display="None" ErrorMessage="Mật khẩu phải có từ 6 đến 128 ký tự." />
+            <asp:RegularExpressionValidator ID="revPassword" runat="server" ControlToValidate="txtPassword" Display="None" ErrorMessage="Mật khẩu phải có từ 8 đến 128 ký tự." />
         </div>
 
         <div class="brik-auth-field">
