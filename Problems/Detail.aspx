@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Chi tiết bài tập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" %>
+﻿<%@ Page Title="Chi tiết bài tập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" Async="true" %>
 
 <script runat="server">
     protected string ProblemTitle = "1. Tính tổng tích lũy (Prefix Sum)";

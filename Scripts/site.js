@@ -263,6 +263,42 @@
         };
     }
 
+    function decorateValidationSummaryIcons() {
+        var lists = document.querySelectorAll('.brik-auth-alert ul');
+        var added = false;
+        Array.prototype.forEach.call(lists, function (ul) {
+            var items = ul.children;
+            for (var i = 0; i < items.length; i++) {
+                var li = items[i];
+                if (li.tagName !== 'LI' || li.querySelector('.brik-auth-alert__icon')) {
+                    continue;
+                }
+                var icon = document.createElement('i');
+                icon.setAttribute('data-lucide', 'circle-alert');
+                icon.className = 'brik-auth-alert__icon';
+                icon.setAttribute('aria-hidden', 'true');
+                li.insertBefore(icon, li.firstChild);
+                added = true;
+            }
+        });
+        if (added) {
+            renderIcons();
+        }
+    }
+
+    function initValidationSummaryIcons() {
+        decorateValidationSummaryIcons();
+        if (typeof window.ValidationSummaryOnSubmit !== 'function') {
+            return;
+        }
+        var originalSummaryOnSubmit = window.ValidationSummaryOnSubmit;
+        window.ValidationSummaryOnSubmit = function () {
+            var result = originalSummaryOnSubmit.apply(this, arguments);
+            decorateValidationSummaryIcons();
+            return result;
+        };
+    }
+
     function initPasswordToggles() {
         document.addEventListener('click', function (event) {
             var button = event.target && event.target.closest ? event.target.closest('.js-pw-toggle') : null;
@@ -882,14 +918,264 @@
         }
     }
 
+    var FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function isRendered(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    function focusElement(el) {
+        if (!el || !el.focus) {
+            return;
+        }
+        try {
+            el.focus({ preventScroll: true });
+        } catch (e) {
+            el.focus();
+        }
+    }
+
+    function initEnterSubmit() {
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter' || event.defaultPrevented || event.isComposing) {
+                return;
+            }
+            var target = event.target;
+            if (!target || target.tagName !== 'INPUT' || !target.closest) {
+                return;
+            }
+            var type = (target.type || '').toLowerCase();
+            if (type === 'submit' || type === 'button' || type === 'image' || type === 'reset' || type === 'file') {
+                return;
+            }
+            var host = target.closest('[data-enter-submit]');
+            var button = host ? host.querySelector('.brik-auth-submit') : null;
+            if (!button) {
+                return;
+            }
+            event.preventDefault();
+            button.click();
+        });
+    }
+
+    function initAuthModal() {
+        var modal = document.getElementById('brikAuthModal');
+        var dialog = modal ? modal.querySelector('.brik-modal__dialog') : null;
+        if (!dialog) {
+            return;
+        }
+
+        var title = document.getElementById('brikAuthModalTitle');
+        var subtitle = document.getElementById('brikAuthModalSub');
+        var tabs = modal.querySelectorAll('[role="tab"][data-auth-tab]');
+        var panels = modal.querySelectorAll('[data-auth-panel]');
+        var inertTargets = document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top');
+        var currentTab = 'login';
+        var opened = false;
+        var returnFocus = null;
+        var hideTimer = 0;
+        var pressedOnBackdrop = false;
+
+        function setText(el) {
+            var text = el ? el.getAttribute('data-text-' + currentTab) : null;
+            if (text) {
+                el.textContent = text;
+            }
+        }
+
+        function activePanel() {
+            return modal.querySelector('[data-auth-panel="' + currentTab + '"]');
+        }
+
+        function focusFirstField() {
+            var panel = activePanel();
+            var target = panel
+                ? panel.querySelector('input.is-invalid') || panel.querySelector('input:not([type="hidden"]):not([type="checkbox"])')
+                : null;
+            focusElement(target || dialog);
+        }
+
+        function setTab(name) {
+            currentTab = name === 'register' ? 'register' : 'login';
+            Array.prototype.forEach.call(tabs, function (tab) {
+                var active = tab.getAttribute('data-auth-tab') === currentTab;
+                tab.classList.toggle('is-active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
+                tab.setAttribute('tabindex', active ? '0' : '-1');
+            });
+            Array.prototype.forEach.call(panels, function (panel) {
+                panel.hidden = panel.getAttribute('data-auth-panel') !== currentTab;
+            });
+            setText(title);
+            setText(subtitle);
+        }
+
+        function setInert(on) {
+            Array.prototype.forEach.call(inertTargets, function (el) {
+                if (on) {
+                    el.setAttribute('inert', '');
+                    el.setAttribute('aria-hidden', 'true');
+                } else {
+                    el.removeAttribute('inert');
+                    el.removeAttribute('aria-hidden');
+                }
+            });
+        }
+
+        function open(tab, trigger) {
+            window.clearTimeout(hideTimer);
+            setTab(tab);
+            if (!opened) {
+                returnFocus = trigger || null;
+                opened = true;
+                modal.hidden = false;
+                root.classList.add('brik-modal-open');
+                setInert(true);
+                void modal.offsetWidth;
+                modal.classList.add('is-open');
+            }
+            focusFirstField();
+        }
+
+        function close() {
+            if (!opened) {
+                return;
+            }
+            opened = false;
+            modal.classList.remove('is-open');
+            root.classList.remove('brik-modal-open');
+            setInert(false);
+            if (prefersReducedMotion()) {
+                modal.hidden = true;
+            } else {
+                hideTimer = window.setTimeout(function () {
+                    if (!opened) {
+                        modal.hidden = true;
+                    }
+                }, 220);
+            }
+            var target = returnFocus && document.body.contains(returnFocus)
+                ? returnFocus
+                : document.querySelector('.app-header [data-auth-modal="login"]');
+            returnFocus = null;
+            focusElement(target);
+        }
+
+        function trapTab(event) {
+            var items = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE_SELECTOR), isRendered);
+            if (!items.length) {
+                event.preventDefault();
+                focusElement(dialog);
+                return;
+            }
+            var first = items[0];
+            var last = items[items.length - 1];
+            var active = document.activeElement;
+            if (!dialog.contains(active)) {
+                event.preventDefault();
+                focusElement(event.shiftKey ? last : first);
+            } else if (event.shiftKey && (active === first || active === dialog)) {
+                event.preventDefault();
+                focusElement(last);
+            } else if (!event.shiftKey && active === last) {
+                event.preventDefault();
+                focusElement(first);
+            }
+        }
+
+        function moveTab(event) {
+            var keys = { ArrowLeft: -1, ArrowRight: 1, Home: 0, End: 0 };
+            if (!keys.hasOwnProperty(event.key)) {
+                return;
+            }
+            event.preventDefault();
+            var list = Array.prototype.slice.call(tabs);
+            var index = list.indexOf(event.target);
+            var next;
+            if (event.key === 'Home') {
+                next = 0;
+            } else if (event.key === 'End') {
+                next = list.length - 1;
+            } else {
+                next = (index + keys[event.key] + list.length) % list.length;
+            }
+            setTab(list[next].getAttribute('data-auth-tab'));
+            focusElement(list[next]);
+        }
+
+        document.addEventListener('click', function (event) {
+            if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            var link = event.target && event.target.closest ? event.target.closest('[data-auth-modal]') : null;
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            open(link.getAttribute('data-auth-modal'), link);
+        });
+
+        modal.addEventListener('mousedown', function (event) {
+            pressedOnBackdrop = event.target === modal;
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                if (pressedOnBackdrop) {
+                    close();
+                }
+                pressedOnBackdrop = false;
+                return;
+            }
+            var closer = event.target.closest('[data-auth-modal-close]');
+            if (closer) {
+                close();
+                return;
+            }
+            var switcher = event.target.closest('[data-auth-tab]');
+            if (switcher) {
+                setTab(switcher.getAttribute('data-auth-tab'));
+                if (switcher.getAttribute('role') === 'tab') {
+                    focusElement(switcher);
+                } else {
+                    focusFirstField();
+                }
+            }
+        });
+
+        Array.prototype.forEach.call(tabs, function (tab) {
+            tab.addEventListener('keydown', moveTab);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!opened) {
+                return;
+            }
+            if (event.key === 'Escape' || event.key === 'Esc') {
+                event.preventDefault();
+                close();
+            } else if (event.key === 'Tab') {
+                trapTab(event);
+            }
+        });
+
+        var autoOpen = modal.getAttribute('data-auto-open');
+        if (autoOpen) {
+            open(autoOpen, null);
+        }
+    }
+
     onReady(renderIcons);
     onReady(initTheme);
     onReady(initSmartHeader);
     onReady(initBackToTop);
     onReady(initAutoHideAlerts);
     onReady(initValidationHighlight);
+    onReady(initValidationSummaryIcons);
     onReady(initCustomSelects);
+    onReady(initAuthModal);
     initPasswordToggles();
+    initEnterSubmit();
     initSubmitOnce();
 
     window.BRIK = {

@@ -11,17 +11,6 @@ namespace BRIK.Account
 {
     public partial class Login
     {
-        protected global::System.Web.UI.WebControls.Panel pnlNotice;
-        protected global::System.Web.UI.WebControls.Literal litNotice;
-        protected global::System.Web.UI.WebControls.Panel pnlError;
-        protected global::System.Web.UI.WebControls.Literal litError;
-        protected global::System.Web.UI.WebControls.ValidationSummary vsLogin;
-        protected global::System.Web.UI.WebControls.TextBox txtUserName;
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvUserName;
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revUserName;
-        protected global::System.Web.UI.WebControls.TextBox txtPassword;
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPassword;
-        protected global::System.Web.UI.WebControls.CheckBox chkRememberMe;
-        protected global::System.Web.UI.WebControls.Button btnLogin;
+        protected global::BRIK.Controls.LoginForm ucLoginForm;
     }
 }

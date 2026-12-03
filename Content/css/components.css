@@ -224,15 +224,25 @@
 
 .brik-auth-alert ul {
     margin: 0;
-    padding-left: 1.1rem;
+    padding-left: 0;
+    list-style: none;
 }
 
-.brik-auth-alert li::marker {
-    font-size: 0.85em;
+.brik-auth-alert li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
 }
 
 .brik-auth-alert li + li {
-    margin-top: 4px;
+    margin-top: 6px;
+}
+
+.brik-auth-alert .brik-auth-alert__icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
 }
 
 .brik-auth-form {
@@ -291,16 +301,13 @@
 }
 
 .brik-auth-input.is-invalid,
-.brik-auth-input.is-invalid:hover {
-    border-color: var(--color-danger);
-}
-
+.brik-auth-input.is-invalid:hover,
 .brik-auth-input.is-invalid:focus,
 .brik-auth-input.is-invalid:focus-visible,
 :root[data-theme="dark"] .brik-auth-input.is-invalid:focus,
 :root[data-theme="dark"] .brik-auth-input.is-invalid:focus-visible {
     border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px var(--color-case-fail-border);
+    box-shadow: none;
 }
 
 .brik-auth-password {
@@ -426,6 +433,186 @@
 .brik-auth-link:hover {
     text-decoration: none;
     opacity: 0.8;
+}
+
+html.brik-modal-open,
+html.brik-modal-open body {
+    overflow: hidden;
+}
+
+.brik-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(10, 10, 15, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+.brik-modal[hidden] {
+    display: none;
+}
+
+.brik-modal.is-open {
+    opacity: 1;
+}
+
+.brik-modal__dialog {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding: 26px 24px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
+    border-radius: 14px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35);
+    color: var(--color-text-primary);
+    outline: none;
+    transform: translateY(12px) scale(0.97);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="dark"] .brik-modal__dialog {
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
+}
+
+.brik-modal.is-open .brik-modal__dialog {
+    transform: none;
+}
+
+.brik-modal__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.brik-modal__close:hover {
+    background: var(--color-neutral-100);
+    color: var(--color-text-primary);
+}
+
+.brik-modal__close:focus-visible {
+    color: var(--color-text-primary);
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}
+
+.brik-modal__close svg,
+.brik-modal__close [data-lucide] {
+    width: 18px;
+    height: 18px;
+}
+
+.brik-modal__header {
+    margin-bottom: 16px;
+}
+
+.brik-modal__tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    background: var(--color-neutral-100);
+    border-radius: 10px;
+}
+
+.brik-modal__tab {
+    flex: 1 1 0;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.brik-modal__tab:hover {
+    color: var(--color-text-primary);
+}
+
+.brik-modal__tab.is-active {
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"] .brik-modal__tab.is-active {
+    background: var(--color-neutral-200);
+    box-shadow: none;
+}
+
+.brik-modal__tab:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}
+
+.brik-modal__panel[hidden] {
+    display: none;
+}
+
+.brik-modal__footer {
+    margin-bottom: 0;
+}
+
+.brik-modal__switch {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.brik-modal__switch:focus-visible {
+    border-radius: 4px;
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .brik-modal {
+        padding: 12px;
+    }
+
+    .brik-modal__dialog {
+        padding: 22px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brik-modal,
+    .brik-modal__dialog {
+        transition: none;
+    }
+
+    .brik-modal__dialog {
+        transform: none;
+    }
 }
 
 .brik-select {

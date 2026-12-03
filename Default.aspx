@@ -1,4 +1,4 @@
-﻿<%@ Page Title="BRIK - Luyện thuật toán và chấm code tự động" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="BRIK._Default" MetaDescription="Luyện bài toán thuật toán từ Easy đến Hard bằng C#, Python 3, C++. Hệ thống chấm tự động trên test công khai và test ẩn, trả về verdict AC/WA/TLE/MLE/RE/CE." %>
+﻿<%@ Page Title="BRIK - Luyện thuật toán và chấm code tự động" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" Async="true" CodeBehind="Default.aspx.cs" Inherits="BRIK._Default" MetaDescription="Luyện bài toán thuật toán từ Easy đến Hard bằng C#, Python 3, C++. Hệ thống chấm tự động trên test công khai và test ẩn, trả về verdict AC/WA/TLE/MLE/RE/CE." %>
 <%@ MasterType VirtualPath="~/Site.Master" %>
 <%@ Import Namespace="BRIK.Common" %>
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
@@ -241,7 +241,7 @@
             <div class="cta__actions">
                 <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">Xem danh sách bài</a>
                 <asp:PlaceHolder ID="phCtaRegister" runat="server">
-                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server">Tạo tài khoản</a>
+                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Tạo tài khoản</a>
                 </asp:PlaceHolder>
             </div>
         </div>

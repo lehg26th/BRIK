@@ -163,6 +163,9 @@
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
+    <Content Include="Controls\LoginForm.ascx" />
+    <Content Include="Controls\RegisterForm.ascx" />
+    <Content Include="Controls\AuthModal.ascx" />
     <Content Include="Content\fonts\inter-latin-ext-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-latin-wght-normal.woff2" />
     <Content Include="Content\fonts\inter-vietnamese-wght-normal.woff2" />
@@ -265,6 +268,29 @@
     <Compile Include="Controls\UserMenu.ascx.designer.cs">
       <DependentUpon>UserMenu.ascx</DependentUpon>
     </Compile>
+    <Compile Include="Controls\LoginForm.ascx.cs">
+      <DependentUpon>LoginForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\LoginForm.ascx.designer.cs">
+      <DependentUpon>LoginForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\RegisterForm.ascx.cs">
+      <DependentUpon>RegisterForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\RegisterForm.ascx.designer.cs">
+      <DependentUpon>RegisterForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AuthModal.ascx.cs">
+      <DependentUpon>AuthModal.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\AuthModal.ascx.designer.cs">
+      <DependentUpon>AuthModal.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AuthRedirectMode.cs" />
+    <Compile Include="Controls\AuthModalSignal.cs" />
     <Compile Include="Problems\Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

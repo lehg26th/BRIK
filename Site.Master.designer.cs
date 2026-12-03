@@ -195,6 +195,15 @@ namespace BRIK
         protected global::BRIK.Controls.FlashMessage ucFlashMessage;
 
         /// <summary>
+        /// ucAuthModal control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::BRIK.Controls.AuthModal ucAuthModal;
+
+        /// <summary>
         /// ScriptsContent control.
         /// </summary>
         /// <remarks>
