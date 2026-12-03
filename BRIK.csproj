@@ -101,12 +101,15 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="App_Start\DependencyConfig.cs" />
+    <Compile Include="App_Start\ProblemQueriesWebStartup.cs" />
     <Compile Include="App_Start\ScopedWebObjectActivator.cs" />
     <Compile Include="Security\HttpCurrentUser.cs" />
   </ItemGroup>
   <!-- T07: problem detail mockup (split layout + local CodeMirror 5) -->
   <ItemGroup>
+    <Content Include="Problems\Default.aspx" />
     <Content Include="Problems\Detail.aspx" />
+    <Content Include="Content\css\problems-list.css" />
     <Content Include="Content\css\problem-detail.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
     <Content Include="Content\lib\codemirror\theme\dracula.css" />
@@ -242,6 +245,13 @@
     </Compile>
     <Compile Include="Controls\UserMenu.ascx.designer.cs">
       <DependentUpon>UserMenu.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Problems\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Problems\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
