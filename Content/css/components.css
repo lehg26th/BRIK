@@ -223,13 +223,16 @@
 }
 
 .brik-auth-alert ul {
-    list-style: none;
     margin: 0;
-    padding: 0;
+    padding-left: 1.1rem;
+}
+
+.brik-auth-alert li::marker {
+    font-size: 0.85em;
 }
 
 .brik-auth-alert li + li {
-    display: none;
+    margin-top: 4px;
 }
 
 .brik-auth-form {
@@ -285,6 +288,19 @@
 :root[data-theme="dark"] .brik-auth-input:focus-visible {
     border-color: rgba(255, 255, 255, 0.22);
     box-shadow: inset 0 0 0 0.3px rgba(255, 255, 255, 0.22);
+}
+
+.brik-auth-input.is-invalid,
+.brik-auth-input.is-invalid:hover {
+    border-color: var(--color-danger);
+}
+
+.brik-auth-input.is-invalid:focus,
+.brik-auth-input.is-invalid:focus-visible,
+:root[data-theme="dark"] .brik-auth-input.is-invalid:focus,
+:root[data-theme="dark"] .brik-auth-input.is-invalid:focus-visible {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 3px var(--color-case-fail-border);
 }
 
 .brik-auth-password {

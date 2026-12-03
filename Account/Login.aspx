@@ -16,23 +16,24 @@
                 <asp:Literal ID="litNotice" runat="server" Mode="Encode" />
             </asp:Panel>
 
-            <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="brik-auth-alert alert alert-danger" role="alert" data-autohide-ms="4500">
+            <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="brik-auth-alert alert alert-danger" role="alert">
                 <asp:Literal ID="litError" runat="server" Mode="Encode" />
             </asp:Panel>
 
-            <asp:ValidationSummary ID="vsLogin" runat="server" ValidationGroup="Login" DisplayMode="BulletList" CssClass="brik-auth-alert alert alert-danger" data-autohide-ms="4500" />
+            <asp:ValidationSummary ID="vsLogin" runat="server" ValidationGroup="Login" DisplayMode="BulletList" CssClass="brik-auth-alert alert alert-danger" role="alert" />
 
             <div class="brik-auth-form">
                 <div class="brik-auth-field">
                     <label class="form-label" for="<%: txtUserName.ClientID %>">Tên đăng nhập</label>
                     <asp:TextBox ID="txtUserName" runat="server" CssClass="brik-auth-input" MaxLength="50" autocomplete="username" placeholder="vd: coder_01" />
                     <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="txtUserName" ValidationGroup="Login" Display="None" ErrorMessage="Vui lòng nhập tên đăng nhập." />
+                    <asp:RegularExpressionValidator ID="revUserName" runat="server" ControlToValidate="txtUserName" ValidationGroup="Login" Display="None" ErrorMessage="Tên đăng nhập chỉ gồm chữ cái, số, '_' hoặc '-'." />
                 </div>
 
                 <div class="brik-auth-field">
                     <label class="form-label" for="<%: txtPassword.ClientID %>">Mật khẩu</label>
                     <div class="brik-auth-password">
-                        <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" MaxLength="128" autocomplete="current-password" placeholder="Nhập mật khẩu" />
+                        <asp:TextBox ID="txtPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="current-password" placeholder="Nhập mật khẩu" />
                         <button
                             type="button"
                             class="brik-auth-pw-toggle js-pw-toggle"

@@ -27,6 +27,8 @@ namespace BRIK.Account
         protected void Page_Init(object sender, EventArgs e)
         {
             UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
+            ValidationDisplay.DisableNativeValidation(this);
+            revUserName.ValidationExpression = AccountInputPatterns.LoginUserName;
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -47,6 +49,11 @@ namespace BRIK.Account
                     litNotice.Text = notice.Message;
                 }
             }
+        }
+
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            ValidationDisplay.HighlightInvalidInputs(this);
         }
 
         protected void btnLogin_Click(object sender, EventArgs e)

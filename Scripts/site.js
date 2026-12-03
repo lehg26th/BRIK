@@ -224,6 +224,45 @@
         });
     }
 
+    function initValidationHighlight() {
+        if (typeof window.ValidatorUpdateDisplay !== 'function' || !window.Page_Validators) {
+            return;
+        }
+
+        var originalUpdateDisplay = window.ValidatorUpdateDisplay;
+
+        function hasFailedValidator(controlId) {
+            var validators = window.Page_Validators || [];
+            for (var i = 0; i < validators.length; i++) {
+                if (validators[i].controltovalidate === controlId && validators[i].isvalid === false) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function syncInput(controlId) {
+            var input = controlId ? document.getElementById(controlId) : null;
+            if (!input) {
+                return;
+            }
+            var invalid = hasFailedValidator(controlId);
+            input.classList.toggle('is-invalid', invalid);
+            if (invalid) {
+                input.setAttribute('aria-invalid', 'true');
+            } else {
+                input.removeAttribute('aria-invalid');
+            }
+        }
+
+        window.ValidatorUpdateDisplay = function (val) {
+            originalUpdateDisplay.apply(this, arguments);
+            if (val && typeof val.controltovalidate === 'string') {
+                syncInput(val.controltovalidate);
+            }
+        };
+    }
+
     function initPasswordToggles() {
         document.addEventListener('click', function (event) {
             var button = event.target && event.target.closest ? event.target.closest('.js-pw-toggle') : null;
@@ -848,6 +887,7 @@
     onReady(initSmartHeader);
     onReady(initBackToTop);
     onReady(initAutoHideAlerts);
+    onReady(initValidationHighlight);
     onReady(initCustomSelects);
     initPasswordToggles();
     initSubmitOnce();

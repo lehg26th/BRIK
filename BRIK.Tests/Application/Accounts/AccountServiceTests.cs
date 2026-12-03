@@ -232,6 +232,272 @@ namespace BRIK.Tests.Application.Accounts
             Assert.Equal(AccountErrorCodes.RateLimited, blocked.Error.Code);
         }
 
+        [Theory]
+        [InlineData("racer", "other@example.com")]
+        [InlineData("other_name", "racer@example.com")]
+        public async Task RegisterAsync_WhenSaveHitsUniqueConstraint_ReturnsConflictInsteadOfThrowing(
+            string userName,
+            string email)
+        {
+            var users = new InMemoryUserRepository();
+            var uow = new StubUnitOfWork
+            {
+                ExceptionToThrow = new UniqueConstraintViolationException("duplicate key")
+            };
+            var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
+
+            var result = await service.RegisterAsync(
+                new RegisterRequest(userName, email, "example-pass-1", "example-pass-1"),
+                CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Conflict, result.Error.Type);
+            Assert.Equal(AccountErrorCodes.UserNameOrEmailTaken, result.Error.Code);
+            Assert.Equal("Tên đăng nhập hoặc email đã được sử dụng.", result.Error.Message);
+        }
+
+        [Fact]
+        public async Task RegisterAsync_WhenSaveThrowsOtherException_Propagates()
+        {
+            var uow = new StubUnitOfWork { ExceptionToThrow = new InvalidOperationException("boom") };
+            var service = CreateService(
+                new InMemoryUserRepository(), new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterAsync(
+                new RegisterRequest("coder_01", "a@b.com", "example-pass-1", "example-pass-1"),
+                CancellationToken.None));
+        }
+
+        [Fact]
+        public async Task LoginAsync_TwentyFiveSuccessfulLoginsFromSameIp_AllSucceed()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var clock = new StubClock(now);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var service = CreateService(users, new StubPasswordHasher(), new StubUnitOfWork(), clock);
+
+            int succeeded = 0;
+            for (int i = 0; i < 25; i++)
+            {
+                var result = await service.LoginAsync(
+                    new LoginRequest("coder_01", "example-pass-1", false, "203.0.113.7"),
+                    CancellationToken.None);
+                if (result.IsSuccess) succeeded++;
+            }
+
+            Assert.Equal(25, succeeded);
+        }
+
+        [Fact]
+        public async Task LoginAsync_AfterTwentyFailuresFromIp_BlocksNextAttemptEvenWithCorrectPassword()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var clock = new StubClock(now);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var service = CreateService(users, new StubPasswordHasher(), new StubUnitOfWork(), clock);
+
+            for (int i = 0; i < AccountService.MaxLoginAttemptsPerIp; i++)
+            {
+                await service.LoginAsync(
+                    new LoginRequest("missing_user", "wrong-pass", false, "203.0.113.8"),
+                    CancellationToken.None);
+            }
+
+            var blocked = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "203.0.113.8"),
+                CancellationToken.None);
+
+            Assert.True(blocked.IsFailure);
+            Assert.Equal(ErrorType.RateLimited, blocked.Error.Type);
+            Assert.Equal(AccountErrorCodes.RateLimited, blocked.Error.Code);
+
+            var otherIp = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "203.0.113.9"),
+                CancellationToken.None);
+            Assert.True(otherIp.IsSuccess);
+        }
+
+        [Fact]
+        public async Task LoginAsync_NineteenFailuresThenSuccess_IsNotBlockedAndOnlyNineteenSlotsStayUsed()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var service = CreateService(users, new StubPasswordHasher(), new StubUnitOfWork(), new StubClock(now));
+
+            for (int i = 0; i < AccountService.MaxLoginAttemptsPerIp - 1; i++)
+            {
+                await service.LoginAsync(
+                    new LoginRequest("missing_user", "wrong-pass", false, "203.0.113.10"),
+                    CancellationToken.None);
+            }
+
+            var success = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "203.0.113.10"),
+                CancellationToken.None);
+            Assert.True(success.IsSuccess);
+
+            var twentieth = await service.LoginAsync(
+                new LoginRequest("missing_user", "wrong-pass", false, "203.0.113.10"),
+                CancellationToken.None);
+            Assert.Equal(AccountErrorCodes.InvalidCredentials, twentieth.Error.Code);
+
+            var blocked = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "203.0.113.10"),
+                CancellationToken.None);
+            Assert.Equal(AccountErrorCodes.RateLimited, blocked.Error.Code);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WhenLimiterDenies_ReturnsRateLimitedWithoutVerifyingPassword()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var limiter = new RecordingRateLimiter { Allow = false };
+            var hasher = new StubPasswordHasher();
+            var uow = new StubUnitOfWork();
+            var service = new AccountService(users, hasher, limiter, uow, new StubClock(now));
+
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, " 198.51.100.4 "),
+                CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(AccountErrorCodes.RateLimited, result.Error.Code);
+            Assert.Equal(ErrorType.RateLimited, result.Error.Type);
+            Assert.Equal(0, hasher.VerifyCount);
+            Assert.Equal(0, uow.SaveCount);
+            Assert.Empty(limiter.Released);
+            var call = Assert.Single(limiter.Acquired);
+            Assert.Equal("login:ip:198.51.100.4", call.Key);
+            Assert.Equal(AccountService.MaxLoginAttemptsPerIp, call.Limit);
+            Assert.Equal(AccountService.LoginIpWindow, call.Window);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithUnknownUser_AcquiresOnceAndKeepsSlot()
+        {
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, new InMemoryUserRepository());
+
+            var result = await service.LoginAsync(
+                new LoginRequest("missing", "wrong-pass", false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.Equal(AccountErrorCodes.InvalidCredentials, result.Error.Code);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Equal("login:ip:198.51.100.5", limiter.Acquired[0].Key);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithWrongPassword_AcquiresOnceAndKeepsSlot()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, users);
+
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "wrong-pass", false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.Equal(AccountErrorCodes.InvalidCredentials, result.Error.Code);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithAdminLockedAccount_AcquiresOnceAndKeepsSlot()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            var user = User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now);
+            user.Lock();
+            users.Add(user);
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, users);
+
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.Equal(AccountErrorCodes.AccountLocked, result.Error.Code);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WhenFifthWrongPasswordLocksAccount_AcquiresOnceAndKeepsSlot()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            var user = User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now);
+            for (int i = 0; i < 4; i++) user.RegisterFailedLogin(now);
+            users.Add(user);
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, users);
+
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "wrong-pass", false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.Equal(AccountErrorCodes.AccountLocked, result.Error.Code);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Theory]
+        [InlineData("", "example-pass-1")]
+        [InlineData("   ", "example-pass-1")]
+        [InlineData("coder_01", "")]
+        [InlineData(null, null)]
+        public async Task LoginAsync_WithEmptyInput_AcquiresOnceAndKeepsSlot(string userName, string password)
+        {
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, new InMemoryUserRepository());
+
+            var result = await service.LoginAsync(
+                new LoginRequest(userName, password, false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(AccountErrorCodes.InvalidCredentials, result.Error.Code);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithNullRequest_AcquiresOnceForUnknownIpAndKeepsSlot()
+        {
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, new InMemoryUserRepository());
+
+            var result = await service.LoginAsync(null, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Equal("login:ip:unknown", limiter.Acquired[0].Key);
+            Assert.Empty(limiter.Released);
+        }
+
+        [Fact]
+        public async Task LoginAsync_WithValidCredentials_AcquiresOnceAndReleasesThatSlotOnce()
+        {
+            var now = new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc);
+            var users = new InMemoryUserRepository();
+            users.Add(User.Register("coder_01", "coder@example.com", "HASHED:example-pass-1", now));
+            var limiter = new RecordingRateLimiter();
+            var service = CreateServiceWith(limiter, users);
+
+            var result = await service.LoginAsync(
+                new LoginRequest("coder_01", "example-pass-1", false, "198.51.100.5"), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, limiter.Acquired.Count);
+            Assert.Equal("login:ip:198.51.100.5", limiter.Acquired[0].Key);
+            Assert.Equal(new[] { "login:ip:198.51.100.5" }, limiter.Released.ToArray());
+        }
+
         private static AccountService CreateService(
             IUserRepository users,
             IPasswordHasher hasher,
@@ -239,6 +505,37 @@ namespace BRIK.Tests.Application.Accounts
             IClock clock)
         {
             return new AccountService(users, hasher, new MemoryRateLimiter(clock), uow, clock);
+        }
+
+        private static AccountService CreateServiceWith(RecordingRateLimiter limiter, IUserRepository users)
+        {
+            var clock = new StubClock(new DateTime(2026, 12, 3, 10, 0, 0, DateTimeKind.Utc));
+            return new AccountService(users, new StubPasswordHasher(), limiter, new StubUnitOfWork(), clock);
+        }
+
+        private sealed class AcquireCall
+        {
+            public string Key { get; set; }
+            public int Limit { get; set; }
+            public TimeSpan Window { get; set; }
+        }
+
+        private sealed class RecordingRateLimiter : IRateLimiter
+        {
+            public readonly List<AcquireCall> Acquired = new List<AcquireCall>();
+            public readonly List<string> Released = new List<string>();
+            public bool Allow { get; set; } = true;
+
+            public bool TryAcquire(string key, int limit, TimeSpan window)
+            {
+                Acquired.Add(new AcquireCall { Key = key, Limit = limit, Window = window });
+                return Allow;
+            }
+
+            public void Release(string key)
+            {
+                Released.Add(key);
+            }
         }
 
         private sealed class InMemoryUserRepository : IUserRepository
@@ -281,8 +578,11 @@ namespace BRIK.Tests.Application.Accounts
                 return "HASHED:" + password;
             }
 
+            public int VerifyCount { get; private set; }
+
             public bool Verify(string password, string storedHash)
             {
+                VerifyCount++;
                 return storedHash == "HASHED:" + password;
             }
         }
@@ -290,9 +590,11 @@ namespace BRIK.Tests.Application.Accounts
         private sealed class StubUnitOfWork : IUnitOfWork
         {
             public int SaveCount { get; private set; }
+            public Exception ExceptionToThrow { get; set; }
 
             public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
             {
+                if (ExceptionToThrow != null) throw ExceptionToThrow;
                 SaveCount++;
                 return Task.FromResult(1);
             }

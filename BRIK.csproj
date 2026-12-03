@@ -186,6 +186,7 @@
     <Compile Include="Common\Flash.cs" />
     <Compile Include="Common\FlashNotice.cs" />
     <Compile Include="Common\FlashType.cs" />
+    <Compile Include="Common\ValidationDisplay.cs" />
     <Compile Include="Error.aspx.cs">
       <DependentUpon>Error.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

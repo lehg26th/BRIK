@@ -15,6 +15,10 @@ namespace BRIK.Application.Abstractions
         /// events are dispatched without cancellation and handler failures are only logged
         /// (System.Diagnostics.Trace), never thrown: the caller must not treat a committed change as failed.
         /// </summary>
+        /// <exception cref="BRIK.Application.Common.UniqueConstraintViolationException">
+        /// The commit violated a unique index/constraint (nothing was written). The original
+        /// provider exception is kept as <see cref="System.Exception.InnerException"/>.
+        /// </exception>
         /// <returns>Number of rows written.</returns>
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }

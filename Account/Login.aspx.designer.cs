@@ -18,6 +18,7 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.ValidationSummary vsLogin;
         protected global::System.Web.UI.WebControls.TextBox txtUserName;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvUserName;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revUserName;
         protected global::System.Web.UI.WebControls.TextBox txtPassword;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPassword;
         protected global::System.Web.UI.WebControls.CheckBox chkRememberMe;

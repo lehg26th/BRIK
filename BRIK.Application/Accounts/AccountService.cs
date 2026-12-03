@@ -23,11 +23,11 @@ namespace BRIK.Application.Accounts
         public static readonly TimeSpan LoginIpWindow = TimeSpan.FromMinutes(15);
 
         private static readonly Regex UserNamePattern = new Regex(
-            @"^[a-zA-Z0-9_-]{3,50}$",
+            AccountInputPatterns.UserName,
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static readonly Regex EmailPattern = new Regex(
-            @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+            AccountInputPatterns.Email,
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private readonly IUserRepository _users;
@@ -123,7 +123,18 @@ namespace BRIK.Application.Accounts
             }
 
             _users.Add(user);
-            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (UniqueConstraintViolationException)
+            {
+                // Lost the race between the Exists checks above and the commit (concurrent/double submit):
+                // the unique indexes on UserName/Email are the real guard (BR-02).
+                return Result<int>.Failure(Error.Conflict(
+                    AccountErrorCodes.UserNameOrEmailTaken,
+                    "Tên đăng nhập hoặc email đã được sử dụng."));
+            }
 
             return Result<int>.Success(user.Id);
         }
@@ -134,6 +145,8 @@ namespace BRIK.Application.Accounts
                 ? request.IpAddress.Trim()
                 : "unknown");
 
+            // Check and count atomically before any expensive work (PBKDF2), so parallel requests cannot
+            // exceed the limit. Failed attempts keep their slot; a successful sign-in gives it back below.
             if (!_rateLimiter.TryAcquire(ipKey, MaxLoginAttemptsPerIp, LoginIpWindow))
             {
                 return Result<AuthenticatedUserDto>.Failure(Error.RateLimited(
@@ -187,6 +200,7 @@ namespace BRIK.Application.Accounts
 
             user.RegisterSuccessfulLogin();
             await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            _rateLimiter.Release(ipKey);
 
             return Result<AuthenticatedUserDto>.Success(
                 new AuthenticatedUserDto(user.Id, user.UserName, user.Role, request.RememberMe));
