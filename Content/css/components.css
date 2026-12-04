@@ -415,6 +415,59 @@
     user-select: none;
 }
 
+.brik-auth-check input[type="checkbox"] {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--color-bg-page);
+    border: 1px solid var(--color-border-input);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.brik-auth-check input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4.5px;
+    height: 8.5px;
+    border: solid var(--color-bg-surface);
+    border-width: 0 1.8px 1.8px 0;
+    opacity: 0;
+    transform: translate(-50%, -58%) rotate(45deg) scale(0.8);
+    transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.brik-auth-check:hover input[type="checkbox"]:not(:checked):not(:disabled) {
+    border-color: var(--color-text-muted);
+}
+
+.brik-auth-check input[type="checkbox"]:checked {
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+}
+
+.brik-auth-check input[type="checkbox"]:checked::after {
+    opacity: 1;
+    transform: translate(-50%, -58%) rotate(45deg) scale(1);
+}
+
+.brik-auth-check input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.brik-auth-check input[type="checkbox"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .brik-auth-footer {
     margin-top: 18px;
     padding-top: 14px;

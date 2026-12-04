@@ -314,6 +314,7 @@
     <Compile Include="Problems\Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
+    <Compile Include="ViewModels\StatItem.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="BRIK.Application\BRIK.Application.csproj">

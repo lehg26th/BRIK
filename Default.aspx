@@ -98,28 +98,17 @@
     </section>
 
     <section class="stats" aria-labelledby="stats-title">
-        <h2 id="stats-title" class="sr-only">Thông tin hệ thống chấm</h2>
+        <h2 id="stats-title" class="sr-only">Thống kê hệ thống</h2>
         <dl class="stats__grid">
-            <div class="stats__item">
-                <dt class="stats__label">ngôn ngữ lập trình</dt>
-                <dd class="stats__value">3</dd>
-                <dd class="stats__caption">C#, Python 3, C++17</dd>
-            </div>
-            <div class="stats__item">
-                <dt class="stats__label">mức độ khó</dt>
-                <dd class="stats__value">3</dd>
-                <dd class="stats__caption">Easy · Medium · Hard</dd>
-            </div>
-            <div class="stats__item">
-                <dt class="stats__label">loại verdict</dt>
-                <dd class="stats__value">6</dd>
-                <dd class="stats__caption">AC, WA, TLE, MLE, RE, CE</dd>
-            </div>
-            <div class="stats__item">
-                <dt class="stats__label">bộ test mỗi bài</dt>
-                <dd class="stats__value">2</dd>
-                <dd class="stats__caption">test công khai và test ẩn</dd>
-            </div>
+            <asp:Repeater ID="rptStats" runat="server" ItemType="BRIK.ViewModels.StatItem">
+                <ItemTemplate>
+                    <div class="stats__item">
+                        <dt class="stats__label"><%#: Item.Label %></dt>
+                        <dd class="stats__value"><%#: Item.Value %></dd>
+                        <dd class="stats__caption"><%#: Item.Caption %></dd>
+                    </div>
+                </ItemTemplate>
+            </asp:Repeater>
         </dl>
     </section>
 
