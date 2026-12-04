@@ -44,7 +44,7 @@
                 <label class="pl-search">
                     <i data-lucide="search" class="pl-search__icon" aria-hidden="true"></i>
                     <span class="sr-only">Tìm theo tiêu đề</span>
-                    <asp:TextBox ID="txtSearch" runat="server" TextMode="Search" CssClass="pl-search__input" MaxLength="100" ValidateRequestMode="Disabled" placeholder="Tìm theo tiêu đề..." />
+                    <asp:TextBox ID="txtSearch" runat="server" TextMode="Search" CssClass="pl-search__input" MaxLength="100" ValidateRequestMode="Disabled" placeholder="Tìm theo tiêu đề" />
                 </label>
                 <asp:Button ID="btnFilter" runat="server" Text="Lọc" CssClass="sr-only" OnClick="Filter_Click" />
 
@@ -112,7 +112,7 @@
                                    href="<%#: ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(Item.Slug ?? string.Empty)) %>">
                                     <%#: Item.Id %>. <%#: Item.Title %>
                                 </a>
-                                <span class="pl-slug">/problems/<%#: Item.Slug %></span>
+                                <span class="pl-slug"><%#: Item.Slug %></span>
                             </td>
                             <td class="pl-tags"><%# RenderTags(Item.Tags) %></td>
                             <td class="pl-ac is-end"><%#: Item.AcceptanceRate.ToString("0.#%") %></td>
