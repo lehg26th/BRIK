@@ -3,8 +3,10 @@ using System.Configuration;
 using System.Web;
 using BRIK.Application;
 using BRIK.Application.Abstractions;
+using BRIK.Application.Problems;
 using BRIK.Infrastructure;
 using BRIK.Infrastructure.Persistence;
+using BRIK.Infrastructure.Persistence.ReadStores;
 using BRIK.Security;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,8 @@ namespace BRIK
             var services = new ServiceCollection();
             services.AddApplication();
             services.AddInfrastructure(GetConnectionString());
+            services.AddProblemReadStore();   // IProblemReadStore (AsNoTracking projections, T19)
+            services.AddProblemQueries();     // IProblemQueries + IProblemWorkspaceQueries + code templates (T19, T22)
             services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
             // ValidateScopes: resolving a scoped service (DbContext...) outside a request scope fails fast.
