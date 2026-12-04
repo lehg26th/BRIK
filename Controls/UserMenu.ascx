@@ -29,6 +29,12 @@
             </a>
         </li>
         <li>
+            <a class="dropdown-item" href="<%: ResolveUrl("~/Account/ChangePassword.aspx") %>">
+                <i data-lucide="key-round" aria-hidden="true"></i>
+                <span>Đổi mật khẩu</span>
+            </a>
+        </li>
+        <li>
             <a class="dropdown-item" href="<%: ResolveUrl("~/Submissions/") %>">
                 <i data-lucide="code" aria-hidden="true"></i>
                 <span>Lịch sử nộp bài</span>

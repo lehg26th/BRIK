@@ -21,11 +21,22 @@ namespace BRIK.Account
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (_currentUser.IsAuthenticated)
+            if (!_currentUser.IsAuthenticated)
             {
-                Response.Redirect(FormsAuthHelper.SafeReturnUrl(Request.QueryString["ReturnUrl"]), false);
-                Context.ApplicationInstance.CompleteRequest();
+                return;
             }
+
+            string returnUrl = Request.QueryString["ReturnUrl"];
+
+            // Avoid redirect loop when a signed-in non-Admin is bounced from /Admin by <location path="Admin"> (F-05 AC2).
+            if (!_currentUser.IsAdmin && FormsAuthHelper.IsAdminReturnUrl(returnUrl))
+            {
+                pnlAccessDenied.Visible = true;
+                return;
+            }
+
+            Response.Redirect(FormsAuthHelper.SafeReturnUrl(returnUrl), false);
+            Context.ApplicationInstance.CompleteRequest();
         }
     }
 }

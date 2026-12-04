@@ -13,6 +13,11 @@
                 <p class="brik-auth-sub">Tiếp tục luyện thuật toán và theo dõi bài nộp của bạn.</p>
             </header>
 
+            <asp:Panel ID="pnlAccessDenied" runat="server" Visible="false" CssClass="brik-auth-alert alert alert-warning" role="alert">
+                Tài khoản hiện tại không có quyền truy cập khu vực quản trị. Vui lòng đăng nhập bằng tài khoản Quản trị viên hoặc
+                <a href="~/" runat="server" class="brik-auth-link">quay về trang chủ</a>.
+            </asp:Panel>
+
             <uc:LoginForm ID="ucLoginForm" runat="server" RedirectMode="AccountPage" />
 
             <footer class="brik-auth-footer">

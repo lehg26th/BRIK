@@ -11,6 +11,7 @@ namespace BRIK.Account
 {
     public partial class Login
     {
+        protected global::System.Web.UI.WebControls.Panel pnlAccessDenied;
         protected global::BRIK.Controls.LoginForm ucLoginForm;
     }
 }

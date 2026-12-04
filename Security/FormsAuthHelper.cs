@@ -1,8 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Security.Claims;
+using System.Security.Principal;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Security;
+using BRIK.Application.Abstractions;
+using BRIK.Application.Accounts;
 using BRIK.Common;
 
 namespace BRIK.Security
@@ -10,12 +17,19 @@ namespace BRIK.Security
     /// <summary>
     /// Forms Authentication helper: issues tickets carrying UserId + Role, restores ClaimsPrincipal
     /// in Global.Application_PostAuthenticateRequest (so HttpCurrentUser and &lt;location&gt; work),
-    /// validates local ReturnUrl (anti-open-redirect), and clears auth + session on sign-out.
+    /// revokes sessions of admin-locked accounts (F-09, GĐ-04), validates local ReturnUrl
+    /// (anti-open-redirect), and clears auth + session on sign-out.
     /// </summary>
     public static class FormsAuthHelper
     {
         private const int RememberDays = 14;
         private const int SessionMinutes = 30;
+
+        private static readonly HashSet<string> StaticAssetExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".css", ".js", ".map", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".webp",
+            ".woff", ".woff2", ".ttf", ".eot", ".mp4", ".webm", ".axd"
+        };
 
         public static void SignIn(HttpContext context, int userId, string userName, string role, bool rememberMe)
         {
@@ -77,31 +91,49 @@ namespace BRIK.Security
 
         public static void RestorePrincipal(HttpContext context)
         {
-            if (context == null || context.User == null || !context.User.Identity.IsAuthenticated)
+            FormsIdentity formsIdentity;
+            int userId;
+            string role;
+            if (!TryParseTicket(context, out formsIdentity, out userId, out role))
             {
                 return;
             }
 
-            var formsIdentity = context.User.Identity as FormsIdentity;
-            if (formsIdentity == null || formsIdentity.Ticket == null)
+            SetPrincipal(context, formsIdentity, userId, role);
+        }
+
+        /// <summary>
+        /// Restores the ClaimsPrincipal and, for dynamic requests, checks the database to revoke
+        /// sessions of accounts locked by an Admin (F-09 AC2, GĐ-04) and keep Role claims fresh.
+        /// Takes <see cref="IAccountProfileReadStore"/> (never <see cref="ICurrentUser"/>) so the scoped
+        /// <see cref="HttpCurrentUser"/> is only instantiated after <c>context.User</c> carries the claims.
+        /// </summary>
+        public static async Task RestoreAndValidatePrincipalAsync(HttpContext context, IAccountProfileReadStore profileReadStore)
+        {
+            FormsIdentity formsIdentity;
+            int userId;
+            string cookieRole;
+            if (!TryParseTicket(context, out formsIdentity, out userId, out cookieRole))
             {
                 return;
             }
 
-            string[] parts = (formsIdentity.Ticket.UserData ?? string.Empty).Split('|');
-            if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]) || string.IsNullOrWhiteSpace(parts[1]))
+            if (profileReadStore == null || IsStaticAssetRequest(context))
             {
+                SetPrincipal(context, formsIdentity, userId, cookieRole);
                 return;
             }
 
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, parts[0]),
-                new Claim(ClaimTypes.Role, parts[1])
-            };
+            ActiveUserStateDto state = await profileReadStore
+                .GetActiveUserStateAsync(userId, CancellationToken.None);
 
-            var principal = new ClaimsPrincipal(new ClaimsIdentity(formsIdentity, claims));
-            context.User = principal;
+            if (state == null || state.IsLocked)
+            {
+                ClearPrincipal(context);
+                return;
+            }
+
+            SetPrincipal(context, formsIdentity, state.UserId, state.Role.ToString());
         }
 
         public static string SafeReturnUrl(string returnUrl)
@@ -120,6 +152,87 @@ namespace BRIK.Security
             }
 
             return "~/";
+        }
+
+        /// <summary>
+        /// True when <paramref name="returnUrl"/> resolves to a local path under /Admin.
+        /// Used by Login.aspx to avoid a redirect loop when an authenticated non-Admin is bounced from /Admin.
+        /// </summary>
+        public static bool IsAdminReturnUrl(string returnUrl)
+        {
+            string safe = SafeReturnUrl(returnUrl);
+            if (!safe.StartsWith("/", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            int queryOrHash = safe.IndexOfAny(new[] { '?', '#' });
+            string pathOnly = queryOrHash >= 0 ? safe.Substring(0, queryOrHash) : safe;
+
+            return pathOnly.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
+                || pathOnly.StartsWith("/Admin/", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool TryParseTicket(HttpContext context, out FormsIdentity formsIdentity, out int userId, out string role)
+        {
+            formsIdentity = null;
+            userId = 0;
+            role = null;
+
+            if (context == null || context.User == null || !context.User.Identity.IsAuthenticated)
+            {
+                return false;
+            }
+
+            formsIdentity = context.User.Identity as FormsIdentity;
+            if (formsIdentity == null || formsIdentity.Ticket == null)
+            {
+                return false;
+            }
+
+            string[] parts = (formsIdentity.Ticket.UserData ?? string.Empty).Split('|');
+            if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]) || string.IsNullOrWhiteSpace(parts[1]))
+            {
+                return false;
+            }
+
+            if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out userId) || userId <= 0)
+            {
+                return false;
+            }
+
+            role = parts[1];
+            return true;
+        }
+
+        private static void SetPrincipal(HttpContext context, FormsIdentity formsIdentity, int userId, string role)
+        {
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString(CultureInfo.InvariantCulture)),
+                new Claim(ClaimTypes.Role, role)
+            };
+
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(formsIdentity, claims));
+            context.User = principal;
+        }
+
+        private static void ClearPrincipal(HttpContext context)
+        {
+            SignOut(context);
+            context.User = new GenericPrincipal(new GenericIdentity(string.Empty), Array.Empty<string>());
+        }
+
+        private static bool IsStaticAssetRequest(HttpContext context)
+        {
+            if (context == null || context.Request == null)
+            {
+                return false;
+            }
+
+            string path = context.Request.AppRelativeCurrentExecutionFilePath ?? string.Empty;
+            string ext = Path.GetExtension(path);
+            return !string.IsNullOrEmpty(ext) && StaticAssetExtensions.Contains(ext);
         }
 
         private static void ExpireCookie(HttpContext context, string name, string path)

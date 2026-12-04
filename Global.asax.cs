@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Threading.Tasks;
 using System.Web;
+using BRIK.Application.Abstractions;
 using BRIK.Common;
 using BRIK.Security;
 
@@ -7,10 +9,17 @@ namespace BRIK
 {
     /// <summary>
     /// Application events: DI container lifecycle (T08), global error handling (T10),
-    /// and Forms Auth principal restoration (T21).
+    /// Forms Auth principal restoration (T21), and locked-account session revocation (T24, F-09).
     /// </summary>
     public class Global : HttpApplication
     {
+        public override void Init()
+        {
+            base.Init();
+            var helper = new EventHandlerTaskAsyncHelper(OnPostAuthenticateRequestAsync);
+            AddOnPostAuthenticateRequestAsync(helper.BeginEventHandler, helper.EndEventHandler);
+        }
+
         protected void Application_Start(object sender, EventArgs e)
         {
             DependencyConfig.Register();
@@ -21,9 +30,15 @@ namespace BRIK
             DependencyConfig.BeginRequest(Context);
         }
 
-        protected void Application_PostAuthenticateRequest(object sender, EventArgs e)
+        private async Task OnPostAuthenticateRequestAsync(object sender, EventArgs e)
         {
-            FormsAuthHelper.RestorePrincipal(Context);
+            HttpContext ctx = Context;
+            if (ctx == null) return;
+
+            // Resolve only IAccountProfileReadStore (not IAccountProfileService) so HttpCurrentUser
+            // is not instantiated before context.User has been updated with NameIdentifier and Role claims.
+            var profileReadStore = DependencyConfig.Resolve<IAccountProfileReadStore>(ctx);
+            await FormsAuthHelper.RestoreAndValidatePrincipalAsync(ctx, profileReadStore);
         }
 
         protected void Application_Error(object sender, EventArgs e)

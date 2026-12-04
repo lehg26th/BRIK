@@ -1,6 +1,7 @@
 using System;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Accounts;
+using BRIK.Application.Admin;
 using BRIK.Application.Problems.Signatures;
 using BRIK.Application.Statistics;
 using BRIK.Application.Submissions.Events;
@@ -17,6 +18,8 @@ namespace BRIK.Application
             if (services == null) throw new ArgumentNullException("services");
 
             services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<IAccountProfileService, AccountProfileService>();
+            services.AddScoped<IAdminAccessService, AdminAccessService>();
             services.AddScoped<IStatsService, StatsService>();
 
             // Domain event handlers: AddTransient (stateless); their dependencies are resolved from the

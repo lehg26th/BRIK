@@ -1,0 +1,57 @@
+using System;
+using BRIK.Domain.Enums;
+
+namespace BRIK.Application.Accounts
+{
+    /// <summary>
+    /// Signed-in user's profile and personal statistics (F-06, F-33, GĐ-05).
+    /// Statistics count only completed <see cref="SubmissionKind.Submit"/> rows on published problems.
+    /// </summary>
+    public sealed class UserProfileDto
+    {
+        public int UserId { get; set; }
+
+        public string UserName { get; set; }
+
+        public string Email { get; set; }
+
+        public Role Role { get; set; }
+
+        public DateTime CreatedAt { get; set; }
+
+        public int TotalPoints { get; set; }
+
+        public int SolvedTotal { get; set; }
+
+        public int TotalProblems { get; set; }
+
+        public int EasySolved { get; set; }
+
+        public int EasyTotal { get; set; }
+
+        public int MediumSolved { get; set; }
+
+        public int MediumTotal { get; set; }
+
+        public int HardSolved { get; set; }
+
+        public int HardTotal { get; set; }
+
+        public int TotalSubmissions { get; set; }
+
+        public int AcceptedSubmissions { get; set; }
+
+        public double AcceptanceRatePercent
+        {
+            get
+            {
+                if (TotalSubmissions <= 0)
+                {
+                    return 0.0;
+                }
+
+                return Math.Round(AcceptedSubmissions * 100.0 / TotalSubmissions, 1, MidpointRounding.AwayFromZero);
+            }
+        }
+    }
+}
