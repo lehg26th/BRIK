@@ -292,6 +292,49 @@ button:focus-visible,
     display: inline-block;
 }
 
+:root[data-theme-lock] .brik-user-menu__theme {
+    display: none;
+}
+
+.brik-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 30px;
+    height: 17px;
+    margin-left: auto;
+    border-radius: 999px;
+    background-color: rgba(156, 163, 175, 0.45);
+    transition: background-color 160ms ease;
+}
+
+.brik-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[aria-pressed="true"] > .brik-switch {
+    background-color: var(--color-action-primary);
+}
+
+[aria-pressed="true"] > .brik-switch::after {
+    transform: translateX(13px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brik-switch,
+    .brik-switch::after {
+        transition: none;
+    }
+}
+
 .brik-skip:focus {
     position: fixed;
     top: 8px;
@@ -410,7 +453,7 @@ button:focus-visible,
     --bs-dropdown-border-color: rgba(255, 255, 255, 0.12);
     --bs-dropdown-border-radius: 12px;
     --bs-dropdown-box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
-    --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.08);
+    --bs-dropdown-divider-bg: rgba(255, 255, 255, 0.14);
     --bs-dropdown-divider-margin-y: 4px;
     --bs-dropdown-link-color: #D1D5DB;
     --bs-dropdown-link-hover-color: #FFFFFF;
