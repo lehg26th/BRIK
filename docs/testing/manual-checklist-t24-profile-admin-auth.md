@@ -10,7 +10,10 @@
 | A1 | Guest vào `/Account/Profile.aspx` | Khi chưa đăng nhập, mở `/Account/Profile.aspx` | Chuyển hướng về `/Account/Login.aspx?ReturnUrl=%2fAccount%2fProfile.aspx` | [ ] |
 | A2 | Guest vào `/Account/ChangePassword.aspx` | Khi chưa đăng nhập, mở `/Account/ChangePassword.aspx` | Chuyển hướng về `/Account/Login.aspx?ReturnUrl=%2fAccount%2fChangePassword.aspx` | [ ] |
 | A3 | Guest vào `/Admin/Problems.aspx` | Khi chưa đăng nhập, mở `/Admin/Problems.aspx` | Chuyển hướng về `/Account/Login.aspx?ReturnUrl=%2fAdmin%2fProblems.aspx` | [ ] |
-| A4 | User thường vào `/Admin/Problems.aspx` | Đăng nhập tài khoản role `User`, mở `/Admin/Problems.aspx` | Chuyển về `/Account/Login.aspx?ReturnUrl=%2fAdmin%2fProblems.aspx`, **không bị vòng lặp redirect**, hiện cảnh báo không có quyền truy cập khu vực quản trị và không lộ dữ liệu Admin | [ ] |
+| A4 | User thường vào `/Admin/Problems.aspx` | Đăng nhập tài khoản role `User`, mở `/Admin/Problems.aspx` | Chuyển về trang chủ `/` (không còn ở `Login.aspx`, không còn panel `pnlAccessDenied`), hiện toast warning "Bạn không có quyền truy cập khu vực quản trị.", **không bị vòng lặp redirect** và không lộ dữ liệu Admin | [ ] |
+| A4b | Không vòng lặp redirect với user thường | Như A4, quan sát tab Network (bật Preserve log) | Chuỗi redirect hữu hạn, kết thúc ở `/` với 200; không có `ERR_TOO_MANY_REDIRECTS` | [ ] |
+| A4c | User thường đăng nhập qua ReturnUrl Admin | Chưa đăng nhập, mở `/Account/Login.aspx?ReturnUrl=/Admin/Problems.aspx`, đăng nhập tài khoản role `User` | Kết thúc ở `/`; chỉ thấy toast warning quyền truy cập; toast "Đăng nhập thành công" **không** bật lại ở trang kế tiếp (không hiện cả hai chồng nhau, không hiện lại sau F5) | [ ] |
+| A4d | Guest không đổi hành vi | Như A3 sau khi đã đăng xuất | Vẫn chuyển tới `/Account/Login.aspx?ReturnUrl=…`, không toast quyền truy cập | [ ] |
 | A5 | Admin vào `/Admin/Problems.aspx` | Đăng nhập `admin`, bấm mục **Quản trị** trên header hoặc mở `/Admin/Problems.aspx` | Qua lớp phân quyền (không bị đẩy về Login), trả về `404` (**Không tìm thấy trang**) vì trang quản trị chưa dựng UI (sẽ làm ở T27) | [ ] |
 
 ## B. Hồ sơ cá nhân & chống IDOR (`F-06`, `F-33`, `GĐ-05`)
