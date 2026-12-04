@@ -1,4 +1,4 @@
-(function (window, document) {
+﻿(function (window, document) {
     'use strict';
 
     var readyCallbacks = [];
@@ -221,6 +221,234 @@
                     }
                 }).observe(el, { attributes: true, attributeFilter: ['style'] });
             }
+        });
+    }
+
+    var TOAST_ICONS = {
+        success: 'circle-check',
+        info: 'info',
+        warning: 'triangle-alert',
+        error: 'circle-x'
+    };
+    var TOAST_MAX = 3;
+    var TOAST_DEFAULT_MS = 4500;
+    var TOAST_LEAVE_MS = 200;
+    var TOAST_CLOSE_LABEL = 'Đóng thông báo';
+    var toastHost = null;
+
+    function toastType(type) {
+        var value = String(type || '').toLowerCase();
+        if (value === 'danger') {
+            return 'error';
+        }
+        return Object.prototype.hasOwnProperty.call(TOAST_ICONS, value) ? value : 'info';
+    }
+
+    function ensureToastHost() {
+        if (toastHost && toastHost.parentNode) {
+            return toastHost;
+        }
+        toastHost = document.getElementById('brikToasts');
+        if (!toastHost) {
+            toastHost = document.createElement('div');
+            toastHost.id = 'brikToasts';
+            toastHost.className = 'brik-toasts';
+            toastHost.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toastHost);
+        }
+        return toastHost;
+    }
+
+    function createLucideIcon(name, className) {
+        var icon = document.createElement('i');
+        icon.setAttribute('data-lucide', name);
+        icon.setAttribute('aria-hidden', 'true');
+        icon.className = className;
+        return icon;
+    }
+
+    function activeToasts() {
+        if (!toastHost) {
+            return [];
+        }
+        return Array.prototype.filter.call(toastHost.children, function (el) {
+            return el.classList.contains('brik-toast') && !el._brikToastClosing;
+        });
+    }
+
+    function stopToastTimer(el) {
+        if (el._brikToastTimer) {
+            window.clearTimeout(el._brikToastTimer);
+            el._brikToastTimer = null;
+            el._brikToastRemaining -= Date.now() - el._brikToastStarted;
+        }
+    }
+
+    function startToastTimer(el) {
+        if (el._brikToastTimer || el._brikToastClosing || el._brikToastRemaining === null) {
+            return;
+        }
+        if (el._brikToastHover || el._brikToastFocus) {
+            return;
+        }
+        el._brikToastStarted = Date.now();
+        el._brikToastTimer = window.setTimeout(function () {
+            el._brikToastTimer = null;
+            removeToast(el, false);
+        }, Math.max(el._brikToastRemaining, 0));
+    }
+
+    function removeToast(el, immediate) {
+        if (!el || el._brikToastClosing) {
+            return;
+        }
+        el._brikToastClosing = true;
+        if (el._brikToastTimer) {
+            window.clearTimeout(el._brikToastTimer);
+            el._brikToastTimer = null;
+        }
+
+        function detach() {
+            if (el.parentNode) {
+                el.parentNode.removeChild(el);
+            }
+        }
+
+        if (immediate || prefersReducedMotion()) {
+            detach();
+            return;
+        }
+        el.classList.remove('is-visible');
+        window.setTimeout(detach, TOAST_LEAVE_MS);
+    }
+
+    function restartToast(el, duration) {
+        if (el._brikToastTimer) {
+            window.clearTimeout(el._brikToastTimer);
+            el._brikToastTimer = null;
+        }
+        el._brikToastRemaining = duration > 0 ? duration : null;
+        startToastTimer(el);
+    }
+
+    function bindToastPause(el) {
+        el.addEventListener('mouseenter', function () {
+            el._brikToastHover = true;
+            stopToastTimer(el);
+        });
+        el.addEventListener('mouseleave', function () {
+            el._brikToastHover = false;
+            startToastTimer(el);
+        });
+        el.addEventListener('focusin', function () {
+            el._brikToastFocus = true;
+            stopToastTimer(el);
+        });
+        el.addEventListener('focusout', function (event) {
+            if (event.relatedTarget && el.contains(event.relatedTarget)) {
+                return;
+            }
+            el._brikToastFocus = false;
+            startToastTimer(el);
+        });
+    }
+
+    function buildToast(message, type) {
+        var el = document.createElement('div');
+        el.className = 'brik-toast brik-toast--' + type;
+        el.setAttribute('role', type === 'error' || type === 'warning' ? 'alert' : 'status');
+        el.setAttribute('aria-atomic', 'true');
+
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'brik-toast__icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        iconWrap.appendChild(createLucideIcon(TOAST_ICONS[type], 'brik-toast__svg'));
+
+        var text = document.createElement('span');
+        text.className = 'brik-toast__msg';
+        text.textContent = message;
+
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'brik-toast__close';
+        close.setAttribute('aria-label', TOAST_CLOSE_LABEL);
+        close.setAttribute('title', TOAST_CLOSE_LABEL);
+        close.appendChild(createLucideIcon('x', 'brik-toast__svg'));
+        close.addEventListener('click', function () {
+            removeToast(el, false);
+        });
+
+        el.appendChild(iconWrap);
+        el.appendChild(text);
+        el.appendChild(close);
+        el._brikToastMessage = message;
+        el._brikToastType = type;
+        bindToastPause(el);
+        return el;
+    }
+
+    function toast(message, type, options) {
+        var text = String(message === null || message === undefined ? '' : message).trim();
+        if (!text) {
+            return null;
+        }
+        if (!document.body) {
+            onReady(function () {
+                toast(text, type, options);
+            });
+            return null;
+        }
+
+        var kind = toastType(type);
+        var duration = options && typeof options.duration === 'number' ? options.duration : TOAST_DEFAULT_MS;
+        var host = ensureToastHost();
+        var current = activeToasts();
+
+        for (var i = 0; i < current.length; i++) {
+            if (current[i]._brikToastMessage === text && current[i]._brikToastType === kind) {
+                restartToast(current[i], duration);
+                return current[i];
+            }
+        }
+
+        while (current.length >= TOAST_MAX) {
+            removeToast(current.shift(), true);
+        }
+
+        var el = buildToast(text, kind);
+        host.appendChild(el);
+        renderIcons();
+
+        if (prefersReducedMotion()) {
+            el.classList.add('is-visible');
+        } else {
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                    el.classList.add('is-visible');
+                });
+            });
+        }
+
+        restartToast(el, duration);
+        return el;
+    }
+
+    function dismissToasts() {
+        activeToasts().forEach(function (el) {
+            removeToast(el, true);
+        });
+    }
+
+    function initServerToasts() {
+        var notices = document.querySelectorAll('[data-brik-toast]');
+        Array.prototype.forEach.call(notices, function (el) {
+            var textEl = el.querySelector('.brik-flash__text') || el;
+            var message = (textEl.textContent || '').trim();
+            var type = el.getAttribute('data-brik-toast');
+            if (el.parentNode) {
+                el.parentNode.removeChild(el);
+            }
+            toast(message, type);
         });
     }
 
@@ -1318,6 +1546,7 @@
         }
     }
 
+    initServerToasts();
     onReady(renderIcons);
     onReady(initTheme);
     onReady(initSmartHeader);
@@ -1336,6 +1565,8 @@
         onReady: onReady,
         prefersReducedMotion: prefersReducedMotion,
         renderIcons: renderIcons,
-        initSelects: initCustomSelects
+        initSelects: initCustomSelects,
+        toast: toast,
+        dismissToasts: dismissToasts
     };
 })(window, document);

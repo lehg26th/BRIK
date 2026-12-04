@@ -33,6 +33,14 @@ namespace BRIK.Common
             if (context.Session != null && !sessionAbandoned)
             {
                 context.Session[SessionKey] = notice;
+
+                // Single slot: a cookie notice left by an earlier redirect (e.g. sign-in) must not
+                // reappear one page after this newer notice.
+                if (context.Request != null && context.Request.Cookies[CookieName] != null)
+                {
+                    ExpireCookie(context);
+                }
+
                 return;
             }
 

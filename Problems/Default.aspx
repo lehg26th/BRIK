@@ -71,7 +71,7 @@
 
                     <span class="pl-filters__divider" aria-hidden="true"></span>
 
-                    <asp:LinkButton ID="btnPickOne" runat="server" CssClass="pl-icon-btn pl-icon-btn--accent" OnClick="btnPickOne_Click" ToolTip="Chọn ngẫu nhiên 1 bài" aria-label="Chọn ngẫu nhiên 1 bài">
+                    <asp:LinkButton ID="btnPickOne" runat="server" CssClass="pl-icon-btn pl-icon-btn--accent" OnClick="btnPickOne_Click" OnPreRender="btnPickOne_PreRender" ToolTip="Chọn ngẫu nhiên 1 bài" aria-label="Chọn ngẫu nhiên 1 bài">
                         <i data-lucide="shuffle" class="pl-icon-btn__icon pl-icon-btn__icon--default" aria-hidden="true"></i>
                         <i data-lucide="loader-circle" class="pl-icon-btn__icon pl-icon-btn__icon--spinner icon-spin" aria-hidden="true"></i>
                         <span class="sr-only">Chọn ngẫu nhiên 1 bài</span>
@@ -216,21 +216,37 @@
 <asp:Content ContentPlaceHolderID="ScriptsContent" runat="server">
     <script>
         (function () {
-            var btn = document.getElementById('<%= btnPickOne.ClientID %>');
+            var btn = document.getElementById('<%: btnPickOne.ClientID %>');
             if (!btn) return;
 
+            function toast(attribute, type) {
+                var message = btn.getAttribute(attribute);
+                if (message && window.BRIK && typeof window.BRIK.toast === 'function') {
+                    window.BRIK.toast(message, type);
+                }
+            }
+
             btn.addEventListener('click', function (event) {
-                if (btn.classList.contains('is-loading') || !document.querySelector('.pl-table')) {
+                if (btn.classList.contains('is-loading')) {
                     event.preventDefault();
+                    return;
+                }
+                if (!document.querySelector('.pl-table')) {
+                    event.preventDefault();
+                    toast('data-toast-empty', 'warning');
                     return;
                 }
                 btn.classList.add('is-loading');
                 btn.setAttribute('aria-busy', 'true');
+                toast('data-toast-picking', 'info');
             });
 
-            window.addEventListener('pageshow', function () {
+            window.addEventListener('pageshow', function (event) {
                 btn.classList.remove('is-loading');
                 btn.removeAttribute('aria-busy');
+                if (event.persisted && window.BRIK && typeof window.BRIK.dismissToasts === 'function') {
+                    window.BRIK.dismissToasts();
+                }
             });
         })();
     </script>

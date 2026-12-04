@@ -1,5 +1,6 @@
 using System;
 using System.Web.UI;
+using BRIK.Common;
 using BRIK.Security;
 
 namespace BRIK.Controls
@@ -10,6 +11,8 @@ namespace BRIK.Controls
     /// </summary>
     public partial class UserMenu : UserControl
     {
+        private const string SignedOutMessage = "Bạn đã đăng xuất.";
+
         /// <summary>User name to display. Rendered HTML-encoded.</summary>
         public string UserName { get; set; }
 
@@ -40,6 +43,7 @@ namespace BRIK.Controls
         protected void lnkLogout_Click(object sender, EventArgs e)
         {
             FormsAuthHelper.SignOut(Context);
+            Flash.Set(Context, FlashType.Info, SignedOutMessage);
             Response.Redirect("~/", false);
             Context.ApplicationInstance.CompleteRequest();
         }

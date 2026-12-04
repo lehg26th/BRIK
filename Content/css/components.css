@@ -120,6 +120,139 @@
     line-height: 1.5;
 }
 
+.brik-toasts {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.brik-toasts:empty {
+    display: none;
+}
+
+.brik-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 12px 12px 14px;
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: auto;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.brik-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+:root[data-theme="dark"] .brik-toast {
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+}
+
+.brik-toast__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--color-action-primary);
+}
+
+.brik-toast--success .brik-toast__icon {
+    color: var(--color-action-submit);
+}
+
+.brik-toast--warning .brik-toast__icon {
+    color: var(--color-medium-fg);
+}
+
+.brik-toast--error .brik-toast__icon {
+    color: var(--color-danger);
+}
+
+.brik-toast__svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.brik-toast__close .brik-toast__svg {
+    width: 15px;
+    height: 15px;
+}
+
+.brik-toast__msg {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.brik-toast__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.brik-toast__close:hover,
+.brik-toast__close:focus-visible {
+    background: var(--color-neutral-100);
+    color: var(--color-text-primary);
+    outline: none;
+}
+
+.brik-toast__close:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+@media (max-width: 640px) {
+    .brik-toasts {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        width: auto;
+        align-items: stretch;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brik-toast,
+    .brik-toast__close {
+        transition: none;
+    }
+
+    .brik-toast {
+        transform: none;
+    }
+}
+
 /* Difficulty & Verdict badges */
 .brik-badge {
     display: inline-block;
