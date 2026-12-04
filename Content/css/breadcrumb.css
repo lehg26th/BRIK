@@ -1,0 +1,42 @@
+/* Breadcrumb styling for pages using .brik-breadcrumb outside Problems/Default.aspx (e.g. Problems/Detail.aspx). */
+
+.brik-breadcrumb {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.brik-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.brik-breadcrumb__list li + li::before {
+    content: "/";
+    margin: 0 10px;
+    color: var(--color-text-muted);
+    opacity: 0.5;
+    font-weight: 300;
+}
+
+.brik-breadcrumb__list a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.brik-breadcrumb__list a:hover,
+.brik-breadcrumb__list a:focus-visible {
+    color: var(--color-text-primary);
+}
+
+.brik-breadcrumb__list [aria-current="page"] {
+    color: var(--color-text-primary);
+    font-weight: 500;
+}
