@@ -39,6 +39,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
 
     /// <summary>Real compile/run through LocalProcessCodeRunner in DEMO MODE (Job Object, current user). Sequential in one class.</summary>
     [Trait("Category", "Judge")]
+    [Collection("JudgeSlots")]
     public sealed class LocalProcessCodeRunnerJudgeTests
     {
         private readonly JudgeOptions _options = new JudgeOptions(@"C:\brik-judge", 2, 20000, 200);
@@ -81,7 +82,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
         [CscFact]
         public async Task CSharp_HelloWorld_CompilesAndRuns()
         {
-            const string code = "using System; class P { static void Main() { Console.WriteLine(\"Hello \" + Console.ReadLine()); } }";
+            const string code = "using System; class __BrikJudgeDriver { static void Main() { Console.WriteLine(\"Hello \" + Console.ReadLine()); } }";
             using (var s = await NewRunner().StartAsync(Language.CSharp, code, _limits, CancellationToken.None))
             {
                 var c = await s.CompileAsync(CancellationToken.None);
@@ -95,7 +96,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
         [CscFact]
         public async Task CSharp_SyntaxError_FailsWithoutLeakingPaths()
         {
-            using (var s = await NewRunner().StartAsync(Language.CSharp, "class P { static void Main() { int x = ; } }", _limits, CancellationToken.None))
+            using (var s = await NewRunner().StartAsync(Language.CSharp, "class __BrikJudgeDriver { static void Main() { int x = ; } }", _limits, CancellationToken.None))
             {
                 var c = await s.CompileAsync(CancellationToken.None);
                 Assert.False(c.Success);

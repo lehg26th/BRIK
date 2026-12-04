@@ -241,9 +241,16 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             Assert.Equal(@"C:\brik-judge\roslyn\csc.exe", cmd.Exe);
             Assert.Equal(
                 new[] { "-nologo", "-optimize+", "-langversion:7.3", "-target:exe",
-                        @"-out:C:\brik-judge\slots\3\main.exe", @"C:\brik-judge\slots\3\main.cs" },
+                        "-main:__BrikJudgeDriver", @"-out:C:\brik-judge\slots\3\main.exe", @"C:\brik-judge\slots\3\main.cs" },
                 cmd.Args.ToArray());
             Assert.Equal("main.cs", p.SourceFileName);
+        }
+
+        [Fact]
+        public void CSharp_EntryPointClass_MatchesDriverClassName()
+        {
+            Assert.Equal(BRIK.Application.Judging.CSharpJudgeDriverStrategy.DriverClassName, CSharpProfile.EntryPointClass);
+            Assert.Equal("__BrikJudgeDriver", CSharpProfile.EntryPointClass);
         }
 
         [Fact]
