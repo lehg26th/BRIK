@@ -11,7 +11,7 @@
 | A2 | Guest vào `/Account/ChangePassword.aspx` | Khi chưa đăng nhập, mở `/Account/ChangePassword.aspx` | Chuyển hướng về `/Account/Login.aspx?ReturnUrl=%2fAccount%2fChangePassword.aspx` | [ ] |
 | A3 | Guest vào `/Admin/Problems.aspx` | Khi chưa đăng nhập, mở `/Admin/Problems.aspx` | Chuyển hướng về `/Account/Login.aspx?ReturnUrl=%2fAdmin%2fProblems.aspx` | [ ] |
 | A4 | User thường vào `/Admin/Problems.aspx` | Đăng nhập tài khoản role `User`, mở `/Admin/Problems.aspx` | Chuyển về `/Account/Login.aspx?ReturnUrl=%2fAdmin%2fProblems.aspx`, **không bị vòng lặp redirect**, hiện cảnh báo không có quyền truy cập khu vực quản trị và không lộ dữ liệu Admin | [ ] |
-| A5 | Admin vào `/Admin/Problems.aspx` | Đăng nhập `admin`, bấm mục **Quản trị** trên header hoặc mở `/Admin/Problems.aspx` | HTTP 200, hiển thị trang quản trị và số liệu tổng quan bài toán/bài nộp/bảng xếp hạng | [ ] |
+| A5 | Admin vào `/Admin/Problems.aspx` | Đăng nhập `admin`, bấm mục **Quản trị** trên header hoặc mở `/Admin/Problems.aspx` | Qua lớp phân quyền (không bị đẩy về Login), trả về `404` (**Không tìm thấy trang**) vì trang quản trị chưa dựng UI (sẽ làm ở T27) | [ ] |
 
 ## B. Hồ sơ cá nhân & chống IDOR (`F-06`, `F-33`, `GĐ-05`)
 
@@ -38,5 +38,5 @@
 
 | # | Kịch bản | Thao tác | Kết quả mong đợi | Đạt |
 |---|---|---|---|---|
-| E1 | Light / Dark theme | Chuyển đổi theme sáng/tối trên `Profile.aspx`, `ChangePassword.aspx`, `Admin/Problems.aspx` | Màu chữ, thẻ, thanh tiến độ và nút tương phản rõ, không lỗi Console/404 | [ ] |
-| E2 | Responsive `375px` | Mở DevTools mobile `375px` trên cả 3 trang | Không cuộn ngang, các thẻ xếp dọc gọn gàng | [ ] |
+| E1 | Light / Dark theme | Chuyển đổi theme sáng/tối trên `Profile.aspx`, `ChangePassword.aspx` | Màu chữ, thẻ, thanh tiến độ và nút tương phản rõ, không lỗi Console/404 | [ ] |
+| E2 | Responsive `375px` | Mở DevTools mobile `375px` trên cả 2 trang | Không cuộn ngang, các thẻ xếp dọc gọn gàng | [ ] |
