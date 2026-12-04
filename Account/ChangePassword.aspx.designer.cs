@@ -11,17 +11,5 @@ namespace BRIK.Account
 {
     public partial class ChangePassword
     {
-        protected global::System.Web.UI.WebControls.Panel pnlError;
-        protected global::System.Web.UI.WebControls.Literal litError;
-        protected global::System.Web.UI.WebControls.ValidationSummary vsChangePassword;
-        protected global::System.Web.UI.WebControls.TextBox txtCurrentPassword;
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCurrentPassword;
-        protected global::System.Web.UI.WebControls.TextBox txtNewPassword;
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvNewPassword;
-        protected global::System.Web.UI.WebControls.RegularExpressionValidator revNewPassword;
-        protected global::System.Web.UI.WebControls.TextBox txtConfirmNewPassword;
-        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmNewPassword;
-        protected global::System.Web.UI.WebControls.CompareValidator cvConfirmNewPassword;
-        protected global::System.Web.UI.WebControls.Button btnChangePassword;
     }
 }

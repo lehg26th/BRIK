@@ -41,5 +41,5 @@
 
 | # | Kịch bản | Thao tác | Kết quả mong đợi | Đạt |
 |---|---|---|---|---|
-| E1 | Light / Dark theme | Chuyển đổi theme sáng/tối trên `Profile.aspx`, `ChangePassword.aspx` | Màu chữ, thẻ, thanh tiến độ và nút tương phản rõ, không lỗi Console/404 | [ ] |
+| E1 | Light / Dark theme | Chuyển đổi theme sáng/tối trên `Profile.aspx` (cả hai tab) | Màu chữ, thẻ, thanh tiến độ và nút tương phản rõ, không lỗi Console/404 | [ ] |
 | E2 | Responsive `375px` | Mở DevTools mobile `375px` trên cả 2 trang | Không cuộn ngang, các thẻ xếp dọc gọn gàng | [ ] |

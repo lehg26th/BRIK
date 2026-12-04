@@ -56,7 +56,7 @@
 | ID | Bước | Dữ liệu | Kết quả mong đợi | Pass/Fail |
 |---|---|---|---|---|
 | T4.1 | Mở `/Account/Profile.aspx#settings`, đổi mật khẩu đúng | mật khẩu cũ đúng, mới `Abcd1234y` | Toast success hiện; tab settings vẫn đúng; không có alert trùng lặp | |
-| T4.2 | Lặp T4.1 tại `/Account/ChangePassword.aspx` | như trên | Toast success hiện | |
+| T4.2 | Mở `/Account/ChangePassword.aspx` khi đã đăng nhập | — | Chuyển ngay tới `/Account/Profile.aspx#settings`, tab Cài đặt đang mở, không có form riêng | |
 | T4.3 | Đổi mật khẩu với mật khẩu cũ sai | cũ sai | KHÔNG toast success; lỗi hiện trong form | |
 | T4.4 | Đổi mật khẩu với mật khẩu mới 7 ký tự | `abcdefg` | KHÔNG toast success; validator báo "Mật khẩu phải có từ 8 đến 128 ký tự." | |
 | T4.5 | Sau T4.1 bấm F5 | | Toast không hiện lại; không hộp thoại gửi lại form (PRG) | |

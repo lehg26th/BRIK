@@ -4,7 +4,7 @@
 |---|---|
 | Tên tài liệu | Software Requirements Specification — Đặc tả Yêu cầu Phần mềm |
 | Hệ thống | BRIK — Mini LeetCode trên ASP.NET Web Forms |
-| Phiên bản | v0.2.4 |
+| Phiên bản | v0.2.5 |
 | Ngày | 2026-12-04 |
 | Chuẩn áp dụng | ISO/IEC/IEEE 29148:2018, mục 9.5 "SRS content" (thay thế IEEE 830-1998) |
 | Trạng thái | Bản nháp, chờ người dùng xác nhận Giả định (Phụ lục A) và Câu hỏi mở (Phụ lục B) |
@@ -204,7 +204,7 @@ Giao diện là các trang `.aspx` dùng chung `Site.Master` (Bootstrap 5), User
 | `/Account/Register.aspx` | Guest | Nút **Đăng ký** | Tạo tài khoản; lỗi validation trên form | UC-01 | [R §Sơ đồ trang] |
 | `/Account/Login.aspx?ReturnUrl=` | Guest | Nút **Đăng nhập**, ô "Ghi nhớ đăng nhập" | Chuyển tới `ReturnUrl` an toàn hoặc trang chủ; thông báo lỗi chung | UC-02 | [R §Sơ đồ trang], [SEC §2] |
 | `/Account/Profile.aspx` | User (chỉ của mình) | Xem | Hồ sơ, thống kê cá nhân | — (F-06, Should) | [R §Sơ đồ trang], [SEC §1] |
-| `/Account/ChangePassword.aspx` | User | Nút **Đổi mật khẩu** | Thông báo thành công/lỗi | — (F-07, Should) | [R §Sơ đồ trang] |
+| `/Account/ChangePassword.aspx` | User | — | Chuyển hướng tới `/Account/Profile.aspx#settings` (URL cũ, giữ để link cũ không gãy; GĐ-32) | — (F-07, Should) | [R §Sơ đồ trang] |
 | `/Admin/Problems.aspx` | Admin | Nút **Xuất bản**, **Lưu trữ**, liên kết sửa (`CommandArgument = Id`) | Danh sách mọi bài kèm trạng thái | UC-11 | [R §Sơ đồ trang] |
 | `/Admin/ProblemEdit.aspx[?id=]` | Admin | Nút **Lưu** | Tạo/sửa bài | UC-10 | [R §Sơ đồ trang] |
 | `/Admin/TestCases.aspx?problemId=` | Admin | Thêm/sửa/xóa test, đánh dấu ẩn | Danh sách test của bài | UC-12 | [R §Sơ đồ trang] |
@@ -297,7 +297,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC2 (IDOR): When mở `/Account/Profile.aspx?userId=2`, Then vẫn chỉ thấy hồ sơ của `alice` (tham số bị bỏ qua).
 
 **F-07 — Đổi mật khẩu** · Should · User · [TK] · [R §Tính năng]
-- Phát biểu: Hệ thống phải cho phép người đã đăng nhập đổi mật khẩu của chính mình trên `/Account/ChangePassword.aspx` sau khi nhập đúng mật khẩu hiện tại; mật khẩu mới tuân GĐ-01 và được băm lại bằng PBKDF2.
+- Phát biểu: Hệ thống phải cho phép người đã đăng nhập đổi mật khẩu của chính mình ở tab **Cài đặt** của `/Account/Profile.aspx` (`#settings`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới đây, GĐ-32) sau khi nhập đúng mật khẩu hiện tại; mật khẩu mới tuân GĐ-01 và được băm lại bằng PBKDF2.
 - AC1: When nhập đúng mật khẩu cũ, mật khẩu mới hợp lệ, bấm **Đổi mật khẩu**, Then hiện "Đổi mật khẩu thành công"; lần đăng nhập sau mật khẩu cũ không còn dùng được.
 - AC2: When nhập sai mật khẩu hiện tại, Then hiện "Mật khẩu hiện tại không đúng", mật khẩu không đổi.
 
@@ -1413,6 +1413,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | GĐ-29 | "64KB" được hiểu là 65.536 **ký tự** (`string.Length`), theo `Submission.MaxSourceLength` | [CT §2] | F-21, BR-04 | Chờ xác nhận (đã hiện thực ở Domain) |
 | GĐ-30 | Đổi ngôn ngữ trong editor thay nội dung bằng hàm mẫu của ngôn ngữ mới sau khi người dùng xác nhận (hộp thoại confirm) nếu code đã bị sửa | Nguồn không nêu | F-14, NF-05 | Chờ xác nhận |
 | GĐ-31 | Truy cập `/Admin/*` khi không đủ quyền: (a) Guest → `/Account/Login.aspx?ReturnUrl=…` (giữ nguyên F-05 AC1); (b) User đã đăng nhập, `Role = User` → chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị.", không thấy dữ liệu Admin (thay cho hành vi cũ "chuyển tới `/Account/Login.aspx`"); (c) vẫn chặn hai lớp: `Web.config` `<location path="Admin">` + kiểm role ở Application service (F-05 AC3 giữ nguyên). Thông báo dùng cơ chế toast chung: server `Flash.Set(Context, FlashType, message)` (một lần, sống qua redirect), client `BRIK.toast(message, type)`. **Hiện trạng code (2026-12-04): đã hiện thực** — `Account/Login.aspx.cs` đặt `Flash.Set(Warning)` rồi chuyển về `/` khi User đã đăng nhập bị chuyển từ `/Admin`; panel `pnlAccessDenied` đã bỏ | Quyết định người dùng 2026-12-04; code: `Common/Flash.cs`, `Controls/FlashMessage.ascx`, `Account/Login.aspx(.cs)`, `Web.config` | F-05 (AC2), F-16 (AC2), UC-10 (E6), UC-13 (E2), 3.1.1, NF-25 | **Đã chốt 2026-12-04** (người dùng xác nhận) |
+| GĐ-32 | Đổi mật khẩu (F-07) chỉ thực hiện ở tab **Cài đặt** của `/Account/Profile.aspx` (`#settings`). `/Account/ChangePassword.aspx` được giữ làm URL cũ và chỉ chuyển hướng tới `/Account/Profile.aspx#settings` (vẫn chặn Guest bằng `<location>`), không còn form riêng | Quyết định người dùng 2026-12-04; code: `Account/ChangePassword.aspx.cs`, `Account/Profile.aspx(.cs)` | F-07, 3.1.1 | **Đã chốt 2026-12-04** (người dùng xác nhận) |
 
 **Phụ thuộc:**
 
@@ -1471,7 +1472,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | F-04 Đăng xuất | UC-03 | — | — (Web: `FormsAuthSession.SignOut`) | `Site.Master` (btnLogout) | checklist account |
 | F-05 Phân quyền | UC-13 | `Role` | `ICurrentUser`, kiểm tra role ở service Admin (`AdminAuthorization`) | `Web.config` `<location>`, `/Admin/*`; User bị chặn → `/Default.aspx` + toast (`Flash.Set`, `Controls/FlashMessage.ascx`) (GĐ-31) | Service tests role, checklist security |
 | F-06 Hồ sơ | — | `User` | `AccountQueries.GetProfileAsync` | `/Account/Profile.aspx` | `AccountQueriesTests` |
-| F-07 Đổi mật khẩu | — | `User.ChangePassword` | `AccountService.ChangePasswordAsync` | `/Account/ChangePassword.aspx` | `AccountServiceTests` |
+| F-07 Đổi mật khẩu | — | `User.ChangePassword` | `AccountService.ChangePasswordAsync` | `/Account/Profile.aspx#settings` (`/Account/ChangePassword.aspx` chuyển hướng) | `AccountServiceTests` |
 | F-08 Chống dò mật khẩu | UC-02 | `User.RegisterFailedLogin` | `IRateLimiter`, `AccountService.LoginAsync` | `/Account/Login.aspx` | `UserTests`, `AccountServiceTests` |
 | F-09 Chặn tài khoản khóa | UC-02, UC-13 | `User.IsLocked`, `User.CanSignIn` | `AccountService.LoginAsync` | `/Account/Login.aspx`, `Global.asax` | `AccountServiceTests` |
 | F-10 Danh sách bài | UC-04 | `Problem`, `Difficulty` | `IProblemQueries.Search` | `/Problems/Default.aspx` (lvProblems, pager) | `ProblemReadStoreTests` |
@@ -1526,3 +1527,4 @@ Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06
 | v0.2.2 | 2026-12-01 | spec-analyst | Chốt T09: BR-24 bổ sung 1–10 tham số, luật tên hàm/tham số (regex, không `__`, 1–50 ký tự, không trùng từ khóa/tên dành riêng, không trùng nhau/trùng tên hàm), JSON chuẩn RFC 8259; BR-25 bổ sung ExpectedOutput dạng JSON gọn, luật khoảng trắng/dòng trống của Input, từ chối `null`, phạm vi Int32/Int64, mỗi trường ≤ 1.000.000 ký tự. Cập nhật BR-03, GĐ-28, 3.5.2 (Problem, TestCase), F-17 AC3, F-19 (định dạng), UC-12 E3. Ghi chú Q-31 (validator đã có, gắn ở T30). Thêm Q-32 (so output `double`) |
 | v0.2.3 | 2026-12-04 | spec-analyst | Chốt Q-32 (trước T23): `returns` kiểu `double` so theo giá trị số với sai số \|a − b\| ≤ 1e-6 · max(1, \|b\|), output không parse được → Wrong Answer; kiểu khác so chuỗi sau BR-23; driver in `double` dạng round-trip; hiện thực `OutputComparer` ở Application (T23). Cập nhật BR-23, BR-25, F-24, F-26 (thêm AC3–AC5), ma trận kiểm chứng và ma trận truy vết dòng F-26. Đóng: Q-32. Quyết định T23 cùng ngày: BR-24(c) cấm thêm tên mà dạng PascalCase trùng tên dành riêng của code sinh ra (ví dụ `solution`, không phân biệt hoa thường); F-24 thêm luật chạy driver (output người dùng chuyển sang stderr, không so sánh; stdout chỉ chứa giá trị trả về; stderr ≤ 64 KB, không hiển thị; C# biên dịch với entry point cố định `-main:`). Cập nhật bảng đầu tài liệu |
 | v0.2.4 | 2026-12-04 | spec-analyst | Quyết định người dùng 2026-12-04 (GĐ-31, đã chốt): User đã đăng nhập, `Role = User` mở `/Admin/*` được chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị." (trước đây: chuyển tới `/Account/Login.aspx`); Guest vẫn về `/Account/Login.aspx?ReturnUrl=…`; vẫn chặn hai lớp. Ghi cơ chế toast chung (`Flash.Set` / `BRIK.toast`) vào quy ước hiển thị 3.1.1. Cập nhật 3.1.1 (bảng trang `/Default.aspx`, quy ước hiển thị lỗi), F-05 AC2, F-16 AC2, UC-10 E6, UC-13 (Trang, E2), 3.9.3, ma trận kiểm chứng F-05, ma trận truy vết F-05. Ghi hiện trạng: `Account/Login.aspx.cs` chưa theo quyết định này |
+| v0.2.5 | 2026-12-04 | main agent | Quyết định người dùng 2026-12-04 (GĐ-32, đã chốt): đổi mật khẩu chỉ ở tab Cài đặt của `/Account/Profile.aspx`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới `#settings`. Sửa F-07, sơ đồ trang 3.1.1, Phụ lục C |
