@@ -89,6 +89,61 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Equal(1, profile.TimeLimitSubmissions);
                 Assert.Equal(1, profile.OtherFailedSubmissions);
                 Assert.Equal(62.5, profile.AcceptanceRatePercent);
+                Assert.Equal(1, profile.BestStreakDays);
+            }
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_ComputesBestStreakDaysFromCompletedSubmitsOnly()
+        {
+            int userId;
+            int emptyUserId;
+            using (var db = _fx.CreateContext())
+            {
+                User streaker = DatabaseFixture.NewUser();
+                User freshUser = DatabaseFixture.NewUser();
+                db.Users.Add(streaker);
+                db.Users.Add(freshUser);
+
+                Problem problem = CreateProblem("Streak Prob", DatabaseFixture.Unique("prof-st-"), Difficulty.Easy, ProblemStatus.Published);
+                db.Problems.Add(problem);
+                db.SaveChanges();
+                userId = streaker.Id;
+                emptyUserId = freshUser.Id;
+
+                // 2-day streak (Nov 28 with two submits + Nov 29)
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.WrongAnswer, new DateTime(2026, 11, 28, 8, 0, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 11, 28, 22, 0, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 11, 29, 10, 0, 0, DateTimeKind.Utc)));
+
+                // Gap on Nov 30: Run, InternalError, and Pending must NOT bridge the gap
+                var gapDay = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Run, Verdict.Accepted, gapDay));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.InternalError, gapDay));
+                db.Submissions.Add(Submission.Create(userId, problem.Id, Language.Python, SubmissionKind.Submit, "code", gapDay));
+
+                // 3-day streak (Dec 1, Dec 2, Dec 3) across month boundary
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.WrongAnswer, new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.TimeLimitExceeded, new DateTime(2026, 12, 2, 15, 0, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 12, 3, 23, 59, 0, DateTimeKind.Utc)));
+
+                db.SaveChanges();
+            }
+
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }))
+            using (var scope = provider.CreateScope())
+            {
+                var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+
+                UserProfileDto streakerProfile = await store.GetProfileAsync(userId, CancellationToken.None);
+                UserProfileDto emptyProfile = await store.GetProfileAsync(emptyUserId, CancellationToken.None);
+
+                Assert.NotNull(streakerProfile);
+                Assert.Equal(3, streakerProfile.BestStreakDays);
+                Assert.NotNull(emptyProfile);
+                Assert.Equal(0, emptyProfile.BestStreakDays);
             }
         }
 
@@ -138,10 +193,15 @@ namespace BRIK.Tests.Infrastructure.Persistence
 
         private static Submission CompletedSubmission(int userId, int problemId, SubmissionKind kind, Verdict verdict)
         {
-            Submission sub = Submission.Create(userId, problemId, Language.CSharp, kind, "code", Now);
+            return CompletedSubmissionAt(userId, problemId, kind, verdict, Now);
+        }
+
+        private static Submission CompletedSubmissionAt(int userId, int problemId, SubmissionKind kind, Verdict verdict, DateTime when)
+        {
+            Submission sub = Submission.Create(userId, problemId, Language.CSharp, kind, "code", when);
             sub.StartJudging();
             int passed = verdict == Verdict.Accepted ? 2 : 0;
-            sub.Complete(verdict, passed, 2, 12, null, null, Now);
+            sub.Complete(verdict, passed, 2, 12, null, null, when);
             return sub;
         }
 

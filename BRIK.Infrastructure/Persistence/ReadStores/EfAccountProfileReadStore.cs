@@ -101,6 +101,19 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
+            // Distinct UTC dates of completed Submit attempts for best streak (excludes Run & InternalError).
+            List<DateTime?> activeDates = await _db.Submissions
+                .AsNoTracking()
+                .Where(s => s.UserId == userId
+                    && s.Kind == SubmissionKind.Submit
+                    && s.Status == SubmissionStatus.Completed
+                    && s.Verdict.HasValue
+                    && s.Verdict != Verdict.InternalError)
+                .Select(s => DbFunctions.TruncateTime(s.CreatedAt))
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
             int easySolved = solvedDifficulties.Count(d => d == Difficulty.Easy);
             int mediumSolved = solvedDifficulties.Count(d => d == Difficulty.Medium);
             int hardSolved = solvedDifficulties.Count(d => d == Difficulty.Hard);
@@ -140,7 +153,9 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 AcceptedSubmissions = acceptedSubmissions,
                 WrongAnswerSubmissions = waSubmissions,
                 TimeLimitSubmissions = tleSubmissions,
-                OtherFailedSubmissions = otherFailed
+                OtherFailedSubmissions = otherFailed,
+                BestStreakDays = UserProfileDto.CalculateBestStreakDays(
+                    activeDates.Where(d => d.HasValue).Select(d => d.Value))
             };
         }
 

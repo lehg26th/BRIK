@@ -11,6 +11,7 @@ namespace BRIK.Account
 {
     public partial class Profile
     {
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl profilePageWrapper;
         protected global::System.Web.UI.WebControls.Literal litAvatarInitial;
         protected global::System.Web.UI.WebControls.Literal litUserName;
         protected global::System.Web.UI.WebControls.Literal litEmail;
@@ -23,6 +24,9 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litCppCount;
         protected global::System.Web.UI.WebControls.Literal litPythonCount;
         protected global::System.Web.UI.WebControls.Literal litCSharpCount;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabOverview;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabSettings;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl tabOverview;
         protected global::System.Web.UI.WebControls.Literal litSolvedCountCenter;
         protected global::System.Web.UI.WebControls.Literal litTotalProblems;
         protected global::System.Web.UI.WebControls.Literal litAcceptanceRate;
@@ -35,6 +39,7 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litHardSolved;
         protected global::System.Web.UI.WebControls.Literal litHardTotal;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl barHard;
+        protected global::System.Web.UI.WebControls.Literal litLongestStreak;
         protected global::System.Web.UI.WebControls.Literal litTotalSubmissions;
         protected global::System.Web.UI.WebControls.Literal litAcceptedSubmissions;
         protected global::System.Web.UI.WebControls.Literal litOverviewAcRate;
@@ -47,5 +52,22 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litVbWa;
         protected global::System.Web.UI.WebControls.Literal litVbTle;
         protected global::System.Web.UI.WebControls.Literal litVbOther;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl tabSettings;
+        protected global::System.Web.UI.WebControls.Literal litSettingsUserName;
+        protected global::System.Web.UI.WebControls.Literal litSettingsEmail;
+        protected global::System.Web.UI.WebControls.Literal litSettingsRole;
+        protected global::System.Web.UI.WebControls.Literal litSettingsCreatedAt;
+        protected global::System.Web.UI.WebControls.Panel pnlPasswordError;
+        protected global::System.Web.UI.WebControls.Literal litPasswordError;
+        protected global::System.Web.UI.WebControls.ValidationSummary vsChangePassword;
+        protected global::System.Web.UI.WebControls.TextBox txtCurrentPassword;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvCurrentPassword;
+        protected global::System.Web.UI.WebControls.TextBox txtNewPassword;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvNewPassword;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revNewPassword;
+        protected global::System.Web.UI.WebControls.TextBox txtConfirmNewPassword;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvConfirmNewPassword;
+        protected global::System.Web.UI.WebControls.CompareValidator cvConfirmNewPassword;
+        protected global::System.Web.UI.WebControls.Button btnChangePassword;
     }
 }

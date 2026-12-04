@@ -241,6 +241,49 @@ namespace BRIK.Tests.Application.Accounts
             Assert.Equal(0, store.StateCallCount);
         }
 
+        [Fact]
+        public void CalculateBestStreakDays_NullOrEmpty_ReturnsZero()
+        {
+            Assert.Equal(0, UserProfileDto.CalculateBestStreakDays(null));
+            Assert.Equal(0, UserProfileDto.CalculateBestStreakDays(new DateTime[0]));
+        }
+
+        [Fact]
+        public void CalculateBestStreakDays_SameDayMultipleTimestamps_ReturnsOne()
+        {
+            var dates = new[]
+            {
+                new DateTime(2026, 12, 1, 1, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 12, 1, 12, 30, 0, DateTimeKind.Utc),
+                new DateTime(2026, 12, 1, 23, 59, 59, DateTimeKind.Utc)
+            };
+
+            Assert.Equal(1, UserProfileDto.CalculateBestStreakDays(dates));
+        }
+
+        [Fact]
+        public void CalculateBestStreakDays_UnsortedWithGapsAndCalendarBoundaries_ReturnsLongestConsecutiveRun()
+        {
+            var dates = new[]
+            {
+                // 4-day streak across year boundary (unsorted, with same-day duplicate)
+                new DateTime(2026, 1, 2, 10, 0, 0, DateTimeKind.Utc),
+                new DateTime(2025, 12, 30, 8, 0, 0, DateTimeKind.Utc),
+                new DateTime(2025, 12, 31, 20, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 1, 1, 9, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 1, 1, 18, 0, 0, DateTimeKind.Utc),
+                // 3-day streak across leap day
+                new DateTime(2024, 2, 28, 7, 0, 0, DateTimeKind.Utc),
+                new DateTime(2024, 2, 29, 7, 0, 0, DateTimeKind.Utc),
+                new DateTime(2024, 3, 1, 7, 0, 0, DateTimeKind.Utc),
+                // Trailing 2-day streak
+                new DateTime(2026, 12, 3, 12, 0, 0, DateTimeKind.Utc),
+                new DateTime(2026, 12, 4, 12, 0, 0, DateTimeKind.Utc)
+            };
+
+            Assert.Equal(4, UserProfileDto.CalculateBestStreakDays(dates));
+        }
+
         private static AccountProfileService CreateService(
             ICurrentUser currentUser,
             IUserRepository users,
