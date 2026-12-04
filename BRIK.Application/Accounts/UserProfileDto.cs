@@ -5,7 +5,7 @@ namespace BRIK.Application.Accounts
 {
     /// <summary>
     /// Signed-in user's profile and personal statistics (F-06, F-33, GĐ-05).
-    /// Statistics count only completed <see cref="SubmissionKind.Submit"/> rows on published problems.
+    /// Statistics count only completed <see cref="SubmissionKind.Submit"/> rows on non-draft problems.
     /// </summary>
     public sealed class UserProfileDto
     {
@@ -37,9 +37,21 @@ namespace BRIK.Application.Accounts
 
         public int HardTotal { get; set; }
 
+        public int CSharpSolved { get; set; }
+
+        public int PythonSolved { get; set; }
+
+        public int CppSolved { get; set; }
+
         public int TotalSubmissions { get; set; }
 
         public int AcceptedSubmissions { get; set; }
+
+        public int WrongAnswerSubmissions { get; set; }
+
+        public int TimeLimitSubmissions { get; set; }
+
+        public int OtherFailedSubmissions { get; set; }
 
         public double AcceptanceRatePercent
         {

@@ -166,6 +166,7 @@
     <Content Include="Account\ChangePassword.aspx" />
     <Content Include="Admin\Problems.aspx" />
     <Content Include="Content\css\account-profile.css" />
+    <Content Include="Content\css\profile.css" />
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />

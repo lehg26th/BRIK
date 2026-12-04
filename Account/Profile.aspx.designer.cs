@@ -14,12 +14,16 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litAvatarInitial;
         protected global::System.Web.UI.WebControls.Literal litUserName;
         protected global::System.Web.UI.WebControls.Literal litEmail;
-        protected global::System.Web.UI.WebControls.Literal litRole;
+        protected global::System.Web.UI.WebControls.Literal litRank;
         protected global::System.Web.UI.WebControls.Literal litCreatedAt;
-        protected global::System.Web.UI.WebControls.Literal litTotalSubmissions;
-        protected global::System.Web.UI.WebControls.Literal litAcceptedSubmissions;
-        protected global::System.Web.UI.WebControls.Literal litTotalPoints;
-        protected global::System.Web.UI.WebControls.Literal litSolvedTotal;
+        protected global::System.Web.UI.WebControls.Literal litRoleText;
+        protected global::System.Web.UI.WebControls.Literal litPoints;
+        protected global::System.Web.UI.WebControls.Literal litSolvedCount;
+        protected global::System.Web.UI.WebControls.Literal litRoleShort;
+        protected global::System.Web.UI.WebControls.Literal litCppCount;
+        protected global::System.Web.UI.WebControls.Literal litPythonCount;
+        protected global::System.Web.UI.WebControls.Literal litCSharpCount;
+        protected global::System.Web.UI.WebControls.Literal litSolvedCountCenter;
         protected global::System.Web.UI.WebControls.Literal litTotalProblems;
         protected global::System.Web.UI.WebControls.Literal litAcceptanceRate;
         protected global::System.Web.UI.WebControls.Literal litEasySolved;
@@ -31,5 +35,17 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litHardSolved;
         protected global::System.Web.UI.WebControls.Literal litHardTotal;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl barHard;
+        protected global::System.Web.UI.WebControls.Literal litTotalSubmissions;
+        protected global::System.Web.UI.WebControls.Literal litAcceptedSubmissions;
+        protected global::System.Web.UI.WebControls.Literal litOverviewAcRate;
+        protected global::System.Web.UI.WebControls.Literal litOverviewPoints;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl vbAc;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl vbWa;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl vbTle;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl vbOther;
+        protected global::System.Web.UI.WebControls.Literal litVbAc;
+        protected global::System.Web.UI.WebControls.Literal litVbWa;
+        protected global::System.Web.UI.WebControls.Literal litVbTle;
+        protected global::System.Web.UI.WebControls.Literal litVbOther;
     }
 }

@@ -53,8 +53,10 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 db.Submissions.Add(CompletedSubmission(aliceId, easy2.Id, SubmissionKind.Submit, Verdict.Accepted));
                 db.Submissions.Add(CompletedSubmission(aliceId, medium1.Id, SubmissionKind.Submit, Verdict.Accepted));
                 db.Submissions.Add(CompletedSubmission(aliceId, archivedEasy.Id, SubmissionKind.Submit, Verdict.Accepted));
-                // One WA submit (counts toward total submissions, not solved)
+                // One WA submit + one TLE submit + one RE submit (count toward total & verdict breakdown, not solved)
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.WrongAnswer));
+                db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.TimeLimitExceeded));
+                db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.RuntimeError));
                 // One Run AC on hard1 (excluded from solved, points, and acceptance rate — BR-10, F-33 AC1)
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Run, Verdict.Accepted));
                 // One InternalError submit (excluded per GĐ-24) and one Pending submit (excluded)
@@ -78,9 +80,15 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Equal(0, profile.HardSolved);     // hard1 was only Run AC / WA
                 Assert.Equal(4, profile.SolvedTotal);
                 Assert.Equal(5, profile.TotalPoints);    // 3*1 + 1*2 + 0*3
-                Assert.Equal(6, profile.TotalSubmissions);    // 5 AC + 1 WA (excludes Run, IE, Pending)
+                Assert.Equal(4, profile.CSharpSolved);
+                Assert.Equal(0, profile.PythonSolved);
+                Assert.Equal(0, profile.CppSolved);
+                Assert.Equal(8, profile.TotalSubmissions);    // 5 AC + 1 WA + 1 TLE + 1 RE (excludes Run, IE, Pending)
                 Assert.Equal(5, profile.AcceptedSubmissions);
-                Assert.Equal(83.3, profile.AcceptanceRatePercent);
+                Assert.Equal(1, profile.WrongAnswerSubmissions);
+                Assert.Equal(1, profile.TimeLimitSubmissions);
+                Assert.Equal(1, profile.OtherFailedSubmissions);
+                Assert.Equal(62.5, profile.AcceptanceRatePercent);
             }
         }
 

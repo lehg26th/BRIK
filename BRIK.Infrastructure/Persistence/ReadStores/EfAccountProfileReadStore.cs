@@ -70,14 +70,34 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            var submissionCounts = await _db.Submissions
+            // Distinct problems solved per language (BR-10).
+            var solvedByLanguage = await _db.Submissions
                 .AsNoTracking()
                 .Where(s => s.UserId == userId
                     && s.Kind == SubmissionKind.Submit
                     && s.Status == SubmissionStatus.Completed
+                    && s.Verdict == Verdict.Accepted)
+                .Join(
+                    _db.Problems.AsNoTracking().Where(p => p.Status != ProblemStatus.Draft),
+                    s => s.ProblemId,
+                    p => p.Id,
+                    (s, p) => new { s.Language, s.ProblemId })
+                .Distinct()
+                .GroupBy(x => x.Language)
+                .Select(g => new { Language = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            // Completed Submit breakdown by verdict (excludes InternalError per GĐ-24).
+            var verdictCounts = await _db.Submissions
+                .AsNoTracking()
+                .Where(s => s.UserId == userId
+                    && s.Kind == SubmissionKind.Submit
+                    && s.Status == SubmissionStatus.Completed
+                    && s.Verdict.HasValue
                     && s.Verdict != Verdict.InternalError)
-                .GroupBy(s => s.Verdict == Verdict.Accepted)
-                .Select(g => new { IsAccepted = g.Key, Count = g.Count() })
+                .GroupBy(s => s.Verdict.Value)
+                .Select(g => new { Verdict = g.Key, Count = g.Count() })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
@@ -89,8 +109,11 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             int mediumTotal = publishedTotals.Where(t => t.Difficulty == Difficulty.Medium).Sum(t => t.Count);
             int hardTotal = publishedTotals.Where(t => t.Difficulty == Difficulty.Hard).Sum(t => t.Count);
 
-            int acceptedSubmissions = submissionCounts.Where(c => c.IsAccepted).Sum(c => c.Count);
-            int totalSubmissions = submissionCounts.Sum(c => c.Count);
+            int acceptedSubmissions = verdictCounts.Where(c => c.Verdict == Verdict.Accepted).Sum(c => c.Count);
+            int waSubmissions = verdictCounts.Where(c => c.Verdict == Verdict.WrongAnswer).Sum(c => c.Count);
+            int tleSubmissions = verdictCounts.Where(c => c.Verdict == Verdict.TimeLimitExceeded).Sum(c => c.Count);
+            int totalSubmissions = verdictCounts.Sum(c => c.Count);
+            int otherFailed = totalSubmissions - acceptedSubmissions - waSubmissions - tleSubmissions;
 
             return new UserProfileDto
             {
@@ -110,8 +133,14 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 MediumTotal = mediumTotal,
                 HardSolved = hardSolved,
                 HardTotal = hardTotal,
+                CSharpSolved = solvedByLanguage.Where(x => x.Language == Language.CSharp).Sum(x => x.Count),
+                PythonSolved = solvedByLanguage.Where(x => x.Language == Language.Python).Sum(x => x.Count),
+                CppSolved = solvedByLanguage.Where(x => x.Language == Language.Cpp).Sum(x => x.Count),
                 TotalSubmissions = totalSubmissions,
-                AcceptedSubmissions = acceptedSubmissions
+                AcceptedSubmissions = acceptedSubmissions,
+                WrongAnswerSubmissions = waSubmissions,
+                TimeLimitSubmissions = tleSubmissions,
+                OtherFailedSubmissions = otherFailed
             };
         }
 

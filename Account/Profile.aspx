@@ -3,114 +3,267 @@
 <%@ Import Namespace="BRIK.Common" %>
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
-    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/account-profile.css") %>" />
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/breadcrumb.css") %>" />
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/profile.css") %>" />
 </asp:Content>
 
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
-    <section class="brik-profile-page" aria-labelledby="profileTitle">
-        <header class="brik-profile-header">
-            <h1 id="profileTitle" class="brik-profile-title">Hồ sơ cá nhân</h1>
-            <p class="brik-profile-lead">Thông tin tài khoản và tiến độ giải bài tập của riêng bạn.</p>
+    <div class="profile-page-wrapper">
+        <nav class="brik-breadcrumb" aria-label="Đường dẫn">
+            <ol class="brik-breadcrumb__list">
+                <li><a href="~/" runat="server">Trang chủ</a></li>
+                <li aria-current="page">Hồ sơ cá nhân</li>
+            </ol>
+        </nav>
+
+        <header class="profile-page-header">
+            <h1 id="profileTitle" class="profile-page-title">Hồ sơ cá nhân</h1>
+            <p class="profile-page-lead">Quản lý thông tin tài khoản, tiến độ giải bài tập và thống kê nộp bài của bạn.</p>
         </header>
 
-        <div class="brik-profile-grid">
-            <aside class="brik-profile-card" aria-label="Thông tin tài khoản">
-                <div class="brik-profile-identity">
-                    <span class="brik-profile-avatar" aria-hidden="true"><asp:Literal ID="litAvatarInitial" runat="server" Mode="Encode" /></span>
-                    <div>
-                        <h2 class="brik-profile-name"><asp:Literal ID="litUserName" runat="server" Mode="Encode" /></h2>
-                        <div class="brik-profile-email"><asp:Literal ID="litEmail" runat="server" Mode="Encode" /></div>
-                        <span class="brik-profile-role-badge"><asp:Literal ID="litRole" runat="server" Mode="Encode" /></span>
-                    </div>
-                </div>
+        <div class="profile-layout-grid">
+            <%-- Left sidebar: identity, quick stats, solved by language, reserved T37 skills slot --%>
+            <aside class="profile-sidebar-card" aria-label="Thông tin tài khoản">
+                <div class="profile-id-section">
+                    <div class="profile-id-header">
+                        <div class="profile-avatar-outer">
+                            <div class="profile-big-avatar" aria-hidden="true">
+                                <asp:Literal ID="litAvatarInitial" runat="server" Mode="Encode" />
+                            </div>
+                            <span class="profile-verified-badge" title="Tài khoản đang hoạt động" aria-hidden="true">
+                                <i data-lucide="check"></i>
+                            </span>
+                        </div>
 
-                <dl class="brik-profile-meta">
-                    <div class="brik-profile-meta__row">
-                        <dt class="brik-profile-meta__label">Ngày tham gia</dt>
-                        <dd class="brik-profile-meta__value mb-0"><asp:Literal ID="litCreatedAt" runat="server" Mode="Encode" /></dd>
+                        <div class="profile-id-details">
+                            <h2 class="profile-user-name"><asp:Literal ID="litUserName" runat="server" Mode="Encode" /></h2>
+                            <div class="profile-user-handle"><asp:Literal ID="litEmail" runat="server" Mode="Encode" /></div>
+                            <%-- T37 slot: live leaderboard rank replaces "--" once Leaderboard ranking lands. --%>
+                            <div class="profile-rank-badge" data-slot="t37-rank">
+                                <i data-lucide="trophy" aria-hidden="true"></i>
+                                <span>Hạng <asp:Literal ID="litRank" runat="server" Mode="Encode" Text="--" /></span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="brik-profile-meta__row">
-                        <dt class="brik-profile-meta__label">Tổng bài nộp (Submit)</dt>
-                        <dd class="brik-profile-meta__value mb-0"><asp:Literal ID="litTotalSubmissions" runat="server" Mode="Encode" /></dd>
-                    </div>
-                    <div class="brik-profile-meta__row">
-                        <dt class="brik-profile-meta__label">Bài nộp đạt AC</dt>
-                        <dd class="brik-profile-meta__value mb-0"><asp:Literal ID="litAcceptedSubmissions" runat="server" Mode="Encode" /></dd>
-                    </div>
-                </dl>
 
-                <div class="brik-profile-actions">
-                    <a class="brik-profile-action brik-profile-action--primary" href="~/Account/ChangePassword.aspx" runat="server">
+                    <a class="profile-btn-edit" href="~/Account/ChangePassword.aspx" runat="server">
                         <i data-lucide="key-round" aria-hidden="true"></i>
                         <span>Đổi mật khẩu</span>
                     </a>
-                    <a class="brik-profile-action brik-profile-action--secondary" href="~/Problems/" runat="server">
-                        <i data-lucide="code-2" aria-hidden="true"></i>
-                        <span>Luyện bài tập</span>
-                    </a>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-meta-list">
+                    <div class="profile-meta-item">
+                        <i data-lucide="calendar" aria-hidden="true"></i>
+                        <span>Gia nhập: <asp:Literal ID="litCreatedAt" runat="server" Mode="Encode" /></span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <i data-lucide="shield-check" aria-hidden="true"></i>
+                        <span>Vai trò: <asp:Literal ID="litRoleText" runat="server" Mode="Encode" /></span>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-quick-stats">
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-val"><asp:Literal ID="litPoints" runat="server" Mode="Encode" Text="0" /></div>
+                        <div class="profile-stat-lbl">Điểm</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-val"><asp:Literal ID="litSolvedCount" runat="server" Mode="Encode" Text="0" /></div>
+                        <div class="profile-stat-lbl">Đã giải</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-role-wrap">
+                            <span class="profile-stat-val--role"><asp:Literal ID="litRoleShort" runat="server" Mode="Encode" /></span>
+                        </div>
+                        <div class="profile-stat-lbl">Vai trò</div>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-lang-box">
+                    <div class="profile-sidebar-subtitle">Ngôn ngữ giải bài</div>
+                    <div class="profile-lang-list">
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <span class="profile-lang-dot profile-lang-dot--cpp" aria-hidden="true"></span>
+                                <span>C++17</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litCppCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <span class="profile-lang-dot profile-lang-dot--py" aria-hidden="true"></span>
+                                <span>Python 3</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litPythonCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <span class="profile-lang-dot profile-lang-dot--cs" aria-hidden="true"></span>
+                                <span>C#</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litCSharpCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <%-- T37 slot: algorithm skill tag breakdown --%>
+                <div class="profile-skills-box" data-slot="t37-skills">
+                    <div class="profile-sidebar-subtitle">Kỹ năng thuật toán</div>
+                    <p class="profile-t37-hint">Thống kê kỹ năng theo chủ đề (Array, DP, Graph…) sẽ hiển thị sau khi hoàn thiện bảng xếp hạng &amp; thống kê nâng cao (T37).</p>
                 </div>
             </aside>
 
-            <div class="brik-profile-main">
-                <div class="brik-profile-kpis">
-                    <div class="brik-kpi-card">
-                        <div class="brik-kpi-card__label">Tổng điểm</div>
-                        <div class="brik-kpi-card__value"><asp:Literal ID="litTotalPoints" runat="server" Mode="Encode" /></div>
-                        <div class="brik-kpi-card__sub">Easy +1 · Medium +2 · Hard +3</div>
+            <%-- Right main column: segmented nav + progress bars + KPI/verdict + T31/T37 slot --%>
+            <section class="profile-main-content" aria-labelledby="profileTitle">
+                <nav class="profile-segmented-nav" aria-label="Điều hướng hồ sơ">
+                    <a href="~/Account/Profile.aspx" runat="server" class="profile-segmented-btn is-active" aria-current="page">
+                        <i data-lucide="layout-grid" aria-hidden="true"></i>
+                        <span>Tổng quan</span>
+                    </a>
+                    <a href="~/Submissions/" runat="server" class="profile-segmented-btn">
+                        <i data-lucide="history" aria-hidden="true"></i>
+                        <span>Lịch sử nộp bài</span>
+                    </a>
+                    <a href="~/Account/ChangePassword.aspx" runat="server" class="profile-segmented-btn">
+                        <i data-lucide="key-round" aria-hidden="true"></i>
+                        <span>Đổi mật khẩu</span>
+                    </a>
+                </nav>
+
+                <div class="profile-stack">
+                    <%-- Card 1: Problem Solving Progress (Easy / Medium / Hard compact bars) --%>
+                    <div class="profile-card">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">Tiến độ giải bài toán</h2>
+                            <span class="profile-card-subtitle">
+                                Đã giải: <strong><asp:Literal ID="litSolvedCountCenter" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litTotalProblems" runat="server" Mode="Encode" Text="0" /> bài
+                                (Tỉ lệ AC: <strong><asp:Literal ID="litAcceptanceRate" runat="server" Mode="Encode" Text="0%" /></strong>)
+                            </span>
+                        </div>
+
+                        <div class="lc-compact-bars-grid">
+                            <div class="lc-compact-bar-item">
+                                <div class="lc-bar-header">
+                                    <span class="lc-bar-title lc-bar-title--easy">
+                                        <span class="lc-dot lc-dot--easy" aria-hidden="true"></span>
+                                        Easy
+                                    </span>
+                                    <span class="lc-bar-count">
+                                        <strong><asp:Literal ID="litEasySolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litEasyTotal" runat="server" Mode="Encode" Text="0" />
+                                    </span>
+                                </div>
+                                <div class="lc-track">
+                                    <div class="lc-fill lc-fill--easy" id="barEasy" runat="server"></div>
+                                </div>
+                            </div>
+
+                            <div class="lc-compact-bar-item">
+                                <div class="lc-bar-header">
+                                    <span class="lc-bar-title lc-bar-title--med">
+                                        <span class="lc-dot lc-dot--med" aria-hidden="true"></span>
+                                        Medium
+                                    </span>
+                                    <span class="lc-bar-count">
+                                        <strong><asp:Literal ID="litMediumSolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litMediumTotal" runat="server" Mode="Encode" Text="0" />
+                                    </span>
+                                </div>
+                                <div class="lc-track">
+                                    <div class="lc-fill lc-fill--med" id="barMedium" runat="server"></div>
+                                </div>
+                            </div>
+
+                            <div class="lc-compact-bar-item">
+                                <div class="lc-bar-header">
+                                    <span class="lc-bar-title lc-bar-title--hard">
+                                        <span class="lc-dot lc-dot--hard" aria-hidden="true"></span>
+                                        Hard
+                                    </span>
+                                    <span class="lc-bar-count">
+                                        <strong><asp:Literal ID="litHardSolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litHardTotal" runat="server" Mode="Encode" Text="0" />
+                                    </span>
+                                </div>
+                                <div class="lc-track">
+                                    <div class="lc-fill lc-fill--hard" id="barHard" runat="server"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="brik-kpi-card">
-                        <div class="brik-kpi-card__label">Số bài đã giải</div>
-                        <div class="brik-kpi-card__value"><asp:Literal ID="litSolvedTotal" runat="server" Mode="Encode" /></div>
-                        <div class="brik-kpi-card__sub">trên tổng <asp:Literal ID="litTotalProblems" runat="server" Mode="Encode" /> bài công khai</div>
+
+                    <%-- Card 2: Submission KPI + Verdict stacked bar --%>
+                    <div class="profile-card">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">Tổng quan bài nộp</h2>
+                            <span class="profile-card-subtitle">
+                                Cách tính điểm: <strong>Easy +1 · Medium +2 · Hard +3</strong>
+                            </span>
+                        </div>
+
+                        <div class="pf-stats-kpis">
+                            <div class="pf-kpi-box">
+                                <div class="pf-kpi-val"><asp:Literal ID="litTotalSubmissions" runat="server" Mode="Encode" Text="0" /></div>
+                                <div class="pf-kpi-lbl">Lượt nộp</div>
+                            </div>
+                            <div class="pf-kpi-box">
+                                <div class="pf-kpi-val pf-kpi-val--ac"><asp:Literal ID="litAcceptedSubmissions" runat="server" Mode="Encode" Text="0" /></div>
+                                <div class="pf-kpi-lbl">Accepted</div>
+                            </div>
+                            <div class="pf-kpi-box">
+                                <div class="pf-kpi-val"><asp:Literal ID="litOverviewAcRate" runat="server" Mode="Encode" Text="0%" /></div>
+                                <div class="pf-kpi-lbl">Tỉ lệ AC</div>
+                            </div>
+                            <div class="pf-kpi-box">
+                                <div class="pf-kpi-val"><asp:Literal ID="litOverviewPoints" runat="server" Mode="Encode" Text="0" /></div>
+                                <div class="pf-kpi-lbl">Tổng điểm</div>
+                            </div>
+                        </div>
+
+                        <div class="pf-verdict-wrap">
+                            <div class="pf-verdict-bar" aria-label="Phân bố verdict bài nộp">
+                                <div class="pf-vb-seg pf-vb-seg--ac" id="vbAc" runat="server"></div>
+                                <div class="pf-vb-seg pf-vb-seg--wa" id="vbWa" runat="server"></div>
+                                <div class="pf-vb-seg pf-vb-seg--tle" id="vbTle" runat="server"></div>
+                                <div class="pf-vb-seg pf-vb-seg--other" id="vbOther" runat="server"></div>
+                            </div>
+                            <div class="pf-verdict-legend">
+                                <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--ac" aria-hidden="true"></span>AC <strong><asp:Literal ID="litVbAc" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--wa" aria-hidden="true"></span>WA <strong><asp:Literal ID="litVbWa" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--tle" aria-hidden="true"></span>TLE <strong><asp:Literal ID="litVbTle" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--other" aria-hidden="true"></span>Khác <strong><asp:Literal ID="litVbOther" runat="server" Mode="Encode" Text="0" /></strong></span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="brik-kpi-card">
-                        <div class="brik-kpi-card__label">Tỉ lệ AC cá nhân</div>
-                        <div class="brik-kpi-card__value"><asp:Literal ID="litAcceptanceRate" runat="server" Mode="Encode" /></div>
-                        <div class="brik-kpi-card__sub">Chỉ tính bài Submit đã chấm</div>
+
+                    <%-- Card 3: Reserved slot for Recent Submissions (T31) & Advanced Stats / Rank (T37) --%>
+                    <div class="profile-card" data-slot="t37-activity">
+                        <div class="profile-card-header">
+                            <h2 class="profile-card-title">Bài nộp gần đây &amp; Thống kê mở rộng</h2>
+                            <a href="~/Problems/" runat="server" class="pf-card-action">
+                                <span>Danh sách bài tập</span>
+                                <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="pf-recent-empty">
+                            <p>
+                                Danh sách bài nộp gần đây (T31) cùng thứ hạng bảng xếp hạng &amp; thống kê kỹ năng theo tag (T37) sẽ được gắn trực tiếp vào khung này.
+                            </p>
+                            <a href="~/Problems/" runat="server" class="pf-empty-cta">
+                                <i data-lucide="code-2" aria-hidden="true"></i>
+                                <span>Bắt đầu luyện tập</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
-
-                <div class="brik-profile-card">
-                    <h2 class="brik-profile-section-title">Tiến độ theo độ khó</h2>
-                    <div class="brik-diff-progress">
-                        <div class="brik-diff-row">
-                            <div class="brik-diff-row__head">
-                                <span class="brik-diff-row__name brik-diff-row__name--easy">Easy (+1 điểm)</span>
-                                <span class="brik-diff-row__count">
-                                    <strong><asp:Literal ID="litEasySolved" runat="server" Mode="Encode" /></strong> / <asp:Literal ID="litEasyTotal" runat="server" Mode="Encode" />
-                                </span>
-                            </div>
-                            <div class="brik-progress-track">
-                                <div id="barEasy" runat="server" class="brik-progress-bar brik-progress-bar--easy"></div>
-                            </div>
-                        </div>
-
-                        <div class="brik-diff-row">
-                            <div class="brik-diff-row__head">
-                                <span class="brik-diff-row__name brik-diff-row__name--medium">Medium (+2 điểm)</span>
-                                <span class="brik-diff-row__count">
-                                    <strong><asp:Literal ID="litMediumSolved" runat="server" Mode="Encode" /></strong> / <asp:Literal ID="litMediumTotal" runat="server" Mode="Encode" />
-                                </span>
-                            </div>
-                            <div class="brik-progress-track">
-                                <div id="barMedium" runat="server" class="brik-progress-bar brik-progress-bar--medium"></div>
-                            </div>
-                        </div>
-
-                        <div class="brik-diff-row">
-                            <div class="brik-diff-row__head">
-                                <span class="brik-diff-row__name brik-diff-row__name--hard">Hard (+3 điểm)</span>
-                                <span class="brik-diff-row__count">
-                                    <strong><asp:Literal ID="litHardSolved" runat="server" Mode="Encode" /></strong> / <asp:Literal ID="litHardTotal" runat="server" Mode="Encode" />
-                                </span>
-                            </div>
-                            <div class="brik-progress-track">
-                                <div id="barHard" runat="server" class="brik-progress-bar brik-progress-bar--hard"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
-    </section>
+    </div>
 </asp:Content>

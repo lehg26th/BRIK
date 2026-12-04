@@ -64,15 +64,26 @@ namespace BRIK.Account
                 : "?";
             litUserName.Text = userName;
             litEmail.Text = profile.Email ?? string.Empty;
-            litRole.Text = profile.Role == Role.Admin ? "Quản trị viên" : "Thành viên";
+            litRank.Text = "--";
             litCreatedAt.Text = profile.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
-            litTotalPoints.Text = FormatNumber(profile.TotalPoints);
-            litSolvedTotal.Text = FormatNumber(profile.SolvedTotal);
+            bool isAdmin = profile.Role == Role.Admin;
+            litRoleText.Text = isAdmin ? "Quản trị viên" : "Thành viên";
+            litRoleShort.Text = isAdmin ? "Admin" : "Member";
+
+            string pointsText = FormatNumber(profile.TotalPoints);
+            string solvedText = FormatNumber(profile.SolvedTotal);
+            string acRateText = profile.AcceptanceRatePercent.ToString("0.#", CultureInfo.CurrentCulture) + "%";
+
+            litPoints.Text = pointsText;
+            litSolvedCount.Text = solvedText;
+            litCppCount.Text = FormatNumber(profile.CppSolved);
+            litPythonCount.Text = FormatNumber(profile.PythonSolved);
+            litCSharpCount.Text = FormatNumber(profile.CSharpSolved);
+
+            litSolvedCountCenter.Text = solvedText;
             litTotalProblems.Text = FormatNumber(profile.TotalProblems);
-            litTotalSubmissions.Text = FormatNumber(profile.TotalSubmissions);
-            litAcceptedSubmissions.Text = FormatNumber(profile.AcceptedSubmissions);
-            litAcceptanceRate.Text = profile.AcceptanceRatePercent.ToString("0.#", CultureInfo.CurrentCulture) + "%";
+            litAcceptanceRate.Text = acRateText;
 
             litEasySolved.Text = FormatNumber(profile.EasySolved);
             litEasyTotal.Text = FormatNumber(profile.EasyTotal);
@@ -84,12 +95,27 @@ namespace BRIK.Account
             SetBarWidth(barEasy, profile.EasySolved, profile.EasyTotal);
             SetBarWidth(barMedium, profile.MediumSolved, profile.MediumTotal);
             SetBarWidth(barHard, profile.HardSolved, profile.HardTotal);
+
+            litTotalSubmissions.Text = FormatNumber(profile.TotalSubmissions);
+            litAcceptedSubmissions.Text = FormatNumber(profile.AcceptedSubmissions);
+            litOverviewAcRate.Text = acRateText;
+            litOverviewPoints.Text = pointsText;
+
+            litVbAc.Text = FormatNumber(profile.AcceptedSubmissions);
+            litVbWa.Text = FormatNumber(profile.WrongAnswerSubmissions);
+            litVbTle.Text = FormatNumber(profile.TimeLimitSubmissions);
+            litVbOther.Text = FormatNumber(profile.OtherFailedSubmissions);
+
+            SetBarWidth(vbAc, profile.AcceptedSubmissions, profile.TotalSubmissions);
+            SetBarWidth(vbWa, profile.WrongAnswerSubmissions, profile.TotalSubmissions);
+            SetBarWidth(vbTle, profile.TimeLimitSubmissions, profile.TotalSubmissions);
+            SetBarWidth(vbOther, profile.OtherFailedSubmissions, profile.TotalSubmissions);
         }
 
-        private static void SetBarWidth(HtmlGenericControl bar, int solved, int total)
+        private static void SetBarWidth(HtmlGenericControl bar, int value, int total)
         {
-            int pct = total <= 0 ? 0 : Math.Min(100, (int)Math.Round(solved * 100.0 / total));
-            bar.Style["width"] = pct.ToString(CultureInfo.InvariantCulture) + "%";
+            double pct = total <= 0 ? 0.0 : Math.Min(100.0, Math.Round(value * 100.0 / total, 1));
+            bar.Style["width"] = pct.ToString("0.#", CultureInfo.InvariantCulture) + "%";
         }
 
         private static string FormatNumber(int value)
