@@ -22,6 +22,10 @@
     <None Update="ConnectionStrings.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- Optional (appSettings file= tolerates a missing file): runner credentials, gitignored. -->
+    <None Update="AppSettings.secrets.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
