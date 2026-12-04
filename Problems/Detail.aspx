@@ -70,14 +70,7 @@
 
                     <div class="brik-editor-footer justify-content-end">
                         <div class="d-flex align-items-center gap-2">
-                            <%-- Run/Submit arrive with SubmissionService (T25): rendered disabled, no handler. --%>
-                            <span class="d-inline-block" tabindex="0" title="Sẽ có ở bản sau">
-                                <button type="button" class="btn btn-sm btn-outline-secondary px-3" disabled="disabled">Chạy thử</button>
-                            </span>
                             <asp:PlaceHolder ID="phSubmit" runat="server">
-                                <span class="d-inline-block" tabindex="0" title="Sẽ có ở bản sau">
-                                    <button type="button" class="btn btn-sm btn-primary px-3 fw-semibold" disabled="disabled">Nộp bài</button>
-                                </span>
                             </asp:PlaceHolder>
                             <asp:PlaceHolder ID="phSignIn" runat="server" Visible="false">
                                 <%-- Guests (GĐ-19): opens the sign-in modal of Site.Master; without JS it navigates to the login page. --%>
