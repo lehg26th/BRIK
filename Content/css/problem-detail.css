@@ -162,3 +162,50 @@
     max-height: 160px;
     overflow-y: auto;
 }
+
+/* T22: statement shown as encoded plain text until Markdown rendering lands */
+.problem-statement {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.brik-sample-box__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-top: 0.35rem;
+}
+
+.brik-limits__icon,
+.brik-editor-icon {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+}
+
+.brik-editor-language {
+    width: 140px;
+}
+
+.brik-editor-notice {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-border-default);
+    background-color: var(--color-bg-page);
+}
+
+/* CodeEditor.ascx root: fills the panel between header and footer */
+.brik-editor-root {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.brik-editor-status {
+    padding: 0.25rem 0.75rem;
+    border-top: 1px solid var(--color-border-default);
+}

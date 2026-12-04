@@ -1,30 +1,71 @@
 ﻿// @ts-nocheck
+// CodeMirror 5 glue for Controls/CodeEditor.ascx (F-14). Every setting comes from data-* on the host element
+// (no inline script, CSP friendly):
+//   data-brik-editor       marks the host
+//   data-language          initial language: CSharp | Python | Cpp (values of BRIK.Domain.Enums.Language)
+//   data-readonly          "true" for read-only views
+//   data-target            ClientID of the HiddenField that posts the code
+//   data-language-select   ClientID of the language dropdown
+//   data-templates         JSON { "CSharp": "...", "Python": "...", "Cpp": "..." } (HTML-encoded attribute)
+// Switching language replaces the code with the starter code of the new language, after a confirm() when the
+// user has edited the code (GĐ-30).
 (function (window, document) {
     'use strict';
 
     var MODES = {
-        csharp: 'text/x-csharp',
-        cpp: 'text/x-c++src',
-        python: 'python'
+        CSharp: 'text/x-csharp',
+        Python: 'python',
+        Cpp: 'text/x-c++src'
     };
 
+    var CONFIRM_SWITCH = 'Đổi ngôn ngữ sẽ thay code đang soạn bằng hàm mẫu của ngôn ngữ mới. Tiếp tục?';
+    var CONFIRM_RESET = 'Khôi phục hàm mẫu của ngôn ngữ đang chọn? Code đang soạn sẽ bị thay thế.';
+
+    function parseTemplates(raw) {
+        if (!raw) return {};
+        try {
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return {};
+            // CodeMirror returns "\n" line breaks: normalize so the dirty check compares like with like.
+            Object.keys(parsed).forEach(function (key) {
+                if (typeof parsed[key] === 'string') parsed[key] = parsed[key].replace(/\r\n?/g, '\n');
+            });
+            return parsed;
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function hasTemplate(templates, lang) {
+        return Object.prototype.hasOwnProperty.call(templates, lang) && typeof templates[lang] === 'string';
+    }
+
+    // Lookups are scoped to the control's own root so several editors can share a page (T28).
+    function findInRoot(host, selector) {
+        var root = host.closest('[data-brik-editor-root]');
+        return root ? root.querySelector(selector) : null;
+    }
+
     function initEditor(host) {
-        if (!host || host.brikEditor) return;
+        if (!host || host.brikEditor || !window.CodeMirror) return;
 
         var textarea = host.querySelector('textarea');
+        if (!textarea) return;
+
         var targetId = host.getAttribute('data-target');
         var hiddenInput = targetId ? document.getElementById(targetId) : null;
-        var initialLang = host.getAttribute('data-language') || 'csharp';
+        var selectId = host.getAttribute('data-language-select');
+        var languageSelect = selectId ? document.getElementById(selectId) : null;
         var isReadOnly = host.getAttribute('data-readonly') === 'true';
-
-        var initialTemplateCode = textarea ? textarea.value : '';
+        var templates = parseTemplates(host.getAttribute('data-templates'));
+        var notice = findInRoot(host, '[data-editor-notice]');
+        var currentLang = host.getAttribute('data-language') || 'CSharp';
 
         var isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-        var theme = isDark ? 'dracula' : 'default';
 
         var cm = window.CodeMirror.fromTextArea(textarea, {
-            mode: MODES[initialLang] || 'text/x-csharp',
-            theme: theme,
+            mode: MODES[currentLang] || 'text/plain',
+            theme: isDark ? 'dracula' : 'default',
             lineNumbers: true,
             indentUnit: 4,
             tabSize: 4,
@@ -39,49 +80,70 @@
         });
 
         host.brikEditor = cm;
-        host.brikDirty = false;
-        window.brikDetailEditor = cm;
 
-        cm.on('change', function () {
-            host.brikDirty = true;
-            if (hiddenInput) {
-                hiddenInput.value = cm.getValue();
-            }
-        });
+        // Dirty = the code differs from the starter code of the current language.
+        function isDirty() {
+            var template = hasTemplate(templates, currentLang) ? templates[currentLang] : '';
+            return cm.getValue() !== template;
+        }
 
-        // Xử lý hiển thị dòng và cột con trỏ
-        var statusEl = document.getElementById('editorStatus');
+        function syncHidden() {
+            if (hiddenInput) hiddenInput.value = cm.getValue();
+        }
+
+        function showNotice(lang) {
+            if (notice) notice.hidden = isReadOnly || hasTemplate(templates, lang);
+        }
+
+        function loadTemplate(lang) {
+            cm.setOption('mode', MODES[lang] || 'text/plain');
+            cm.setValue(hasTemplate(templates, lang) ? templates[lang] : '');
+            cm.clearHistory();
+            syncHidden();
+            showNotice(lang);
+        }
+
+        cm.on('change', syncHidden);
+        syncHidden();
+
+        var statusEl = findInRoot(host, '[data-editor-status]');
         if (statusEl) {
             cm.on('cursorActivity', function (instance) {
                 var cursor = instance.getCursor();
-                statusEl.innerText = 'Dòng ' + (cursor.line + 1) + ', Cột ' + (cursor.ch + 1);
+                statusEl.textContent = 'Dòng ' + (cursor.line + 1) + ', Cột ' + (cursor.ch + 1);
             });
         }
 
-        // Xử lý nút khôi phục mã nguồn ban đầu
-        var btnReset = document.getElementById('btnResetCode');
-        if (btnReset) {
-            btnReset.addEventListener('click', function () {
-                if (window.confirm('Bạn có chắc muốn khôi phục lại mã nguồn mẫu ban đầu không?')) {
-                    cm.setValue(initialTemplateCode);
-                    if (hiddenInput) {
-                        hiddenInput.value = initialTemplateCode;
-                    }
+        if (languageSelect && !isReadOnly) {
+            languageSelect.addEventListener('change', function () {
+                var nextLang = languageSelect.value;
+                if (nextLang === currentLang) return;
+
+                if (isDirty() && !window.confirm(CONFIRM_SWITCH)) {
+                    languageSelect.value = currentLang;   // cancelled: keep language and code
+                    return;
                 }
+
+                currentLang = nextLang;
+                host.setAttribute('data-language', nextLang);
+                loadTemplate(nextLang);
             });
         }
 
-        // Đồng bộ khi submit form
+        var resetButton = findInRoot(host, '[data-editor-reset]');
+        if (resetButton && !isReadOnly) {
+            resetButton.addEventListener('click', function () {
+                if (isDirty() && !window.confirm(CONFIRM_RESET)) return;
+                loadTemplate(currentLang);
+            });
+        }
+
+        // Copy the code into the HiddenField before any submit / __doPostBack.
         var form = host.closest('form');
         if (form) {
-            form.addEventListener('submit', function () {
-                if (hiddenInput) {
-                    hiddenInput.value = cm.getValue();
-                }
-            }, true);
+            form.addEventListener('submit', syncHidden, true);
         }
 
-        // Hook vào __doPostBack của Web Forms để giữ code khi postback
         if (window.__doPostBack && !window.__brikEditorPatched) {
             window.__brikEditorPatched = true;
             var originalPostBack = window.__doPostBack;
@@ -89,15 +151,13 @@
                 document.querySelectorAll('[data-brik-editor]').forEach(function (el) {
                     var target = el.getAttribute('data-target');
                     var hf = target ? document.getElementById(target) : null;
-                    if (hf && el.brikEditor) {
-                        hf.value = el.brikEditor.getValue();
-                    }
+                    if (hf && el.brikEditor) hf.value = el.brikEditor.getValue();
                 });
                 return originalPostBack(eventTarget, eventArgument);
             };
         }
 
-        // Tự động cập nhật theme sáng/tối
+        // Follow the light/dark theme switch.
         var observer = new MutationObserver(function () {
             var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
             cm.setOption('theme', dark ? 'dracula' : 'default');
@@ -105,16 +165,15 @@
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function initAll() {
         document.querySelectorAll('[data-brik-editor]').forEach(initEditor);
-    });
+    }
 
-    window.BRIK_EDITOR = {
-        init: initEditor,
-        setMode: function (host, lang) {
-            if (host && host.brikEditor) {
-                host.brikEditor.setOption('mode', MODES[lang] || 'text/plain');
-            }
-        }
-    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAll);
+    } else {
+        initAll();
+    }
+
+    window.BRIK_EDITOR = { init: initEditor };
 })(window, document);

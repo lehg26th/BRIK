@@ -101,7 +101,6 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="App_Start\DependencyConfig.cs" />
-    <Compile Include="App_Start\ProblemQueriesWebStartup.cs" />
     <Compile Include="App_Start\ScopedWebObjectActivator.cs" />
     <Compile Include="Security\HttpCurrentUser.cs" />
   </ItemGroup>
@@ -109,6 +108,7 @@
   <ItemGroup>
     <Content Include="Problems\Default.aspx" />
     <Content Include="Problems\Detail.aspx" />
+    <Content Include="Controls\CodeEditor.ascx" />
     <Content Include="Content\css\problems-list.css" />
     <Content Include="Content\css\problem-detail.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
@@ -232,6 +232,20 @@
     </Compile>
     <Compile Include="Controls\FlashMessage.ascx.designer.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Problems\Detail.aspx.cs">
+      <DependentUpon>Detail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Problems\Detail.aspx.designer.cs">
+      <DependentUpon>Detail.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\CodeEditor.ascx.cs">
+      <DependentUpon>CodeEditor.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\CodeEditor.ascx.designer.cs">
+      <DependentUpon>CodeEditor.ascx</DependentUpon>
     </Compile>
     <Compile Include="Controls\DifficultyBadge.ascx.cs">
       <DependentUpon>DifficultyBadge.ascx</DependentUpon>
