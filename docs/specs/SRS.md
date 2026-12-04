@@ -4,7 +4,7 @@
 |---|---|
 | Tên tài liệu | Software Requirements Specification — Đặc tả Yêu cầu Phần mềm |
 | Hệ thống | BRIK — Mini LeetCode trên ASP.NET Web Forms |
-| Phiên bản | v0.2.3 |
+| Phiên bản | v0.2.5 |
 | Ngày | 2026-12-04 |
 | Chuẩn áp dụng | ISO/IEC/IEEE 29148:2018, mục 9.5 "SRS content" (thay thế IEEE 830-1998) |
 | Trạng thái | Bản nháp, chờ người dùng xác nhận Giả định (Phụ lục A) và Câu hỏi mở (Phụ lục B) |
@@ -195,7 +195,7 @@ Giao diện là các trang `.aspx` dùng chung `Site.Master` (Bootstrap 5), User
 
 | Trang | Actor được truy cập | Hành động chính (nút / postback / query string) | Kết quả trên giao diện | UC | Nguồn |
 |---|---|---|---|---|---|
-| `/Default.aspx` | Mọi người | Xem; liên kết tới bài | Trang chủ, danh sách bài nổi bật | UC-04 | [R §Sơ đồ trang] |
+| `/Default.aspx` | Mọi người | Xem; liên kết tới bài | Trang chủ, danh sách bài nổi bật; toast cảnh báo khi User bị chuyển về từ `/Admin` (F-05 AC2) | UC-04, UC-13 | [R §Sơ đồ trang]; GĐ-31 |
 | `/Problems/Default.aspx?difficulty=&tag=&q=&page=` | Mọi người | Chọn bộ lọc độ khó, tag, ô tìm tiêu đề; DataPager | Bảng bài Published, badge độ khó, cột Đã giải/Đã thử (User) | UC-04 | [R §Sơ đồ trang], [CT §10b] |
 | `/Problems/Detail.aspx?slug=` | Mọi người; nộp bài cần đăng nhập | Chọn ngôn ngữ; nút **Chạy thử**, **Nộp bài**; form bình luận | Đề, ví dụ, ràng buộc, editor có hàm mẫu; chuyển tới trang kết quả; danh sách bình luận | UC-05, UC-06 | [R §Sơ đồ trang] |
 | `/Submissions/Default.aspx` | User (chỉ của mình) | DataPager | Lịch sử nộp bài của chính mình | UC-09 | [R §Sơ đồ trang] |
@@ -204,7 +204,7 @@ Giao diện là các trang `.aspx` dùng chung `Site.Master` (Bootstrap 5), User
 | `/Account/Register.aspx` | Guest | Nút **Đăng ký** | Tạo tài khoản; lỗi validation trên form | UC-01 | [R §Sơ đồ trang] |
 | `/Account/Login.aspx?ReturnUrl=` | Guest | Nút **Đăng nhập**, ô "Ghi nhớ đăng nhập" | Chuyển tới `ReturnUrl` an toàn hoặc trang chủ; thông báo lỗi chung | UC-02 | [R §Sơ đồ trang], [SEC §2] |
 | `/Account/Profile.aspx` | User (chỉ của mình) | Xem | Hồ sơ, thống kê cá nhân | — (F-06, Should) | [R §Sơ đồ trang], [SEC §1] |
-| `/Account/ChangePassword.aspx` | User | Nút **Đổi mật khẩu** | Thông báo thành công/lỗi | — (F-07, Should) | [R §Sơ đồ trang] |
+| `/Account/ChangePassword.aspx` | User | — | Chuyển hướng tới `/Account/Profile.aspx#settings` (URL cũ, giữ để link cũ không gãy; GĐ-32) | — (F-07, Should) | [R §Sơ đồ trang] |
 | `/Admin/Problems.aspx` | Admin | Nút **Xuất bản**, **Lưu trữ**, liên kết sửa (`CommandArgument = Id`) | Danh sách mọi bài kèm trạng thái | UC-11 | [R §Sơ đồ trang] |
 | `/Admin/ProblemEdit.aspx[?id=]` | Admin | Nút **Lưu** | Tạo/sửa bài | UC-10 | [R §Sơ đồ trang] |
 | `/Admin/TestCases.aspx?problemId=` | Admin | Thêm/sửa/xóa test, đánh dấu ẩn | Danh sách test của bài | UC-12 | [R §Sơ đồ trang] |
@@ -218,7 +218,9 @@ Quy ước hiển thị lỗi (áp dụng cho mọi trang) [C §Quy ước code]
 - Lỗi validation → hiện trên form (Validation Controls / `ValidationSummary` / alert của `Site.Master`).
 - `NotFound` và `Forbidden` từ service → trang `/NotFound.aspx` (không phân biệt "không tồn tại" và "không có quyền").
 - Lỗi không lường trước → `Application_Error` ghi log + `/Error.aspx`.
-- Trang trong `/Admin`, `/Submissions`, `/Account/Profile.aspx` khi chưa đủ quyền → chuyển về `/Account/Login.aspx?ReturnUrl=…` (Forms Authentication) [SEC §1], [TM §Elevation of privilege].
+- Guest mở trang trong `/Admin`, `/Submissions`, `/Account/Profile.aspx`, `/Account/ChangePassword.aspx` → chuyển về `/Account/Login.aspx?ReturnUrl=…` (Forms Authentication) [SEC §1], [TM §Elevation of privilege].
+- User đã đăng nhập nhưng `Role = User` mở trang trong `/Admin` → chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị.", không thấy dữ liệu Admin (F-05 AC2, GĐ-31, đã chốt 2026-12-04).
+- Thông báo một lần (thành công, cảnh báo, lỗi) dùng cơ chế toast chung: phía server `Flash.Set(Context, FlashType, message)` (sống qua một lần redirect, hiển thị bởi `Controls/FlashMessage.ascx`), phía client `BRIK.toast(message, type)` [code: `Common/Flash.cs`, `Common/FlashType.cs`, `Controls/FlashMessage.ascx`, `Scripts/site.js`].
 
 #### 3.1.2 Giao diện phần cứng
 
@@ -285,7 +287,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Phát biểu: Hệ thống phải chặn thư mục `/Admin` bằng `<location path="Admin">` (chỉ role Admin), chặn `/Submissions` và `/Account/Profile.aspx` với Guest, và kiểm tra lại role/quyền ở Application service cho mọi thao tác Admin.
 - Quyền dữ liệu: xem 1.3.3.
 - AC1: Given Guest, When mở `/Admin/Problems.aspx` hoặc `/Submissions/Default.aspx`, Then bị chuyển tới `/Account/Login.aspx?ReturnUrl=…`.
-- AC2: Given User `alice` (Role = User), When mở `/Admin/Users.aspx`, Then bị chuyển tới `/Account/Login.aspx`, không thấy dữ liệu Admin.
+- AC2 (đã chốt 2026-12-04, GĐ-31; trước đây: chuyển tới `/Account/Login.aspx`): Given User `alice` đã đăng nhập (Role = User), When mở `/Admin/Users.aspx` (hoặc bất kỳ trang `/Admin/*`), Then bị chuyển về trang chủ `/` và thấy toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị." (`FlashType.Warning`, chỉ hiện một lần), không thấy dữ liệu Admin.
 - AC3: Given User gọi một service Admin trực tiếp (unit test với `ICurrentUser` role User), Then service trả `Forbidden` và trang hiển thị `/NotFound.aspx`.
 
 **F-06 — Xem hồ sơ cá nhân** · Should · User · [TK] · [R §Tính năng], [R §Sơ đồ trang]
@@ -295,7 +297,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC2 (IDOR): When mở `/Account/Profile.aspx?userId=2`, Then vẫn chỉ thấy hồ sơ của `alice` (tham số bị bỏ qua).
 
 **F-07 — Đổi mật khẩu** · Should · User · [TK] · [R §Tính năng]
-- Phát biểu: Hệ thống phải cho phép người đã đăng nhập đổi mật khẩu của chính mình trên `/Account/ChangePassword.aspx` sau khi nhập đúng mật khẩu hiện tại; mật khẩu mới tuân GĐ-01 và được băm lại bằng PBKDF2.
+- Phát biểu: Hệ thống phải cho phép người đã đăng nhập đổi mật khẩu của chính mình ở tab **Cài đặt** của `/Account/Profile.aspx` (`#settings`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới đây, GĐ-32) sau khi nhập đúng mật khẩu hiện tại; mật khẩu mới tuân GĐ-01 và được băm lại bằng PBKDF2.
 - AC1: When nhập đúng mật khẩu cũ, mật khẩu mới hợp lệ, bấm **Đổi mật khẩu**, Then hiện "Đổi mật khẩu thành công"; lần đăng nhập sau mật khẩu cũ không còn dùng được.
 - AC2: When nhập sai mật khẩu hiện tại, Then hiện "Mật khẩu hiện tại không đúng", mật khẩu không đổi.
 
@@ -348,7 +350,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - Phát biểu: Hệ thống phải hiển thị trên `/Admin/Problems.aspx` mọi bài ở mọi trạng thái (Draft, Published, Archived) kèm trạng thái, số test mẫu/ẩn và thao tác sửa, xuất bản, lưu trữ.
 - Quyền dữ liệu: chỉ Admin (F-05).
 - AC1: Given có 1 bài Draft và 2 bài Published, When Admin mở trang, Then thấy cả 3 bài với nhãn trạng thái đúng.
-- AC2 (lỗi): Given User thường, When mở trang, Then bị chuyển tới `/Account/Login.aspx`.
+- AC2 (lỗi): Given User thường đã đăng nhập, When mở trang, Then bị chuyển về trang chủ `/` kèm toast "Bạn không có quyền truy cập khu vực quản trị." (F-05 AC2, GĐ-31); Guest thì bị chuyển tới `/Account/Login.aspx?ReturnUrl=…` (F-05 AC1).
 
 **F-17 — Admin: tạo/sửa bài** · Must · Admin · [TK] · [R §Tính năng (Admin)], [EF §Configurations]
 - Phát biểu: Hệ thống phải cho Admin tạo/sửa bài trên `/Admin/ProblemEdit.aspx[?id=]` với: tiêu đề (≤ 200), slug duy nhất (≤ 100, GĐ-06), đề Markdown, độ khó, tag, chữ ký hàm, time limit (ms), memory limit (MB). Bài mới có trạng thái Draft.
@@ -1158,7 +1160,7 @@ flowchart LR
 | Kích hoạt | Nút **Tạo bài** / liên kết **Sửa** trên `/Admin/Problems.aspx` |
 | Luồng chính | 1. Mở trang. 2. Nhập tiêu đề, slug, đề Markdown, độ khó, tag, chữ ký hàm, time limit, memory limit. 3. Bấm **Lưu**. 4. Service kiểm tra role, validate, kiểm tra slug duy nhất. 5. Tạo `Problem` (Draft) hoặc gọi `Update`. 6. Quay về `/Admin/Problems.aspx` với thông báo "Đã lưu" |
 | Luồng thay thế | A1 (bước 2): để trống time/memory limit → dùng mặc định 2000 ms / 256 MB (GĐ-07) |
-| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng (BR-03a) → "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" (GĐ-06). E3: time limit ngoài 1–10.000 ms hoặc memory limit ngoài 1–1.024 MB (BR-03b) → lỗi cạnh trường. E4: chữ ký hàm không đúng BR-24 → "Chữ ký hàm không hợp lệ" (đã chốt 2026-11-29, đóng Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → `/Account/Login.aspx` |
+| Ngoại lệ | E1: slug trùng → "Slug đã tồn tại". E2: slug sai định dạng (BR-03a) → "Slug chỉ gồm a-z, 0-9 và dấu - đơn ở giữa" (GĐ-06). E3: time limit ngoài 1–10.000 ms hoặc memory limit ngoài 1–1.024 MB (BR-03b) → lỗi cạnh trường. E4: chữ ký hàm không đúng BR-24 → "Chữ ký hàm không hợp lệ" (đã chốt 2026-11-29, đóng Q-16). E5: `?id=` không tồn tại → `/NotFound.aspx`. E6: không phải Admin → Guest: `/Account/Login.aspx?ReturnUrl=…`; User đã đăng nhập: về `/` kèm toast "Bạn không có quyền truy cập khu vực quản trị." (UC-13 E2, GĐ-31) |
 | Hậu điều kiện | Problem được lưu, trạng thái không đổi khi sửa |
 | Business rule | BR-01, BR-03, BR-03a, BR-03b, BR-24 |
 | Yêu cầu liên quan | F-17, F-16, NF-25 |
@@ -1203,13 +1205,13 @@ flowchart LR
 |---|---|
 | Actor chính | Guest, User |
 | Quyền dữ liệu | Xem 1.3.3 |
-| Trang | `/Admin/*.aspx`, `/Submissions/*.aspx`, `/Account/Profile.aspx`, `/Account/ChangePassword.aspx` → `/Account/Login.aspx` |
+| Trang | `/Admin/*.aspx`, `/Submissions/*.aspx`, `/Account/Profile.aspx`, `/Account/ChangePassword.aspx` → `/Account/Login.aspx` (Guest); `/Admin/*.aspx` → `/` kèm toast cảnh báo (User đã đăng nhập, `Role = User`) |
 | Mô tả | Hệ thống chặn truy cập trái phép bằng Forms Authentication + `<location>` + kiểm tra ở service |
 | Tiền điều kiện | — |
 | Kích hoạt | Mở URL trực tiếp hoặc qua liên kết |
 | Luồng chính | 1. Request tới trang được bảo vệ. 2. UrlAuthorization kiểm tra `<location>`. 3. Đủ quyền → trang xử lý bình thường; service kiểm tra lại role/chủ sở hữu |
 | Luồng thay thế | — |
-| Ngoại lệ | E1: Guest → `/Account/Login.aspx?ReturnUrl=<trang gốc>`. E2: User mở `/Admin/...` → `/Account/Login.aspx` (không thấy dữ liệu Admin). E3: vượt qua lớp `<location>` (cấu hình sai) nhưng service phát hiện thiếu role → Forbidden → `/NotFound.aspx` |
+| Ngoại lệ | E1: Guest → `/Account/Login.aspx?ReturnUrl=<trang gốc>`. E2 (đã chốt 2026-12-04, GĐ-31): User đã đăng nhập, `Role = User`, mở `/Admin/...` → chuyển về trang chủ `/`, toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị." (`Flash.Set(Context, FlashType.Warning, …)`, hiện một lần), không thấy dữ liệu Admin. E3: vượt qua lớp `<location>` (cấu hình sai) nhưng service phát hiện thiếu role → Forbidden → `/NotFound.aspx` |
 | Hậu điều kiện | Không lộ dữ liệu |
 | Business rule | BR-21 |
 | Yêu cầu liên quan | F-05, F-09, NF-24, NF-25 |
@@ -1252,7 +1254,7 @@ flowchart LR
 
 | Trang | UC |
 |---|---|
-| `/Default.aspx` | UC-03, UC-04 |
+| `/Default.aspx` | UC-03, UC-04, UC-13 (E2) |
 | `/Problems/Default.aspx` | UC-04, UC-15 |
 | `/Problems/Detail.aspx` | UC-05, UC-06 |
 | `/Submissions/Default.aspx` | UC-09, UC-13 |
@@ -1278,7 +1280,7 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 | F-02 | T, D | `AccountServiceTests.Login_*`; `FormsAuthSessionTests.SafeReturnUrl_*`; checklist account #Đăng nhập |
 | F-03 | D | Checklist account #Ghi nhớ đăng nhập (đóng/mở trình duyệt) |
 | F-04 | D | Checklist account #Đăng xuất |
-| F-05 | T, I, D | Service Admin với `ICurrentUser` role User → Forbidden; rà `<location>` trong `Web.config`; checklist security #Truy cập trái phép |
+| F-05 | T, I, D | Service Admin với `ICurrentUser` role User → Forbidden; rà `<location>` trong `Web.config`; checklist security #Truy cập trái phép: (a) Guest mở `/Admin/Problems.aspx` → `/Account/Login.aspx?ReturnUrl=…`; (b) User `Role = User` mở `/Admin/Users.aspx` → về `/`, thấy toast "Bạn không có quyền truy cập khu vực quản trị." một lần, tải lại `/` không còn toast (GĐ-31) |
 | F-06 | T, D | `AccountQueriesTests.GetProfile_UsesCurrentUser`; checklist account #Hồ sơ |
 | F-07 | T, D | `AccountServiceTests.ChangePassword_*`; checklist |
 | F-08 | T | `UserTests.RegisterFailedLogin_FifthFailure_Locks15Minutes`; `AccountServiceTests.Login_RateLimitedByIp` |
@@ -1376,7 +1378,7 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 
 ### Phụ lục A. Giả định & phụ thuộc
 
-Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (người dùng đã xác nhận). "Đã hiện thực ở Domain" nghĩa là code `BRIK.Domain` đã làm theo giả định, nhưng người dùng chưa xác nhận rõ.
+Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người dùng đã xác nhận vào ngày đó, ví dụ 2026-11-29, 2026-12-04). "Đã hiện thực ở Domain" nghĩa là code `BRIK.Domain` đã làm theo giả định, nhưng người dùng chưa xác nhận rõ.
 
 | Mã | Giả định | Lý do / nguồn gợi ý | Ảnh hưởng | Trạng thái |
 |---|---|---|---|---|
@@ -1410,6 +1412,8 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (ngườ
 | GĐ-28 | Không có giới hạn độ dài riêng cho input/expected của một test ở Domain/DB; kích thước bị chặn bởi giới hạn request 1 MB của cả form. **Điều chỉnh 2026-12-01 (T09):** Application giới hạn mỗi trường ≤ 1.000.000 ký tự (BR-25(d)) | [SEC §1 `maxRequestLength`]; quyết định người dùng | F-19, NF-33, BR-03, BR-03c, BR-25 | **Đã chốt 2026-11-29, điều chỉnh 2026-12-01** |
 | GĐ-29 | "64KB" được hiểu là 65.536 **ký tự** (`string.Length`), theo `Submission.MaxSourceLength` | [CT §2] | F-21, BR-04 | Chờ xác nhận (đã hiện thực ở Domain) |
 | GĐ-30 | Đổi ngôn ngữ trong editor thay nội dung bằng hàm mẫu của ngôn ngữ mới sau khi người dùng xác nhận (hộp thoại confirm) nếu code đã bị sửa | Nguồn không nêu | F-14, NF-05 | Chờ xác nhận |
+| GĐ-31 | Truy cập `/Admin/*` khi không đủ quyền: (a) Guest → `/Account/Login.aspx?ReturnUrl=…` (giữ nguyên F-05 AC1); (b) User đã đăng nhập, `Role = User` → chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị.", không thấy dữ liệu Admin (thay cho hành vi cũ "chuyển tới `/Account/Login.aspx`"); (c) vẫn chặn hai lớp: `Web.config` `<location path="Admin">` + kiểm role ở Application service (F-05 AC3 giữ nguyên). Thông báo dùng cơ chế toast chung: server `Flash.Set(Context, FlashType, message)` (một lần, sống qua redirect), client `BRIK.toast(message, type)`. **Hiện trạng code (2026-12-04): đã hiện thực** — `Account/Login.aspx.cs` đặt `Flash.Set(Warning)` rồi chuyển về `/` khi User đã đăng nhập bị chuyển từ `/Admin`; panel `pnlAccessDenied` đã bỏ | Quyết định người dùng 2026-12-04; code: `Common/Flash.cs`, `Controls/FlashMessage.ascx`, `Account/Login.aspx(.cs)`, `Web.config` | F-05 (AC2), F-16 (AC2), UC-10 (E6), UC-13 (E2), 3.1.1, NF-25 | **Đã chốt 2026-12-04** (người dùng xác nhận) |
+| GĐ-32 | Đổi mật khẩu (F-07) chỉ thực hiện ở tab **Cài đặt** của `/Account/Profile.aspx` (`#settings`). `/Account/ChangePassword.aspx` được giữ làm URL cũ và chỉ chuyển hướng tới `/Account/Profile.aspx#settings` (vẫn chặn Guest bằng `<location>`), không còn form riêng | Quyết định người dùng 2026-12-04; code: `Account/ChangePassword.aspx.cs`, `Account/Profile.aspx(.cs)` | F-07, 3.1.1 | **Đã chốt 2026-12-04** (người dùng xác nhận) |
 
 **Phụ thuộc:**
 
@@ -1466,9 +1470,9 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt 2026-11-29** (ngườ
 | F-02 Đăng nhập | UC-02 | `User.CanSignIn`, `User.RegisterFailedLogin`, `User.RegisterSuccessfulLogin` | `AccountService.LoginAsync`, `IPasswordHasher` | `/Account/Login.aspx` (btnLogin) | `AccountServiceTests`, `FormsAuthSessionTests` |
 | F-03 Ghi nhớ | UC-02 | — | — (Web: `FormsAuthSession.SignIn`) | `/Account/Login.aspx` (chkRemember) | checklist account |
 | F-04 Đăng xuất | UC-03 | — | — (Web: `FormsAuthSession.SignOut`) | `Site.Master` (btnLogout) | checklist account |
-| F-05 Phân quyền | UC-13 | `Role` | `ICurrentUser`, kiểm tra role ở service Admin | `Web.config` `<location>`, `/Admin/*` | Service tests role, checklist security |
+| F-05 Phân quyền | UC-13 | `Role` | `ICurrentUser`, kiểm tra role ở service Admin (`AdminAuthorization`) | `Web.config` `<location>`, `/Admin/*`; User bị chặn → `/Default.aspx` + toast (`Flash.Set`, `Controls/FlashMessage.ascx`) (GĐ-31) | Service tests role, checklist security |
 | F-06 Hồ sơ | — | `User` | `AccountQueries.GetProfileAsync` | `/Account/Profile.aspx` | `AccountQueriesTests` |
-| F-07 Đổi mật khẩu | — | `User.ChangePassword` | `AccountService.ChangePasswordAsync` | `/Account/ChangePassword.aspx` | `AccountServiceTests` |
+| F-07 Đổi mật khẩu | — | `User.ChangePassword` | `AccountService.ChangePasswordAsync` | `/Account/Profile.aspx#settings` (`/Account/ChangePassword.aspx` chuyển hướng) | `AccountServiceTests` |
 | F-08 Chống dò mật khẩu | UC-02 | `User.RegisterFailedLogin` | `IRateLimiter`, `AccountService.LoginAsync` | `/Account/Login.aspx` | `UserTests`, `AccountServiceTests` |
 | F-09 Chặn tài khoản khóa | UC-02, UC-13 | `User.IsLocked`, `User.CanSignIn` | `AccountService.LoginAsync` | `/Account/Login.aspx`, `Global.asax` | `AccountServiceTests` |
 | F-10 Danh sách bài | UC-04 | `Problem`, `Difficulty` | `IProblemQueries.Search` | `/Problems/Default.aspx` (lvProblems, pager) | `ProblemReadStoreTests` |
@@ -1522,3 +1526,5 @@ Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06
 | v0.2.1 | 2026-11-29 | spec-analyst | Chốt Q-16: thêm BR-24 (định dạng JSON chữ ký hàm, 7 kiểu hỗ trợ, một parser duy nhất ở Application) và BR-25 (input mỗi dòng một giá trị JSON theo thứ tự params; expected một giá trị JSON, so sau BR-23). Cập nhật 3.5.2 (FunctionSignature, TestCase), F-14, F-17, F-19, F-24, UC-07, UC-10, UC-12. Thêm Q-31 (kiểm tra test theo chữ ký khi lưu) |
 | v0.2.2 | 2026-12-01 | spec-analyst | Chốt T09: BR-24 bổ sung 1–10 tham số, luật tên hàm/tham số (regex, không `__`, 1–50 ký tự, không trùng từ khóa/tên dành riêng, không trùng nhau/trùng tên hàm), JSON chuẩn RFC 8259; BR-25 bổ sung ExpectedOutput dạng JSON gọn, luật khoảng trắng/dòng trống của Input, từ chối `null`, phạm vi Int32/Int64, mỗi trường ≤ 1.000.000 ký tự. Cập nhật BR-03, GĐ-28, 3.5.2 (Problem, TestCase), F-17 AC3, F-19 (định dạng), UC-12 E3. Ghi chú Q-31 (validator đã có, gắn ở T30). Thêm Q-32 (so output `double`) |
 | v0.2.3 | 2026-12-04 | spec-analyst | Chốt Q-32 (trước T23): `returns` kiểu `double` so theo giá trị số với sai số \|a − b\| ≤ 1e-6 · max(1, \|b\|), output không parse được → Wrong Answer; kiểu khác so chuỗi sau BR-23; driver in `double` dạng round-trip; hiện thực `OutputComparer` ở Application (T23). Cập nhật BR-23, BR-25, F-24, F-26 (thêm AC3–AC5), ma trận kiểm chứng và ma trận truy vết dòng F-26. Đóng: Q-32. Quyết định T23 cùng ngày: BR-24(c) cấm thêm tên mà dạng PascalCase trùng tên dành riêng của code sinh ra (ví dụ `solution`, không phân biệt hoa thường); F-24 thêm luật chạy driver (output người dùng chuyển sang stderr, không so sánh; stdout chỉ chứa giá trị trả về; stderr ≤ 64 KB, không hiển thị; C# biên dịch với entry point cố định `-main:`). Cập nhật bảng đầu tài liệu |
+| v0.2.4 | 2026-12-04 | spec-analyst | Quyết định người dùng 2026-12-04 (GĐ-31, đã chốt): User đã đăng nhập, `Role = User` mở `/Admin/*` được chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị." (trước đây: chuyển tới `/Account/Login.aspx`); Guest vẫn về `/Account/Login.aspx?ReturnUrl=…`; vẫn chặn hai lớp. Ghi cơ chế toast chung (`Flash.Set` / `BRIK.toast`) vào quy ước hiển thị 3.1.1. Cập nhật 3.1.1 (bảng trang `/Default.aspx`, quy ước hiển thị lỗi), F-05 AC2, F-16 AC2, UC-10 E6, UC-13 (Trang, E2), 3.9.3, ma trận kiểm chứng F-05, ma trận truy vết F-05. Ghi hiện trạng: `Account/Login.aspx.cs` chưa theo quyết định này |
+| v0.2.5 | 2026-12-04 | main agent | Quyết định người dùng 2026-12-04 (GĐ-32, đã chốt): đổi mật khẩu chỉ ở tab Cài đặt của `/Account/Profile.aspx`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới `#settings`. Sửa F-07, sơ đồ trang 3.1.1, Phụ lục C |

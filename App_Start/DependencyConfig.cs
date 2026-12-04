@@ -59,6 +59,14 @@ namespace BRIK
             scope.Dispose();   // disposes AppDbContext and every other scoped IDisposable
         }
 
+        internal static T Resolve<T>(HttpContext context) where T : class
+        {
+            if (context == null) return null;
+
+            var scope = context.Items[ScopeKey] as IServiceScope;
+            return scope != null ? scope.ServiceProvider.GetService<T>() : null;
+        }
+
         public static void Shutdown()
         {
             var root = _root;

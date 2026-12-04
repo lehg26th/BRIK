@@ -11,6 +11,7 @@ namespace BRIK.Application.Accounts
         public const string EmailTaken = "Account.EmailTaken";
         public const string UserNameOrEmailTaken = "Account.UserNameOrEmailTaken";
         public const string InvalidCredentials = "Account.InvalidCredentials";
+        public const string CurrentPasswordWrong = "Account.CurrentPasswordWrong";
         public const string AccountLocked = "Account.AccountLocked";
         public const string RateLimited = "Account.RateLimited";
     }

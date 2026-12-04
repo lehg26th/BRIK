@@ -1,6 +1,7 @@
 ﻿(function () {
     'use strict';
     var root = document.documentElement;
+    root.classList.add('brik-js');
     if (root.hasAttribute('data-theme-lock')) {
         return;
     }

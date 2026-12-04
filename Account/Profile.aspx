@@ -1,0 +1,416 @@
+<%@ Page Title="Hồ sơ cá nhân" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" Async="true"
+    CodeBehind="Profile.aspx.cs" Inherits="BRIK.Account.Profile" %>
+<%@ Import Namespace="BRIK.Common" %>
+
+<asp:Content ContentPlaceHolderID="HeadContent" runat="server">
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/breadcrumb.css") %>" />
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/profile.css") %>" />
+</asp:Content>
+
+<asp:Content ContentPlaceHolderID="MainContent" runat="server">
+    <div id="profilePageWrapper" runat="server" class="profile-page-wrapper" data-active-tab="overview">
+        <nav class="brik-breadcrumb" aria-label="Đường dẫn">
+            <ol class="brik-breadcrumb__list">
+                <li><a href="~/" runat="server">Trang chủ</a></li>
+                <li aria-current="page">Hồ sơ cá nhân</li>
+            </ol>
+        </nav>
+
+        <header class="profile-page-header">
+            <h1 id="profileTitle" class="profile-page-title">Hồ sơ cá nhân</h1>
+            <p class="profile-page-lead">Quản lý thông tin tài khoản, tiến độ giải bài tập và thống kê nộp bài của bạn.</p>
+        </header>
+
+        <div class="profile-layout-grid">
+            <aside class="profile-sidebar-card" aria-label="Thông tin tài khoản">
+                <div class="profile-id-section">
+                    <div class="profile-id-header">
+                        <div class="profile-avatar-outer">
+                            <div class="profile-big-avatar" aria-hidden="true">
+                                <asp:Literal ID="litAvatarInitial" runat="server" Mode="Encode" />
+                            </div>
+                            <span class="profile-verified-badge" title="Tài khoản đang hoạt động" aria-hidden="true">
+                                <i data-lucide="check"></i>
+                            </span>
+                        </div>
+
+                        <div class="profile-id-details">
+                            <h2 class="profile-user-name"><asp:Literal ID="litUserName" runat="server" Mode="Encode" /></h2>
+                            <div class="profile-user-handle"><asp:Literal ID="litEmail" runat="server" Mode="Encode" /></div>
+                            <div class="profile-rank-badge" data-slot="t37-rank">
+                                <i data-lucide="trophy" aria-hidden="true"></i>
+                                <span>Hạng <asp:Literal ID="litRank" runat="server" Mode="Encode" Text="--" /></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a class="profile-btn-edit js-profile-tab-link" href="#settings" data-profile-tab="settings">
+                        <i data-lucide="edit-3" aria-hidden="true"></i>
+                        <span>Chỉnh sửa hồ sơ</span>
+                    </a>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-meta-list">
+                    <div class="profile-meta-item">
+                        <i data-lucide="calendar" aria-hidden="true"></i>
+                        <span>Gia nhập: <asp:Literal ID="litCreatedAt" runat="server" Mode="Encode" /></span>
+                    </div>
+                    <div class="profile-meta-item">
+                        <i data-lucide="shield-check" aria-hidden="true"></i>
+                        <span>Vai trò: <asp:Literal ID="litRoleText" runat="server" Mode="Encode" /></span>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-quick-stats">
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-val"><asp:Literal ID="litPoints" runat="server" Mode="Encode" Text="0" /></div>
+                        <div class="profile-stat-lbl">Điểm</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-val"><asp:Literal ID="litSolvedCount" runat="server" Mode="Encode" Text="0" /></div>
+                        <div class="profile-stat-lbl">Đã giải</div>
+                    </div>
+                    <div class="profile-stat-box">
+                        <div class="profile-stat-role-wrap">
+                            <span class="profile-stat-val--role"><asp:Literal ID="litRoleShort" runat="server" Mode="Encode" /></span>
+                        </div>
+                        <div class="profile-stat-lbl">Vai trò</div>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-lang-box">
+                    <div class="profile-sidebar-subtitle">Ngôn ngữ giải bài</div>
+                    <div class="profile-lang-list">
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <span class="profile-lang-icon profile-lang-icon--cpp" aria-hidden="true"></span>
+                                <span>C++17</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litCppCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <img class="profile-lang-icon" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" width="16" height="16" alt="" />
+                                <span>Python 3</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litPythonCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                        <div class="profile-lang-row">
+                            <span class="profile-lang-name">
+                                <span class="profile-lang-icon profile-lang-icon--cs" aria-hidden="true"></span>
+                                <span>C#</span>
+                            </span>
+                            <span class="profile-lang-val"><asp:Literal ID="litCSharpCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-sidebar-divider"></div>
+
+                <div class="profile-skills-box" data-slot="t37-skills">
+                    <div class="profile-sidebar-subtitle">Kỹ năng thuật toán</div>
+                    <p class="profile-t37-hint">Giải bài toán đầu tiên để mở khóa kỹ năng.</p>
+                </div>
+            </aside>
+
+            <section class="profile-main-content" aria-labelledby="profileTitle">
+                <nav class="profile-segmented-nav" aria-label="Điều hướng hồ sơ">
+                    <a id="lnkTabOverview" runat="server" href="#overview" class="profile-segmented-btn is-active js-profile-tab-link" data-profile-tab="overview" aria-current="page">
+                        <i data-lucide="layout-grid" aria-hidden="true"></i>
+                        <span>Tổng quan</span>
+                    </a>
+                    <a href="~/Submissions/" runat="server" class="profile-segmented-btn">
+                        <i data-lucide="history" aria-hidden="true"></i>
+                        <span>Lịch sử nộp bài</span>
+                    </a>
+                    <a id="lnkTabSettings" runat="server" href="#settings" class="profile-segmented-btn js-profile-tab-link" data-profile-tab="settings">
+                        <i data-lucide="sliders" aria-hidden="true"></i>
+                        <span>Cài đặt tài khoản</span>
+                    </a>
+                </nav>
+
+                <div id="tabOverview" runat="server" class="profile-tab-pane is-active" data-profile-pane="overview">
+                    <div class="profile-stack">
+                        <div class="profile-card">
+                            <div class="profile-card-header">
+                                <h2 class="profile-card-title">Tiến độ giải bài toán</h2>
+                                <span class="profile-card-subtitle">
+                                    Đã giải: <strong><asp:Literal ID="litSolvedCountCenter" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litTotalProblems" runat="server" Mode="Encode" Text="0" /> bài
+                                    (Tỉ lệ AC: <strong><asp:Literal ID="litAcceptanceRate" runat="server" Mode="Encode" Text="0%" /></strong>)
+                                </span>
+                            </div>
+
+                            <div class="lc-compact-bars-grid">
+                                <div class="lc-compact-bar-item">
+                                    <div class="lc-bar-header">
+                                        <span class="lc-bar-title lc-bar-title--easy">
+                                            <span class="lc-dot lc-dot--easy" aria-hidden="true"></span>
+                                            Easy
+                                        </span>
+                                        <span class="lc-bar-count">
+                                            <strong><asp:Literal ID="litEasySolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litEasyTotal" runat="server" Mode="Encode" Text="0" />
+                                        </span>
+                                    </div>
+                                    <div class="lc-track">
+                                        <div class="lc-fill lc-fill--easy" id="barEasy" runat="server"></div>
+                                    </div>
+                                </div>
+
+                                <div class="lc-compact-bar-item">
+                                    <div class="lc-bar-header">
+                                        <span class="lc-bar-title lc-bar-title--med">
+                                            <span class="lc-dot lc-dot--med" aria-hidden="true"></span>
+                                            Medium
+                                        </span>
+                                        <span class="lc-bar-count">
+                                            <strong><asp:Literal ID="litMediumSolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litMediumTotal" runat="server" Mode="Encode" Text="0" />
+                                        </span>
+                                    </div>
+                                    <div class="lc-track">
+                                        <div class="lc-fill lc-fill--med" id="barMedium" runat="server"></div>
+                                    </div>
+                                </div>
+
+                                <div class="lc-compact-bar-item">
+                                    <div class="lc-bar-header">
+                                        <span class="lc-bar-title lc-bar-title--hard">
+                                            <span class="lc-dot lc-dot--hard" aria-hidden="true"></span>
+                                            Hard
+                                        </span>
+                                        <span class="lc-bar-count">
+                                            <strong><asp:Literal ID="litHardSolved" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litHardTotal" runat="server" Mode="Encode" Text="0" />
+                                        </span>
+                                    </div>
+                                    <div class="lc-track">
+                                        <div class="lc-fill lc-fill--hard" id="barHard" runat="server"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-card">
+                            <div class="profile-card-header">
+                                <h2 class="profile-card-title">Tổng quan bài nộp</h2>
+                                <span class="profile-card-subtitle">
+                                    Chuỗi dài nhất: <strong><asp:Literal ID="litLongestStreak" runat="server" Mode="Encode" Text="0" /> ngày</strong>
+                                </span>
+                            </div>
+
+                            <div class="pf-stats-kpis">
+                                <div class="pf-kpi-box">
+                                    <div class="pf-kpi-val"><asp:Literal ID="litTotalSubmissions" runat="server" Mode="Encode" Text="0" /></div>
+                                    <div class="pf-kpi-lbl">Lượt nộp</div>
+                                </div>
+                                <div class="pf-kpi-box">
+                                    <div class="pf-kpi-val pf-kpi-val--ac"><asp:Literal ID="litAcceptedSubmissions" runat="server" Mode="Encode" Text="0" /></div>
+                                    <div class="pf-kpi-lbl">Accepted</div>
+                                </div>
+                                <div class="pf-kpi-box">
+                                    <div class="pf-kpi-val"><asp:Literal ID="litOverviewAcRate" runat="server" Mode="Encode" Text="0%" /></div>
+                                    <div class="pf-kpi-lbl">Tỉ lệ AC</div>
+                                </div>
+                                <div class="pf-kpi-box">
+                                    <div class="pf-kpi-val"><asp:Literal ID="litOverviewPoints" runat="server" Mode="Encode" Text="0" /></div>
+                                    <div class="pf-kpi-lbl">Tổng điểm</div>
+                                </div>
+                            </div>
+
+                            <div class="pf-verdict-wrap">
+                                <div class="pf-verdict-bar" aria-label="Phân bố verdict bài nộp">
+                                    <div class="pf-vb-seg pf-vb-seg--ac" id="vbAc" runat="server"></div>
+                                    <div class="pf-vb-seg pf-vb-seg--wa" id="vbWa" runat="server"></div>
+                                    <div class="pf-vb-seg pf-vb-seg--tle" id="vbTle" runat="server"></div>
+                                    <div class="pf-vb-seg pf-vb-seg--other" id="vbOther" runat="server"></div>
+                                </div>
+                                <div class="pf-verdict-legend">
+                                    <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--ac" aria-hidden="true"></span>AC <strong><asp:Literal ID="litVbAc" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                    <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--wa" aria-hidden="true"></span>WA <strong><asp:Literal ID="litVbWa" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                    <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--tle" aria-hidden="true"></span>TLE <strong><asp:Literal ID="litVbTle" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                    <span class="pf-vl-item"><span class="pf-vl-dot pf-vl-dot--other" aria-hidden="true"></span>Khác <strong><asp:Literal ID="litVbOther" runat="server" Mode="Encode" Text="0" /></strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-card" data-slot="t37-activity">
+                            <div class="profile-card-header">
+                                <h2 class="profile-card-title">Bài nộp gần đây</h2>
+                                <a href="~/Problems/" runat="server" class="pf-card-action">
+                                    <span>Danh sách bài tập</span>
+                                    <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                                </a>
+                            </div>
+
+                            <div class="pf-recent-empty">
+                                <p>Bạn chưa có bài nộp nào. Hãy thử giải một bài Easy đầu tiên để bắt đầu chuỗi ngày luyện tập!</p>
+                                <a href="~/Problems/?difficulty=Easy" runat="server" class="pf-empty-cta">
+                                    <i data-lucide="code-2" aria-hidden="true"></i>
+                                    <span>Luyện tập ngay</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabSettings" runat="server" class="profile-tab-pane" data-profile-pane="settings">
+                    <div class="profile-stack">
+                        <div class="profile-card profile-settings-card">
+                            <div class="profile-settings-head">
+                                <h2 class="profile-settings-title">Thông tin tài khoản</h2>
+                                <p class="profile-settings-desc">Thông tin định danh hiện tại của tài khoản trên hệ thống BRIK.</p>
+                            </div>
+
+                            <div class="profile-settings-grid">
+                                <div class="profile-field-group">
+                                    <span class="profile-field-label">Tên đăng nhập</span>
+                                    <div class="profile-readonly-field">
+                                        <i data-lucide="user" class="profile-input-icon" aria-hidden="true"></i>
+                                        <span class="profile-readonly-value"><asp:Literal ID="litSettingsUserName" runat="server" Mode="Encode" /></span>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-group">
+                                    <span class="profile-field-label">Email</span>
+                                    <div class="profile-readonly-field">
+                                        <i data-lucide="mail" class="profile-input-icon" aria-hidden="true"></i>
+                                        <span class="profile-readonly-value"><asp:Literal ID="litSettingsEmail" runat="server" Mode="Encode" /></span>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-group">
+                                    <span class="profile-field-label">Vai trò</span>
+                                    <div class="profile-readonly-field">
+                                        <i data-lucide="shield-check" class="profile-input-icon" aria-hidden="true"></i>
+                                        <span class="profile-readonly-value"><asp:Literal ID="litSettingsRole" runat="server" Mode="Encode" /></span>
+                                    </div>
+                                </div>
+
+                                <div class="profile-field-group">
+                                    <span class="profile-field-label">Ngày gia nhập</span>
+                                    <div class="profile-readonly-field">
+                                        <i data-lucide="calendar" class="profile-input-icon" aria-hidden="true"></i>
+                                        <span class="profile-readonly-value"><asp:Literal ID="litSettingsCreatedAt" runat="server" Mode="Encode" /></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-card profile-settings-card">
+                            <div class="profile-settings-head">
+                                <h2 class="profile-settings-title">Bảo mật &amp; Đổi mật khẩu</h2>
+                                <p class="profile-settings-desc">Đổi mật khẩu tài khoản để đảm bảo an toàn cho tiến trình học tập của bạn.</p>
+                            </div>
+
+                            <div class="brik-auth-form-host" data-enter-submit="true">
+                                <asp:Panel ID="pnlPasswordError" runat="server" Visible="false" CssClass="brik-auth-alert alert alert-danger" role="alert">
+                                    <asp:Literal ID="litPasswordError" runat="server" Mode="Encode" />
+                                </asp:Panel>
+
+                                <asp:ValidationSummary ID="vsChangePassword" runat="server" ValidationGroup="ProfileChangePassword" DisplayMode="BulletList" CssClass="brik-auth-alert alert alert-danger" role="alert" />
+
+                                <div class="profile-field-group">
+                                    <label class="profile-field-label" for="<%: txtCurrentPassword.ClientID %>">
+                                        Mật khẩu hiện tại <span class="profile-required-mark" aria-hidden="true">*</span>
+                                    </label>
+                                    <div class="brik-auth-password">
+                                        <i data-lucide="lock" class="profile-input-icon" aria-hidden="true"></i>
+                                        <asp:TextBox ID="txtCurrentPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password profile-settings-input" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại" />
+                                        <button
+                                            type="button"
+                                            class="brik-auth-pw-toggle js-pw-toggle"
+                                            aria-pressed="false"
+                                            aria-label="Hiện mật khẩu"
+                                            title="Hiện mật khẩu"
+                                            data-label-show="Hiện mật khẩu"
+                                            data-label-hide="Ẩn mật khẩu">
+                                            <i data-lucide="eye" class="brik-pw-icon-show" aria-hidden="true"></i>
+                                            <i data-lucide="eye-off" class="brik-pw-icon-hide" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                    <asp:RequiredFieldValidator ID="rfvCurrentPassword" runat="server" ValidationGroup="ProfileChangePassword" ControlToValidate="txtCurrentPassword" Display="None" ErrorMessage="Vui lòng nhập mật khẩu hiện tại." />
+                                </div>
+
+                                <div class="profile-settings-grid">
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label" for="<%: txtNewPassword.ClientID %>">
+                                            Mật khẩu mới <span class="profile-required-mark" aria-hidden="true">*</span>
+                                        </label>
+                                        <div class="brik-auth-password">
+                                            <i data-lucide="key-round" class="profile-input-icon" aria-hidden="true"></i>
+                                            <asp:TextBox ID="txtNewPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password profile-settings-input" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="new-password" placeholder="Nhập mật khẩu mới" />
+                                            <button
+                                                type="button"
+                                                class="brik-auth-pw-toggle js-pw-toggle"
+                                                aria-pressed="false"
+                                                aria-label="Hiện mật khẩu"
+                                                title="Hiện mật khẩu"
+                                                data-label-show="Hiện mật khẩu"
+                                                data-label-hide="Ẩn mật khẩu">
+                                                <i data-lucide="eye" class="brik-pw-icon-show" aria-hidden="true"></i>
+                                                <i data-lucide="eye-off" class="brik-pw-icon-hide" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <asp:RequiredFieldValidator ID="rfvNewPassword" runat="server" ValidationGroup="ProfileChangePassword" ControlToValidate="txtNewPassword" Display="None" ErrorMessage="Vui lòng nhập mật khẩu mới." />
+                                        <asp:RegularExpressionValidator ID="revNewPassword" runat="server" ValidationGroup="ProfileChangePassword" ControlToValidate="txtNewPassword" Display="None" ErrorMessage="Mật khẩu phải có từ 8 đến 128 ký tự." />
+                                    </div>
+
+                                    <div class="profile-field-group">
+                                        <label class="profile-field-label" for="<%: txtConfirmNewPassword.ClientID %>">
+                                            Xác nhận mật khẩu mới <span class="profile-required-mark" aria-hidden="true">*</span>
+                                        </label>
+                                        <div class="brik-auth-password">
+                                            <i data-lucide="shield-check" class="profile-input-icon" aria-hidden="true"></i>
+                                            <asp:TextBox ID="txtConfirmNewPassword" runat="server" CssClass="brik-auth-input brik-auth-input--password profile-settings-input" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" />
+                                            <button
+                                                type="button"
+                                                class="brik-auth-pw-toggle js-pw-toggle"
+                                                aria-pressed="false"
+                                                aria-label="Hiện mật khẩu"
+                                                title="Hiện mật khẩu"
+                                                data-label-show="Hiện mật khẩu"
+                                                data-label-hide="Ẩn mật khẩu">
+                                                <i data-lucide="eye" class="brik-pw-icon-show" aria-hidden="true"></i>
+                                                <i data-lucide="eye-off" class="brik-pw-icon-hide" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <asp:RequiredFieldValidator ID="rfvConfirmNewPassword" runat="server" ValidationGroup="ProfileChangePassword" ControlToValidate="txtConfirmNewPassword" Display="None" ErrorMessage="Vui lòng xác nhận mật khẩu mới." />
+                                        <asp:CompareValidator ID="cvConfirmNewPassword" runat="server" ValidationGroup="ProfileChangePassword" ControlToValidate="txtConfirmNewPassword" ControlToCompare="txtNewPassword" Operator="Equal" Display="None" ErrorMessage="Mật khẩu xác nhận không khớp." />
+                                    </div>
+                                </div>
+
+                                <div class="profile-pw-rules">
+                                    <div class="profile-pw-rules-item">
+                                        <i data-lucide="check" aria-hidden="true"></i>
+                                        <span>Độ dài từ 8 đến 128 ký tự</span>
+                                    </div>
+                                    <div class="profile-pw-rules-item">
+                                        <i data-lucide="check" aria-hidden="true"></i>
+                                        <span>Mật khẩu xác nhận phải trùng khớp với mật khẩu mới</span>
+                                    </div>
+                                    <div class="profile-pw-rules-item">
+                                        <i data-lucide="check" aria-hidden="true"></i>
+                                        <span>Nên kết hợp chữ cái, số hoặc ký tự đặc biệt để tăng độ bảo mật</span>
+                                    </div>
+                                </div>
+
+                                <span class="profile-submit-wrap">
+                                    <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                                    <asp:Button ID="btnChangePassword" runat="server" Text="Cập nhật mật khẩu" CssClass="profile-submit-btn brik-auth-submit" ValidationGroup="ProfileChangePassword" OnClick="btnChangePassword_Click" />
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</asp:Content>
+
+<asp:Content ContentPlaceHolderID="ScriptsContent" runat="server">
+    <script src="<%: Asset.Url("~/Scripts/profile.js") %>"></script>
+</asp:Content>

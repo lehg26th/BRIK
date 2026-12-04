@@ -3,6 +3,7 @@ using BRIK.Application.Abstractions;
 using BRIK.Domain.Interfaces;
 using BRIK.Infrastructure.Events;
 using BRIK.Infrastructure.Persistence;
+using BRIK.Infrastructure.Persistence.ReadStores;
 using BRIK.Infrastructure.Persistence.Repositories;
 using BRIK.Infrastructure.Security;
 using BRIK.Infrastructure.Time;
@@ -31,6 +32,8 @@ namespace BRIK.Infrastructure
             services.AddScoped<ITagRepository, TagRepository>();
             services.AddScoped<ISubmissionRepository, SubmissionRepository>();
             services.AddScoped<ICommentRepository, CommentRepository>();
+            services.AddScoped<IStatsReadStore, EfStatsReadStore>();
+            services.AddScoped<IAccountProfileReadStore, EfAccountProfileReadStore>();
 
             services.AddSingleton<IClock, SystemClock>();
             services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();

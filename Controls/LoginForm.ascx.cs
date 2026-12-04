@@ -22,6 +22,7 @@ namespace BRIK.Controls
     public partial class LoginForm : UserControl
     {
         public const string DefaultValidationGroup = "Login";
+        private const string SuccessMessagePrefix = "Đăng nhập thành công. Chào mừng trở lại, ";
 
         private readonly IAccountService _accounts;
         private string _validationGroup = DefaultValidationGroup;
@@ -43,7 +44,10 @@ namespace BRIK.Controls
         /// <summary>Where to go after a successful sign-in.</summary>
         public AuthRedirectMode RedirectMode { get; set; }
 
-        /// <summary>When true (default), a pending flash message is shown inside the form on GET.</summary>
+        /// <summary>
+        /// When true (default), a pending flash message is shown inside the form on an anonymous GET.
+        /// Signed-in requests leave it to Site.Master's toast (e.g. the sign-in success notice).
+        /// </summary>
         public bool ShowsFlashNotice { get; set; }
 
         /// <summary>True when this request is a postback raised by the form's submit button.</summary>
@@ -63,7 +67,7 @@ namespace BRIK.Controls
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (IsPostBack || !ShowsFlashNotice)
+            if (IsPostBack || !ShowsFlashNotice || Request.IsAuthenticated)
             {
                 return;
             }
@@ -111,6 +115,7 @@ namespace BRIK.Controls
 
             AuthenticatedUserDto user = result.Value;
             FormsAuthHelper.SignIn(Context, user.Id, user.UserName, user.Role.ToString(), user.RememberMe);
+            Flash.Set(Context, FlashType.Success, SuccessMessagePrefix + user.UserName + "!");
             Response.Redirect(SuccessUrl(), false);
             Context.ApplicationInstance.CompleteRequest();
         }

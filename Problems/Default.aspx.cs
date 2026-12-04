@@ -11,6 +11,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Problems;
+using BRIK.Common;
 using BRIK.Domain.Enums;
 using BRIK.Domain.Interfaces;
 
@@ -21,6 +22,10 @@ namespace BRIK.Problems
         private static readonly int[] AllowedPageSizes = { 10, 20, 50 };
         private const string ChevronLeftSvg = "<svg class=\"pg__icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"15 18 9 12 15 6\"></polyline></svg>";
         private const string ChevronRightSvg = "<svg class=\"pg__icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"9 18 15 12 9 6\"></polyline></svg>";
+
+        private const string PickOnePickingMessage = "Đang chọn ngẫu nhiên một bài…";
+        private const string PickOneEmptyMessage = "Không có bài nào khớp bộ lọc để chọn.";
+        private const string PickOneSuccessPrefix = "Đã chọn ngẫu nhiên: ";
 
         private readonly IProblemQueries _problems;
         private readonly ICurrentUser _currentUser;
@@ -225,6 +230,12 @@ namespace BRIK.Problems
             RegisterAsyncTask(new PageAsyncTask(PickOneAsync));
         }
 
+        protected void btnPickOne_PreRender(object sender, EventArgs e)
+        {
+            btnPickOne.Attributes["data-toast-picking"] = PickOnePickingMessage;
+            btnPickOne.Attributes["data-toast-empty"] = PickOneEmptyMessage;
+        }
+
         protected bool IsTagActive(string tagName)
         {
             return !string.IsNullOrEmpty(ActiveTag)
@@ -350,11 +361,16 @@ namespace BRIK.Problems
             if (result.Items.Count > 0)
             {
                 var random = new Random();
-                int index = random.Next(result.Items.Count);
-                string url = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(result.Items[index].Slug ?? string.Empty));
+                ProblemListItemDto picked = result.Items[random.Next(result.Items.Count)];
+                string url = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(picked.Slug ?? string.Empty));
+                string name = string.IsNullOrWhiteSpace(picked.Title) ? picked.Slug : picked.Title;
+                Flash.Set(Context, FlashType.Success, PickOneSuccessPrefix + name);
                 Response.Redirect(url, false);
                 Context.ApplicationInstance.CompleteRequest();
+                return;
             }
+
+            Flash.Set(Context, FlashType.Warning, PickOneEmptyMessage);
         }
 
         private string BuildPagerHtml(int currentPage, int totalPages)

@@ -1,6 +1,9 @@
 using System;
 using BRIK.Application;
 using BRIK.Application.Abstractions;
+using BRIK.Application.Accounts;
+using BRIK.Application.Admin;
+using BRIK.Application.Statistics;
 using BRIK.Domain.Interfaces;
 using BRIK.Infrastructure;
 using BRIK.Infrastructure.Persistence;
@@ -72,6 +75,11 @@ namespace BRIK.Tests.Infrastructure
                 Assert.NotNull(sp.GetRequiredService<ITagRepository>());
                 Assert.NotNull(sp.GetRequiredService<ISubmissionRepository>());
                 Assert.NotNull(sp.GetRequiredService<ICommentRepository>());
+                Assert.NotNull(sp.GetRequiredService<IStatsService>());
+                Assert.NotNull(sp.GetRequiredService<IStatsReadStore>());
+                Assert.NotNull(sp.GetRequiredService<IAccountProfileService>());
+                Assert.NotNull(sp.GetRequiredService<IAccountProfileReadStore>());
+                Assert.NotNull(sp.GetRequiredService<IAdminAccessService>());
                 Assert.NotNull(sp.GetRequiredService<IClock>());
                 Assert.NotNull(sp.GetRequiredService<IDomainEventDispatcher>());
             }

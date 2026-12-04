@@ -14,6 +14,9 @@ namespace BRIK
         /// <summary>phCtaRegister control.</summary>
         protected global::System.Web.UI.WebControls.PlaceHolder phCtaRegister;
 
+        /// <summary>rptStats control.</summary>
+        protected global::System.Web.UI.WebControls.Repeater rptStats;
+
         /// <summary>Master property (strongly typed via the MasterType directive).</summary>
         public new global::BRIK.SiteMaster Master
         {
