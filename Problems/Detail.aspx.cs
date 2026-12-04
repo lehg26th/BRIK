@@ -6,6 +6,9 @@ using System.Web;
 using System.Web.Security;
 using System.Web.UI;
 using BRIK.Application.Problems;
+using BRIK.Application.Submissions;
+using BRIK.Domain.Enums;
+using System.Web.UI.WebControls;
 
 namespace BRIK.Problems
 {
@@ -16,6 +19,7 @@ namespace BRIK.Problems
     public partial class Detail : Page
     {
         private readonly IProblemWorkspaceQueries _workspace;
+        private readonly ISubmissionService _submissionService;
 
         // Required by Visual Studio Web Forms Design View / IntelliSense;
         // ASP.NET runtime still generates only the public DI constructor below.
@@ -27,6 +31,79 @@ namespace BRIK.Problems
         {
             if (workspace == null) throw new ArgumentNullException("workspace");
             _workspace = workspace;
+        }
+
+        public Detail(IProblemWorkspaceQueries workspace, ISubmissionService submissionService)
+            : this(workspace)
+        {
+            if (submissionService == null) throw new ArgumentNullException("submissionService");
+            _submissionService = submissionService;
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            var runButton = new Button
+            {
+                ID = "btnRunSubmission",
+                Text = "Chạy thử",
+                CssClass = "btn btn-sm btn-outline-secondary px-3"
+            };
+            runButton.Click += RunSubmission_Click;
+            phSubmit.Controls.Add(runButton);
+
+            var submitButton = new Button
+            {
+                ID = "btnSubmitSubmission",
+                Text = "Nộp bài",
+                CssClass = "btn btn-sm btn-primary px-3 fw-semibold"
+            };
+            submitButton.Click += SubmitSubmission_Click;
+            phSubmit.Controls.Add(submitButton);
+
+            phSubmit.Controls.Add(new Literal { ID = "litSubmissionMessage", Mode = LiteralMode.Encode });
+        }
+
+        private async void RunSubmission_Click(object sender, EventArgs e)
+        {
+            await CreatePendingSubmissionAsync(SubmissionKind.Run);
+        }
+
+        private async void SubmitSubmission_Click(object sender, EventArgs e)
+        {
+            await CreatePendingSubmissionAsync(SubmissionKind.Submit);
+        }
+
+        private async Task CreatePendingSubmissionAsync(SubmissionKind kind)
+        {
+            Literal message = phSubmit.FindControl("litSubmissionMessage") as Literal;
+            if (_submissionService == null)
+            {
+                if (message != null) message.Text = "Chức năng nộp bài chưa được khởi tạo.";
+                return;
+            }
+
+            var workspaceResult = await _workspace.GetBySlugAsync(Request.QueryString["slug"], CancellationToken.None);
+            if (workspaceResult.IsFailure)
+            {
+                if (message != null) message.Text = workspaceResult.Error.Message;
+                return;
+            }
+
+            var request = new SubmissionRequest(
+                workspaceResult.Value.Detail.Id,
+                ucEditor.SelectedLanguage,
+                ucEditor.SourceCode);
+
+            var result = kind == SubmissionKind.Run
+                ? await _submissionService.RunAsync(request, CancellationToken.None)
+                : await _submissionService.SubmitAsync(request, CancellationToken.None);
+
+            if (message != null)
+            {
+                message.Text = result.IsSuccess
+                    ? string.Format("Đã tạo submission #{0} ở trạng thái Pending.", result.Value.Id)
+                    : result.Error.Message;
+            }
         }
 
         protected void Page_Load(object sender, EventArgs e)
