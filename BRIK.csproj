@@ -100,6 +100,7 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="App_Start\BreadcrumbStyleStartup.cs" />
     <Compile Include="App_Start\DependencyConfig.cs" />
     <Compile Include="App_Start\ScopedWebObjectActivator.cs" />
     <Compile Include="Security\HttpCurrentUser.cs" />
@@ -109,6 +110,7 @@
     <Content Include="Problems\Default.aspx" />
     <Content Include="Problems\Detail.aspx" />
     <Content Include="Controls\CodeEditor.ascx" />
+    <Content Include="Content\css\breadcrumb.css" />
     <Content Include="Content\css\problems-list.css" />
     <Content Include="Content\css\problem-detail.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
