@@ -72,6 +72,20 @@ namespace BRIK.Application.Problems.Signatures
         };
 
         /// <summary>
+        /// Names that are reserved in their C# PascalCase form: the C# starter code and judge driver turn the
+        /// function name <c>twoSum</c> into the method <c>TwoSum</c> of class <c>Solution</c>, so <c>solution</c>
+        /// would become a member named like its enclosing type (CS0542), <c>main</c>/<c>program</c> would mimic the
+        /// entry point, and <c>toString</c>/<c>getType</c>... would hide <see cref="object"/> members. Applied to
+        /// parameter names too (simpler rule, no seed problem uses any of them). The driver's own names
+        /// (<c>__BrikJudgeDriver</c>, <c>_brik...</c>) cannot be produced: names cannot contain "__" or start with '_'.
+        /// </summary>
+        private static readonly HashSet<string> ReservedPascalCase = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Solution", "Main", "Program",
+            "Equals", "GetHashCode", "GetType", "ToString", "Finalize", "MemberwiseClone", "ReferenceEquals"
+        };
+
+        /// <summary>
         /// Null when <paramref name="name"/> is acceptable; otherwise a Vietnamese reason
         /// (without a trailing period) that does not repeat the name.
         /// </summary>
@@ -82,7 +96,17 @@ namespace BRIK.Application.Problems.Signatures
             if (!Pattern.IsMatch(name)) return "chỉ gồm chữ cái tiếng Anh, chữ số, dấu '_' và phải bắt đầu bằng chữ cái";
             if (name.IndexOf("__", StringComparison.Ordinal) >= 0) return "không được chứa hai dấu '_' liền nhau";
             if (Reserved.Contains(name)) return "trùng từ khóa hoặc tên dành riêng của C#, Python hoặc C++";
+            if (string.Equals(name, "solution", StringComparison.OrdinalIgnoreCase) || ReservedPascalCase.Contains(ToPascalCase(name)))
+            {
+                return "trùng tên dành riêng của code sinh ra (Solution, Main, ToString...) khi viết hoa chữ cái đầu";
+            }
             return null;
+        }
+
+        /// <summary>Same rule as the C# starter code / judge driver: first letter upper-cased.</summary>
+        private static string ToPascalCase(string name)
+        {
+            return char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
     }
 }
