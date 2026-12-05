@@ -1,0 +1,533 @@
+(function () {
+    'use strict';
+
+    var SIGNATURE_TEMPLATES = {
+        twoSum: '{"name":"twoSum","params":[{"name":"nums","type":"int[]"},{"name":"target","type":"int"}],"returns":"int[]"}',
+        isPalindrome: '{"name":"isPalindrome","params":[{"name":"s","type":"string"}],"returns":"bool"}',
+        maxSubArray: '{"name":"maxSubArray","params":[{"name":"nums","type":"int[]"}],"returns":"int"}'
+    };
+
+    function createLucideIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    }
+
+    function initSidebarToggle() {
+        var layout = document.getElementById('admLayout');
+        var btn = document.getElementById('admSidebarToggle');
+        if (!layout || !btn) {
+            return;
+        }
+
+        var root = document.documentElement;
+        if (root.classList.contains('adm-sidebar-collapsed')) {
+            layout.classList.add('is-sidebar-collapsed');
+        }
+
+        function sync() {
+            var collapsed = layout.classList.contains('is-sidebar-collapsed');
+            var label = collapsed ? btn.getAttribute('data-label-expand') : btn.getAttribute('data-label-collapse');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            if (label) {
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            }
+        }
+
+        btn.addEventListener('click', function () {
+            var collapsed = layout.classList.toggle('is-sidebar-collapsed');
+            root.classList.toggle('adm-sidebar-collapsed', collapsed);
+            try {
+                if (collapsed) {
+                    window.localStorage.setItem('brik-adm-sidebar', 'collapsed');
+                } else {
+                    window.localStorage.removeItem('brik-adm-sidebar');
+                }
+            } catch (e) {
+            }
+            sync();
+        });
+
+        sync();
+    }
+
+    var REFRESH_TOAST_KEY = 'brik-adm-refresh-toast';
+    var REFRESH_TOAST_MAX_AGE_MS = 15000;
+
+    function markPendingRefreshToast(url) {
+        try {
+            window.sessionStorage.setItem(REFRESH_TOAST_KEY, JSON.stringify({
+                url: url,
+                at: Date.now()
+            }));
+        } catch (e) {
+        }
+    }
+
+    function consumeRefreshToast() {
+        var raw;
+        try {
+            raw = window.sessionStorage.getItem(REFRESH_TOAST_KEY);
+            if (raw) {
+                window.sessionStorage.removeItem(REFRESH_TOAST_KEY);
+            }
+        } catch (e) {
+            return;
+        }
+        if (!raw || !window.BRIK || typeof window.BRIK.toast !== 'function') {
+            return;
+        }
+
+        var payload;
+        try {
+            payload = JSON.parse(raw);
+        } catch (e) {
+            return;
+        }
+
+        var currentUrl = window.location.pathname + window.location.search;
+        if (!payload || payload.url !== currentUrl || typeof payload.at !== 'number' || (Date.now() - payload.at) > REFRESH_TOAST_MAX_AGE_MS) {
+            return;
+        }
+
+        if (document.querySelector('.adm-alert--danger')) {
+            window.BRIK.toast('Kh\u00f4ng th\u1ec3 l\u00e0m m\u1edbi d\u1eef li\u1ec7u.', 'error');
+            return;
+        }
+
+        window.BRIK.toast('\u0110\u00e3 l\u00e0m m\u1edbi d\u1eef li\u1ec7u.', 'success');
+    }
+
+    function initRefreshButtons() {
+        consumeRefreshToast();
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('[data-adm-refresh]') : null;
+            if (!btn || btn.disabled) {
+                return;
+            }
+            var targetUrl = window.location.pathname + window.location.search;
+            btn.disabled = true;
+            btn.classList.add('is-loading');
+            btn.setAttribute('aria-busy', 'true');
+            markPendingRefreshToast(targetUrl);
+            window.location.assign(targetUrl);
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+            Array.prototype.forEach.call(document.querySelectorAll('[data-adm-refresh]'), function (btn) {
+                btn.disabled = false;
+                btn.classList.remove('is-loading');
+                btn.removeAttribute('aria-busy');
+            });
+            if (window.BRIK && typeof window.BRIK.dismissToasts === 'function') {
+                window.BRIK.dismissToasts();
+            }
+        });
+    }
+
+    function createPager(cfg) {
+        var currentPage = 1;
+        var pageSize = cfg.defaultPageSize || 10;
+        var pagerEl = document.getElementById(cfg.pagerId);
+        var tableEl = document.getElementById(cfg.tableId);
+        var noMatchEl = cfg.noMatchId ? document.getElementById(cfg.noMatchId) : null;
+        var countBadgeEl = cfg.countBadgeId ? document.getElementById(cfg.countBadgeId) : null;
+
+        function buildSummary(startNum, endNum, total) {
+            var summary = document.createElement('span');
+            summary.className = 'adm-pager__summary';
+            summary.appendChild(document.createTextNode('Hi\u1ec3n th\u1ecb '));
+
+            var rangeBold = document.createElement('b');
+            rangeBold.textContent = startNum + ' - ' + endNum;
+            summary.appendChild(rangeBold);
+
+            summary.appendChild(document.createTextNode(' trong t\u1ed5ng s\u1ed1 '));
+
+            var totalBold = document.createElement('b');
+            totalBold.textContent = String(total);
+            summary.appendChild(totalBold);
+            return summary;
+        }
+
+        function buildSizeSelector() {
+            var wrap = document.createElement('span');
+            wrap.className = 'adm-pager__size';
+
+            var label = document.createElement('label');
+            label.className = 'adm-pager__size-label';
+            label.textContent = 'M\u1ed7i trang';
+
+            var select = document.createElement('select');
+            select.className = 'adm-pager__size-select';
+            select.setAttribute('aria-label', 'S\u1ed1 d\u00f2ng m\u1ed7i trang');
+
+            [5, 10, 20, 50].forEach(function (size) {
+                var option = document.createElement('option');
+                option.value = String(size);
+                option.textContent = String(size);
+                if (size === pageSize) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+
+            select.addEventListener('change', function () {
+                pageSize = parseInt(this.value, 10) || 10;
+                currentPage = 1;
+                render(false);
+            });
+
+            wrap.appendChild(label);
+            wrap.appendChild(select);
+            return wrap;
+        }
+
+        function render(resetPage) {
+            if (resetPage) {
+                currentPage = 1;
+            }
+
+            var allRows = Array.prototype.slice.call(document.querySelectorAll(cfg.rowSelector));
+            var matched = [];
+
+            allRows.forEach(function (row) {
+                var ok = typeof cfg.matchFn === 'function' ? cfg.matchFn(row) : true;
+                if (ok) {
+                    matched.push(row);
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            var total = matched.length;
+            if (countBadgeEl) {
+                countBadgeEl.textContent = total + '/' + allRows.length;
+            }
+            if (noMatchEl) {
+                noMatchEl.style.display = (total === 0 && allRows.length > 0) ? 'block' : 'none';
+            }
+            if (tableEl) {
+                tableEl.style.display = (total === 0 && allRows.length > 0) ? 'none' : '';
+            }
+
+            if (!pagerEl) {
+                matched.forEach(function (r) { r.style.display = ''; });
+                return;
+            }
+
+            if (total === 0) {
+                pagerEl.style.display = 'none';
+                return;
+            }
+
+            pagerEl.style.display = 'flex';
+
+            var totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            var startIdx = (currentPage - 1) * pageSize;
+            var endIdx = Math.min(startIdx + pageSize, total);
+
+            matched.forEach(function (row, idx) {
+                row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+            });
+
+            while (pagerEl.firstChild) {
+                pagerEl.removeChild(pagerEl.firstChild);
+            }
+
+            pagerEl.appendChild(buildSummary(startIdx + 1, endIdx, total));
+
+            var controls = document.createElement('div');
+            controls.className = 'adm-pager__controls';
+            controls.appendChild(buildSizeSelector());
+
+            var btnWrap = document.createElement('span');
+            btnWrap.className = 'adm-pager__buttons';
+
+            var btnPrev = document.createElement('button');
+            btnPrev.type = 'button';
+            btnPrev.className = 'adm-pager__btn';
+            btnPrev.disabled = currentPage <= 1;
+            btnPrev.textContent = 'Tr\u01b0\u1edbc';
+            btnPrev.addEventListener('click', function () {
+                if (currentPage > 1) {
+                    currentPage--;
+                    render(false);
+                }
+            });
+            btnWrap.appendChild(btnPrev);
+
+            function addNum(p) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'adm-pager__num' + (p === currentPage ? ' is-current' : '');
+                b.textContent = String(p);
+                if (p !== currentPage) {
+                    b.addEventListener('click', function () {
+                        currentPage = p;
+                        render(false);
+                    });
+                }
+                btnWrap.appendChild(b);
+            }
+
+            function addDots() {
+                var s = document.createElement('span');
+                s.className = 'adm-pager__ellipsis';
+                s.textContent = '\u2026';
+                btnWrap.appendChild(s);
+            }
+
+            var p;
+            if (totalPages <= 7) {
+                for (p = 1; p <= totalPages; p++) {
+                    addNum(p);
+                }
+            } else {
+                addNum(1);
+                if (currentPage > 3) addDots();
+                var sp = Math.max(2, currentPage - 1);
+                var ep = Math.min(totalPages - 1, currentPage + 1);
+                for (p = sp; p <= ep; p++) {
+                    addNum(p);
+                }
+                if (currentPage < totalPages - 2) addDots();
+                addNum(totalPages);
+            }
+
+            var btnNext = document.createElement('button');
+            btnNext.type = 'button';
+            btnNext.className = 'adm-pager__btn';
+            btnNext.disabled = currentPage >= totalPages;
+            btnNext.textContent = 'Sau';
+            btnNext.addEventListener('click', function () {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    render(false);
+                }
+            });
+            btnWrap.appendChild(btnNext);
+
+            controls.appendChild(btnWrap);
+            pagerEl.appendChild(controls);
+
+            if (window.BRIK && typeof window.BRIK.initSelects === 'function') {
+                window.BRIK.initSelects(pagerEl);
+            }
+        }
+
+        render(true);
+
+        return {
+            refresh: function (resetPage) {
+                render(resetPage !== false);
+            }
+        };
+    }
+
+    function initProblemsPage() {
+        var pageHost = document.querySelector('[data-adm-page="problems"]');
+        if (!pageHost) {
+            return;
+        }
+
+        var searchEl = document.getElementById('txtSearchProblems');
+        var diffEl = document.getElementById('selDifficulty');
+        var statusEl = document.getElementById('selStatus');
+
+        var pager = createPager({
+            tableId: 'tblProblems',
+            rowSelector: '.adm-prob-row',
+            pagerId: 'probPager',
+            noMatchId: 'probNoMatch',
+            countBadgeId: 'probCountBadge',
+            defaultPageSize: 10,
+            matchFn: function (row) {
+                var search = searchEl ? searchEl.value.trim().toLowerCase() : '';
+                var diff = diffEl ? diffEl.value : '';
+                var status = statusEl ? statusEl.value : '';
+
+                var rowId = (row.getAttribute('data-id') || '').toLowerCase();
+                var rowTitle = (row.getAttribute('data-title') || '').toLowerCase();
+                var rowSlug = (row.getAttribute('data-slug') || '').toLowerCase();
+                var rowDiff = row.getAttribute('data-diff') || '';
+                var rowStatus = row.getAttribute('data-status') || '';
+
+                var matchSearch = !search
+                    || rowId.indexOf(search) !== -1
+                    || rowTitle.indexOf(search) !== -1
+                    || rowSlug.indexOf(search) !== -1;
+                var matchDiff = !diff || rowDiff.toLowerCase() === diff.toLowerCase();
+                var matchStatus = !status || rowStatus.toLowerCase() === status.toLowerCase();
+                return matchSearch && matchDiff && matchStatus;
+            }
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', function () { pager.refresh(true); });
+            searchEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                }
+            });
+        }
+        if (diffEl) {
+            diffEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+        if (statusEl) {
+            statusEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+    }
+
+    function slugify(text) {
+        return text.toString().toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[\u0110\u0111]/g, 'd')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 100)
+            .replace(/-+$/g, '');
+    }
+
+    function dispatchInputEvent(el) {
+        if (!el) {
+            return;
+        }
+        var ev;
+        if (typeof window.Event === 'function') {
+            ev = new window.Event('input', { bubbles: true });
+        } else {
+            ev = document.createEvent('HTMLEvents');
+            ev.initEvent('input', true, false);
+        }
+        el.dispatchEvent(ev);
+    }
+
+    function initAlertDismiss() {
+        document.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('[data-adm-alert-close]') : null;
+            if (!btn) {
+                return;
+            }
+            var alertEl = btn.closest('.adm-alert');
+            if (alertEl) {
+                alertEl.style.display = 'none';
+            }
+        });
+    }
+
+    function initFormValidationToast() {
+        if (!document.querySelector('.adm-form-page')) {
+            return;
+        }
+
+        var validationToastShown = false;
+
+        function notifyInvalid() {
+            validationToastShown = true;
+            window.setTimeout(function () {
+                validationToastShown = false;
+            }, 0);
+            if (window.BRIK && typeof window.BRIK.toast === 'function') {
+                window.BRIK.toast('Vui l\u00f2ng ki\u1ec3m tra l\u1ea1i c\u00e1c tr\u01b0\u1eddng \u0111\u00e1nh d\u1ea5u \u0111\u1ecf.', 'error');
+            }
+        }
+
+        if (typeof window.Page_ClientValidate === 'function') {
+            var originalClientValidate = window.Page_ClientValidate;
+            window.Page_ClientValidate = function () {
+                var ok = originalClientValidate.apply(this, arguments);
+                if (!ok) {
+                    notifyInvalid();
+                }
+                return ok;
+            };
+        }
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || !form.querySelector || !form.querySelector('.adm-form-page')) {
+                return;
+            }
+            if (!validationToastShown && e.defaultPrevented && window.Page_ValidationActive !== false && window.Page_IsValid === false) {
+                notifyInvalid();
+            }
+        });
+    }
+
+    function initProblemEditPage() {
+        var pageHost = document.querySelector('[data-adm-page="problem-edit"]');
+        if (!pageHost) {
+            return;
+        }
+
+        var titleInput = pageHost.querySelector('[data-adm-role="title"]');
+        var slugInput = pageHost.querySelector('[data-adm-role="slug"]');
+        var descInput = pageHost.querySelector('[data-adm-role="description"]');
+        var sigInput = pageHost.querySelector('[data-adm-role="signature"]');
+
+        pageHost.addEventListener('click', function (e) {
+            var slugBtn = e.target && e.target.closest ? e.target.closest('[data-adm-slugify]') : null;
+            if (slugBtn) {
+                if (titleInput && slugInput) {
+                    slugInput.value = slugify(titleInput.value);
+                    dispatchInputEvent(slugInput);
+                    slugInput.focus();
+                }
+                return;
+            }
+
+            var mdBtn = e.target && e.target.closest ? e.target.closest('[data-adm-md]') : null;
+            if (mdBtn && descInput) {
+                var snippet = mdBtn.getAttribute('data-adm-md') || '';
+                snippet = snippet.replace(/\\n/g, '\n');
+                var start = typeof descInput.selectionStart === 'number' ? descInput.selectionStart : descInput.value.length;
+                var end = typeof descInput.selectionEnd === 'number' ? descInput.selectionEnd : descInput.value.length;
+                var val = descInput.value;
+                descInput.value = val.substring(0, start) + snippet + val.substring(end);
+                dispatchInputEvent(descInput);
+                descInput.focus();
+                if (typeof descInput.setSelectionRange === 'function') {
+                    descInput.setSelectionRange(start + snippet.length, start + snippet.length);
+                }
+                return;
+            }
+
+            var sigBtn = e.target && e.target.closest ? e.target.closest('[data-adm-sig-key]') : null;
+            if (sigBtn && sigInput) {
+                var key = sigBtn.getAttribute('data-adm-sig-key');
+                var template = SIGNATURE_TEMPLATES[key];
+                if (template) {
+                    sigInput.value = template;
+                    dispatchInputEvent(sigInput);
+                    sigInput.focus();
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        createLucideIcons();
+        initSidebarToggle();
+        initRefreshButtons();
+        initAlertDismiss();
+        initProblemsPage();
+        initProblemEditPage();
+        initFormValidationToast();
+    });
+
+    if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+        Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(function () {
+            createLucideIcons();
+        });
+    }
+})();

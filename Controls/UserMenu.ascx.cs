@@ -19,6 +19,24 @@ namespace BRIK.Controls
         /// <summary>Shows the admin link. Display-only: /Admin is protected by Web.config and services.</summary>
         public bool IsAdmin { get; set; }
 
+        /// <summary>True inside the admin workspace so the switch item points back to BRIK.</summary>
+        public bool IsAdminArea { get; set; }
+
+        protected string AreaLinkUrl
+        {
+            get { return ResolveUrl(IsAdminArea ? "~/" : "~/Admin/Problems.aspx"); }
+        }
+
+        protected string AreaLinkIcon
+        {
+            get { return IsAdminArea ? "home" : "layout-grid"; }
+        }
+
+        protected string AreaLinkText
+        {
+            get { return IsAdminArea ? "Về trang BRIK" : "Trang quản trị"; }
+        }
+
         protected string Initial
         {
             get

@@ -16,11 +16,13 @@ namespace BRIK
         private const string AntiXsrfTokenKey = "__AntiXsrfToken";
         private const string AntiXsrfUserNameKey = "__AntiXsrfUserName";
         private const string LandingCssClass = "brik-landing";
+        private const string AdminCssClass = "brik-admin-shell";
         private const string LandingTheme = "dark";
         private const string ActiveNavClass = "is-active";
 
         private string _antiXsrfTokenValue;
         private bool _landingLayout;
+        private bool _adminLayout;
 
         /// <summary>True when the request carries an authenticated identity.</summary>
         /// <remarks>
@@ -58,6 +60,17 @@ namespace BRIK
             htmlRoot.Attributes["data-theme"] = LandingTheme;
             htmlRoot.Attributes["data-bs-theme"] = LandingTheme;
             htmlRoot.Attributes["data-theme-lock"] = "true";
+        }
+
+        /// <summary>
+        /// Switches the page to the Admin workspace shell: hides the public header, footer, and
+        /// guest auth modal, and marks the root element with <see cref="AdminCssClass"/>.
+        /// The nested master page loads Content/css/admin.css and Scripts/admin.js.
+        /// </summary>
+        public void UseAdminLayout()
+        {
+            _adminLayout = true;
+            htmlRoot.Attributes["class"] = AdminCssClass;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -123,8 +136,17 @@ namespace BRIK
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
+            phPublicHeader.Visible = !_adminLayout;
+            phPublicFooter.Visible = !_adminLayout;
+            ucAuthModal.Visible = !_adminLayout;
+
             // The landing layout locks the dark theme, so the toggle would do nothing there.
             phThemeToggle.Visible = !_landingLayout;
+
+            if (_adminLayout)
+            {
+                return;
+            }
 
             string path = Request.AppRelativeCurrentExecutionFilePath ?? string.Empty;
             MarkActive(lnkNavHome, path.Equals("~/Default.aspx", StringComparison.OrdinalIgnoreCase));

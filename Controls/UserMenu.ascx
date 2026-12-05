@@ -54,9 +54,9 @@
         <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
             <li><hr class="dropdown-divider" /></li>
             <li>
-                <a class="dropdown-item" href="<%: ResolveUrl("~/Admin/Problems.aspx") %>">
-                    <i data-lucide="layout-grid" aria-hidden="true"></i>
-                    <span>Trang quản trị</span>
+                <a class="dropdown-item" href="<%: AreaLinkUrl %>">
+                    <i data-lucide="<%: AreaLinkIcon %>" aria-hidden="true"></i>
+                    <span><%: AreaLinkText %></span>
                 </a>
             </li>
         </asp:PlaceHolder>

@@ -75,18 +75,18 @@
     }
 
     function initSubmitOnce() {
-        document.addEventListener('submit', function () {
-            if (typeof window.Page_IsValid !== 'undefined' && !window.Page_IsValid) {
+        document.addEventListener('submit', function (event) {
+            if (event.defaultPrevented) {
                 return;
             }
-            var button = document.activeElement;
+            var button = event.submitter || document.activeElement;
             if (button && button.getAttribute && button.getAttribute('data-brik-once') === 'true') {
                 window.setTimeout(function () {
                     button.disabled = true;
                     button.classList.add('disabled');
                 }, 0);
             }
-        }, true);
+        });
     }
 
     var scrollCallbacks = [];
@@ -441,6 +441,7 @@
 
     function initServerToasts() {
         var notices = document.querySelectorAll('[data-brik-toast]');
+        var count = notices.length;
         Array.prototype.forEach.call(notices, function (el) {
             var textEl = el.querySelector('.brik-flash__text') || el;
             var message = (textEl.textContent || '').trim();
@@ -450,6 +451,7 @@
             }
             toast(message, type);
         });
+        return count > 0;
     }
 
     function initValidationHighlight() {
@@ -633,15 +635,25 @@
         }
     }
 
+    var SERVER_ERROR_SCOPES = [
+        { hostSelector: '.brik-auth-form-host', alertSelector: '.brik-auth-alert.alert-danger' },
+        { hostSelector: '.adm-form-page', alertSelector: '.adm-alert--danger' }
+    ];
+
     function hideServerErrors(input) {
-        var host = input.closest ? input.closest('.brik-auth-form-host') : null;
-        if (!host) {
+        if (!input || !input.closest) {
             return;
         }
-        Array.prototype.forEach.call(host.querySelectorAll('.brik-auth-alert.alert-danger'), function (panel) {
-            if (!isValidationSummary(panel) && panel.style.display !== 'none') {
-                panel.style.display = 'none';
+        SERVER_ERROR_SCOPES.forEach(function (scope) {
+            var host = input.closest(scope.hostSelector);
+            if (!host) {
+                return;
             }
+            Array.prototype.forEach.call(host.querySelectorAll(scope.alertSelector), function (panel) {
+                if (!isValidationSummary(panel) && panel.style.display !== 'none') {
+                    panel.style.display = 'none';
+                }
+            });
         });
     }
 
@@ -667,6 +679,22 @@
             hideServerErrors(input);
             if (input.classList.contains('is-invalid')) {
                 clearFieldError(input);
+            }
+        });
+
+        document.addEventListener('change', function (event) {
+            var target = event.target;
+            if (!target || !target.closest || !target.closest('.adm-form-page')) {
+                return;
+            }
+            var tag = target.tagName;
+            var isCheckbox = tag === 'INPUT' && (target.type || '').toLowerCase() === 'checkbox';
+            if (tag !== 'SELECT' && !isCheckbox) {
+                return;
+            }
+            hideServerErrors(target);
+            if (target.classList.contains('is-invalid')) {
+                clearFieldError(target);
             }
         });
 
@@ -1339,6 +1367,321 @@
         });
     }
 
+    function trapModalTab(dialog, event) {
+        var items = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE_SELECTOR), isRendered);
+        if (!items.length) {
+            event.preventDefault();
+            focusElement(dialog);
+            return;
+        }
+        var first = items[0];
+        var last = items[items.length - 1];
+        var active = document.activeElement;
+        if (!dialog.contains(active)) {
+            event.preventDefault();
+            focusElement(event.shiftKey ? last : first);
+        } else if (event.shiftKey && (active === first || active === dialog)) {
+            event.preventDefault();
+            focusElement(last);
+        } else if (!event.shiftKey && active === last) {
+            event.preventDefault();
+            focusElement(first);
+        }
+    }
+
+    function setModalInert(targets, on) {
+        Array.prototype.forEach.call(targets, function (el) {
+            if (on) {
+                el.setAttribute('inert', '');
+                el.setAttribute('aria-hidden', 'true');
+            } else {
+                el.removeAttribute('inert');
+                el.removeAttribute('aria-hidden');
+            }
+        });
+    }
+
+    var AREA_STORAGE_KEY = 'brik-nav-area';
+
+    function currentWorkspaceArea() {
+        return root.classList.contains('brik-admin-shell') ? 'admin' : 'public';
+    }
+
+    function clearWorkspaceArea() {
+        try {
+            window.sessionStorage.removeItem(AREA_STORAGE_KEY);
+        } catch (e) {
+        }
+    }
+
+    function initAreaTransitionToast(hadServerToast) {
+        var area = currentWorkspaceArea();
+        var isAuthOrError = !!document.querySelector('.brik-error-page')
+            || /\/Account\/(Login|Register|Logout)\.aspx$/i.test(window.location.pathname || '');
+
+        function isAdminReferrer() {
+            if (!document.referrer) {
+                return false;
+            }
+            try {
+                var refUrl = new window.URL(document.referrer, window.location.href);
+                return refUrl.origin === window.location.origin && /^\/Admin(\/|$)/i.test(refUrl.pathname);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        var prevArea = null;
+        try {
+            prevArea = window.sessionStorage.getItem(AREA_STORAGE_KEY);
+            if (!isAuthOrError) {
+                window.sessionStorage.setItem(AREA_STORAGE_KEY, area);
+            }
+        } catch (e) {
+            return;
+        }
+
+        if (isAuthOrError) {
+            return;
+        }
+
+        if (area === 'admin') {
+            if (!hadServerToast && (prevArea === 'public' || (!prevArea && !isAdminReferrer()))) {
+                toast('Đã chuyển sang trang quản trị.', 'info');
+            }
+        } else if (prevArea === 'admin' && !hadServerToast) {
+            toast('Đã quay lại trang chủ BRIK.', 'info');
+        }
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+            try {
+                window.sessionStorage.setItem(AREA_STORAGE_KEY, currentWorkspaceArea());
+            } catch (e) {
+            }
+        });
+    }
+
+    function initLogoutConfirm() {
+        var modal = null;
+        var dialog = null;
+        var cancelBtn = null;
+        var confirmBtn = null;
+        var inertTargets = document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top');
+        var opened = false;
+        var hideTimer = 0;
+        var pressedOnBackdrop = false;
+        var pendingTrigger = null;
+        var returnFocus = null;
+        var confirmedTrigger = null;
+
+        function hideDropdown(trigger) {
+            var wrap = trigger && trigger.closest ? trigger.closest('.brik-user') : null;
+            var toggle = wrap ? wrap.querySelector('[data-bs-toggle="dropdown"]') : null;
+            if (toggle && window.bootstrap && window.bootstrap.Dropdown) {
+                var instance = window.bootstrap.Dropdown.getOrCreateInstance(toggle);
+                if (instance && typeof instance.hide === 'function') {
+                    instance.hide();
+                }
+            }
+            return toggle;
+        }
+
+        function ensureModal() {
+            if (modal) {
+                return modal;
+            }
+
+            modal = document.createElement('div');
+            modal.id = 'brikLogoutModal';
+            modal.className = 'brik-modal';
+            modal.hidden = true;
+
+            dialog = document.createElement('div');
+            dialog.className = 'brik-modal__dialog brik-confirm-dialog';
+            dialog.setAttribute('role', 'dialog');
+            dialog.setAttribute('aria-modal', 'true');
+            dialog.setAttribute('aria-labelledby', 'brikLogoutModalTitle');
+            dialog.setAttribute('aria-describedby', 'brikLogoutModalSub');
+            dialog.setAttribute('tabindex', '-1');
+
+            var closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'brik-modal__close';
+            closeBtn.setAttribute('data-logout-close', 'true');
+            closeBtn.setAttribute('aria-label', 'Đóng');
+            closeBtn.setAttribute('title', 'Đóng');
+            closeBtn.appendChild(createLucideIcon('x', ''));
+
+            var iconBox = document.createElement('div');
+            iconBox.className = 'brik-confirm-icon';
+            iconBox.setAttribute('aria-hidden', 'true');
+            iconBox.appendChild(createLucideIcon('log-out', ''));
+
+            var title = document.createElement('h2');
+            title.id = 'brikLogoutModalTitle';
+            title.className = 'brik-auth-title';
+            title.textContent = 'Đăng xuất?';
+
+            var sub = document.createElement('p');
+            sub.id = 'brikLogoutModalSub';
+            sub.className = 'brik-auth-sub';
+            sub.textContent = 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản BRIK không?';
+
+            var actions = document.createElement('div');
+            actions.className = 'brik-confirm-actions';
+
+            cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'brik-confirm-btn brik-confirm-btn--cancel';
+            cancelBtn.setAttribute('data-logout-close', 'true');
+            cancelBtn.textContent = 'Hủy';
+
+            confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'brik-confirm-btn brik-confirm-btn--danger';
+            confirmBtn.setAttribute('data-logout-confirm', 'true');
+            confirmBtn.textContent = 'Đăng xuất';
+
+            actions.appendChild(cancelBtn);
+            actions.appendChild(confirmBtn);
+
+            dialog.appendChild(closeBtn);
+            dialog.appendChild(iconBox);
+            dialog.appendChild(title);
+            dialog.appendChild(sub);
+            dialog.appendChild(actions);
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            renderIcons();
+
+            modal.addEventListener('mousedown', function (event) {
+                pressedOnBackdrop = event.target === modal;
+            });
+
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    if (pressedOnBackdrop) {
+                        close(false);
+                    }
+                    pressedOnBackdrop = false;
+                    return;
+                }
+                if (event.target.closest && event.target.closest('[data-logout-close]')) {
+                    close(false);
+                    return;
+                }
+                if (event.target.closest && event.target.closest('[data-logout-confirm]')) {
+                    confirmLogout();
+                }
+            });
+
+            return modal;
+        }
+
+        function open(trigger, toggle) {
+            ensureModal();
+            window.clearTimeout(hideTimer);
+            pendingTrigger = trigger;
+            returnFocus = (toggle && isRendered(toggle)) ? toggle : trigger;
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+            }
+            if (!opened) {
+                opened = true;
+                modal.hidden = false;
+                root.classList.add('brik-modal-open');
+                setModalInert(inertTargets, true);
+                void modal.offsetWidth;
+                modal.classList.add('is-open');
+            }
+            focusElement(cancelBtn || dialog);
+        }
+
+        function close(skipRestoreFocus) {
+            if (!opened) {
+                return;
+            }
+            opened = false;
+            modal.classList.remove('is-open');
+            root.classList.remove('brik-modal-open');
+            setModalInert(inertTargets, false);
+            if (prefersReducedMotion()) {
+                modal.hidden = true;
+            } else {
+                hideTimer = window.setTimeout(function () {
+                    if (!opened) {
+                        modal.hidden = true;
+                    }
+                }, 220);
+            }
+            var target = !skipRestoreFocus && returnFocus && document.body.contains(returnFocus)
+                ? returnFocus
+                : null;
+            pendingTrigger = null;
+            returnFocus = null;
+            if (target) {
+                focusElement(target);
+            }
+        }
+
+        function confirmLogout() {
+            var trigger = pendingTrigger;
+            if (!trigger) {
+                close(false);
+                return;
+            }
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+            }
+            clearWorkspaceArea();
+            close(true);
+
+            var href = trigger.getAttribute('href') || '';
+            var postBackMatch = href.match(/^javascript:\s*__doPostBack\(\s*'([^']+)'\s*,\s*'([^']*)'\s*\)\s*;?$/);
+            if (postBackMatch && typeof window.__doPostBack === 'function') {
+                window.__doPostBack(postBackMatch[1], postBackMatch[2]);
+                return;
+            }
+
+            confirmedTrigger = trigger;
+            trigger.click();
+        }
+
+        document.addEventListener('click', function (event) {
+            var logoutLink = event.target && event.target.closest ? event.target.closest('.brik-user-menu__logout') : null;
+            if (!logoutLink) {
+                return;
+            }
+            if (confirmedTrigger && confirmedTrigger === logoutLink) {
+                confirmedTrigger = null;
+                return;
+            }
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            var toggle = hideDropdown(logoutLink);
+            open(logoutLink, toggle);
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!opened) {
+                return;
+            }
+            if (event.key === 'Escape' || event.key === 'Esc') {
+                event.preventDefault();
+                close(false);
+            } else if (event.key === 'Tab') {
+                trapModalTab(dialog, event);
+            }
+        });
+    }
+
     function initAuthModal() {
         var modal = document.getElementById('brikAuthModal');
         var dialog = modal ? modal.querySelector('.brik-modal__dialog') : null;
@@ -1391,18 +1734,6 @@
             setText(subtitle);
         }
 
-        function setInert(on) {
-            Array.prototype.forEach.call(inertTargets, function (el) {
-                if (on) {
-                    el.setAttribute('inert', '');
-                    el.setAttribute('aria-hidden', 'true');
-                } else {
-                    el.removeAttribute('inert');
-                    el.removeAttribute('aria-hidden');
-                }
-            });
-        }
-
         function open(tab, trigger) {
             window.clearTimeout(hideTimer);
             setTab(tab);
@@ -1411,7 +1742,7 @@
                 opened = true;
                 modal.hidden = false;
                 root.classList.add('brik-modal-open');
-                setInert(true);
+                setModalInert(inertTargets, true);
                 void modal.offsetWidth;
                 modal.classList.add('is-open');
             }
@@ -1425,7 +1756,7 @@
             opened = false;
             modal.classList.remove('is-open');
             root.classList.remove('brik-modal-open');
-            setInert(false);
+            setModalInert(inertTargets, false);
             if (prefersReducedMotion()) {
                 modal.hidden = true;
             } else {
@@ -1440,28 +1771,6 @@
                 : document.querySelector('.app-header [data-auth-modal="login"]');
             returnFocus = null;
             focusElement(target);
-        }
-
-        function trapTab(event) {
-            var items = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE_SELECTOR), isRendered);
-            if (!items.length) {
-                event.preventDefault();
-                focusElement(dialog);
-                return;
-            }
-            var first = items[0];
-            var last = items[items.length - 1];
-            var active = document.activeElement;
-            if (!dialog.contains(active)) {
-                event.preventDefault();
-                focusElement(event.shiftKey ? last : first);
-            } else if (event.shiftKey && (active === first || active === dialog)) {
-                event.preventDefault();
-                focusElement(last);
-            } else if (!event.shiftKey && active === last) {
-                event.preventDefault();
-                focusElement(first);
-            }
         }
 
         function moveTab(event) {
@@ -1536,7 +1845,7 @@
                 event.preventDefault();
                 close();
             } else if (event.key === 'Tab') {
-                trapTab(event);
+                trapModalTab(dialog, event);
             }
         });
 
@@ -1546,7 +1855,7 @@
         }
     }
 
-    initServerToasts();
+    var hasServerToast = initServerToasts();
     onReady(renderIcons);
     onReady(initTheme);
     onReady(initSmartHeader);
@@ -1556,6 +1865,10 @@
     onReady(initValidationSummaryIcons);
     onReady(initCustomSelects);
     onReady(initAuthModal);
+    onReady(initLogoutConfirm);
+    onReady(function () {
+        initAreaTransitionToast(hasServerToast);
+    });
     initPasswordToggles();
     initEnterSubmit();
     initClearErrorsOnInput();

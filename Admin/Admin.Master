@@ -1,0 +1,150 @@
+<%@ Master Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Admin.Master.cs" Inherits="BRIK.Admin.AdminMaster" %>
+<%@ Import Namespace="BRIK.Common" %>
+<%@ Register Src="~/Controls/UserMenu.ascx" TagPrefix="uc" TagName="UserMenu" %>
+
+<asp:Content ContentPlaceHolderID="HeadContent" runat="server">
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/admin.css") %>" />
+    <asp:ContentPlaceHolder ID="AdminHead" runat="server" />
+</asp:Content>
+
+<asp:Content ContentPlaceHolderID="MainContent" runat="server">
+    <div class="adm-layout" id="admLayout">
+        <aside id="admSidebar" class="adm-sidebar" aria-label="Quản trị hệ thống">
+            <div class="adm-sidebar__brand">
+                <a class="adm-logo" href="<%: ResolveUrl("~/Admin/Problems.aspx") %>" aria-label="BRIK Admin - Quản lý bài toán">
+                    <img
+                        class="app-logo__img app-logo__img--light"
+                        src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                        width="83"
+                        height="28"
+                        alt="BRIK" />
+                    <img
+                        class="app-logo__img app-logo__img--dark"
+                        src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                        width="82"
+                        height="28"
+                        alt="BRIK" />
+                </a>
+                <button
+                    type="button"
+                    id="admSidebarToggle"
+                    class="adm-sidebar__toggle"
+                    aria-controls="admSidebar"
+                    aria-expanded="true"
+                    data-label-collapse="Thu gọn thanh bên"
+                    data-label-expand="Mở rộng thanh bên"
+                    title="Thu gọn thanh bên"
+                    aria-label="Thu gọn thanh bên">
+                    <i data-lucide="panel-left-close" class="adm-sidebar__toggle-icon adm-sidebar__toggle-icon--close" aria-hidden="true"></i>
+                    <i data-lucide="panel-left-open" class="adm-sidebar__toggle-icon adm-sidebar__toggle-icon--open" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <nav class="adm-nav-container" aria-label="Điều hướng quản trị">
+                <div class="adm-nav-group">
+                    <div class="adm-nav-group__title">Tổng quan</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Tổng quan — Sẽ có ở bản sau">
+                                <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                                <span>Tổng quan</span>
+                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="adm-nav-group">
+                    <div class="adm-nav-group__title">Quản lý bài toán</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <a id="lnkNavProblems" runat="server" class="adm-nav-link" href="~/Admin/Problems.aspx" title="Danh sách bài toán">
+                                <i data-lucide="code-2" aria-hidden="true"></i>
+                                <span>Danh sách bài toán</span>
+                            </a>
+                        </li>
+                        <li>
+                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Test cases — Sẽ có ở bản sau">
+                                <i data-lucide="flask-conical" aria-hidden="true"></i>
+                                <span>Test cases</span>
+                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
+                            </span>
+                        </li>
+                        <li>
+                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Tags — Sẽ có ở bản sau">
+                                <i data-lucide="tags" aria-hidden="true"></i>
+                                <span>Tags</span>
+                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="adm-nav-group">
+                    <div class="adm-nav-group__title">Hệ thống</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Người dùng — Sẽ có ở bản sau">
+                                <i data-lucide="users" aria-hidden="true"></i>
+                                <span>Người dùng</span>
+                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
+                            </span>
+                        </li>
+                        <li>
+                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Toàn bộ bài nộp — Sẽ có ở bản sau">
+                                <i data-lucide="send" aria-hidden="true"></i>
+                                <span>Toàn bộ bài nộp</span>
+                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="adm-sidebar__footer">
+                <a class="adm-sidebar__home-link" href="<%: ResolveUrl("~/") %>" title="Về trang chủ BRIK">
+                    <i data-lucide="log-out" aria-hidden="true"></i>
+                    <span>Về trang chủ BRIK</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="adm-body">
+            <header class="adm-topbar">
+                <nav class="adm-breadcrumb" aria-label="Đường dẫn vị trí">
+                    <a href="<%: ResolveUrl("~/Admin/Problems.aspx") %>">Admin</a>
+                    <span class="adm-breadcrumb__sep" aria-hidden="true">/</span>
+                    <asp:PlaceHolder ID="phBreadcrumbParent" runat="server" Visible="false">
+                        <a id="lnkBreadcrumbParent" runat="server"></a>
+                        <span class="adm-breadcrumb__sep" aria-hidden="true">/</span>
+                    </asp:PlaceHolder>
+                    <span class="adm-breadcrumb__current"><asp:Literal ID="litBreadcrumbCurrent" runat="server" Mode="Encode" /></span>
+                </nav>
+
+                <div class="adm-topbar__right">
+                    <button
+                        type="button"
+                        class="theme-toggle js-theme-toggle"
+                        aria-pressed="false"
+                        aria-label="Chuyển sang giao diện tối"
+                        title="Chuyển sang giao diện tối"
+                        data-label-to-dark="Chuyển sang giao diện tối"
+                        data-label-to-light="Chuyển sang giao diện sáng">
+                        <i data-lucide="moon" class="brik-theme-icon-moon" aria-hidden="true"></i>
+                        <i data-lucide="sun" class="brik-theme-icon-sun" aria-hidden="true"></i>
+                    </button>
+                    <uc:UserMenu ID="ucAdminUserMenu" runat="server" />
+                </div>
+            </header>
+
+            <div class="adm-content">
+                <asp:ContentPlaceHolder ID="AdminContent" runat="server" />
+            </div>
+        </div>
+    </div>
+</asp:Content>
+
+<asp:Content ContentPlaceHolderID="ScriptsContent" runat="server">
+    <script src="<%: Asset.Url("~/Scripts/admin.js") %>"></script>
+    <asp:ContentPlaceHolder ID="AdminScripts" runat="server" />
+</asp:Content>

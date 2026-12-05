@@ -784,6 +784,102 @@ html.brik-modal-open body {
     outline-offset: 2px;
 }
 
+.brik-confirm-dialog {
+    max-width: 380px;
+    padding: 28px 24px 24px;
+    text-align: center;
+}
+
+.brik-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.brik-confirm-icon svg,
+.brik-confirm-icon [data-lucide] {
+    width: 22px;
+    height: 22px;
+}
+
+:root[data-theme="dark"] .brik-confirm-icon {
+    background: rgba(239, 68, 68, 0.14);
+    color: #f87171;
+}
+
+.brik-confirm-dialog .brik-auth-title {
+    margin-bottom: 6px;
+}
+
+.brik-confirm-dialog .brik-auth-sub {
+    margin-bottom: 22px;
+    line-height: 1.5;
+}
+
+.brik-confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.brik-confirm-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.brik-confirm-btn:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.brik-confirm-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.brik-confirm-btn--cancel {
+    border-color: var(--color-border-default);
+    background: transparent;
+    color: var(--color-text-primary);
+}
+
+.brik-confirm-btn--cancel:hover {
+    background: var(--color-neutral-100);
+}
+
+:root[data-theme="dark"] .brik-confirm-btn--cancel {
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+}
+
+:root[data-theme="dark"] .brik-confirm-btn--cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.brik-confirm-btn--danger {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.brik-confirm-btn--danger:hover {
+    background: #dc2626;
+}
+
 @media (max-width: 575.98px) {
     .brik-modal {
         padding: 12px;
@@ -796,7 +892,8 @@ html.brik-modal-open body {
 
 @media (prefers-reduced-motion: reduce) {
     .brik-modal,
-    .brik-modal__dialog {
+    .brik-modal__dialog,
+    .brik-confirm-btn {
         transition: none;
     }
 
@@ -854,15 +951,19 @@ html.brik-modal-open body {
 }
 
 .brik-select__trigger:hover:not(:disabled) {
-    border-color: var(--color-text-muted);
     background-color: var(--color-neutral-50);
 }
 
-.brik-select__trigger:focus-visible,
-.brik-select.is-open .brik-select__trigger {
-    border-color: var(--color-action-primary);
-    box-shadow: 0 0 0 3px var(--color-focus-shadow);
+.brik-select.is-open .brik-select__trigger,
+.brik-select__trigger:focus,
+.brik-select__trigger:active {
     outline: none;
+    box-shadow: none;
+}
+
+.brik-select__trigger:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+    outline-offset: 2px;
 }
 
 .brik-select__trigger:disabled {
@@ -885,15 +986,10 @@ html.brik-modal-open body {
 }
 
 .brik-select--soft .brik-select__trigger:hover:not(:disabled),
-.brik-select--soft.is-open .brik-select__trigger,
-.brik-select--soft .brik-select__trigger:focus-visible {
+.brik-select--soft.is-open .brik-select__trigger {
     border-color: transparent;
     background-color: var(--color-neutral-200);
     box-shadow: none;
-}
-
-.brik-select--soft.is-open .brik-select__chevron {
-    color: var(--color-text-primary);
 }
 
 .brik-select--auth .brik-select__trigger {
@@ -903,13 +999,10 @@ html.brik-modal-open body {
     background-color: var(--color-bg-page);
 }
 
-.brik-select.is-invalid .brik-select__trigger {
-    border-color: var(--color-danger);
-}
-
-.brik-select.is-invalid .brik-select__trigger:focus-visible,
+.brik-select.is-invalid .brik-select__trigger,
+.brik-select.is-invalid .brik-select__trigger:hover:not(:disabled),
 .brik-select.is-invalid.is-open .brik-select__trigger {
-    box-shadow: 0 0 0 3px var(--color-case-fail-border);
+    border-color: var(--color-danger);
 }
 
 .brik-select__value {
@@ -930,7 +1023,7 @@ html.brik-modal-open body {
 
 .brik-select.is-open .brik-select__chevron {
     transform: rotate(180deg);
-    color: var(--color-action-primary);
+    color: var(--color-text-primary);
 }
 
 .brik-select__menu {
@@ -1006,6 +1099,12 @@ html.brik-modal-open body {
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 120ms ease, color 120ms ease;
+}
+
+.brik-select__option:focus,
+.brik-select__option:focus-visible {
+    outline: none;
+    box-shadow: none;
 }
 
 .brik-select__option:hover:not(:disabled),

@@ -2,6 +2,12 @@
     'use strict';
     var root = document.documentElement;
     root.classList.add('brik-js');
+    try {
+        if (window.localStorage.getItem('brik-adm-sidebar') === 'collapsed') {
+            root.classList.add('adm-sidebar-collapsed');
+        }
+    } catch (e) {
+    }
     if (root.hasAttribute('data-theme-lock')) {
         return;
     }

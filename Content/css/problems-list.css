@@ -300,8 +300,8 @@
 
 .pl-select:focus,
 .pl-select:focus-visible {
-    border-color: var(--color-border-input);
     outline: none;
+    box-shadow: none;
 }
 
 .pl-filters__divider {
@@ -614,7 +614,6 @@
 
 .pg__size-select:focus,
 .pg__size-select:focus-visible {
-    border-color: var(--color-border-input);
     box-shadow: none;
     outline: none;
 }
