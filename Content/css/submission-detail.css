@@ -1,0 +1,193 @@
+.submission-detail-page {
+    max-width: 1180px;
+}
+
+.submission-detail__title--pending {
+    color: #B45309;
+}
+
+.submission-detail__title--running {
+    color: var(--color-action-primary);
+}
+
+.submission-detail__title--accepted {
+    color: var(--color-action-submit);
+}
+
+.submission-detail__title--error {
+    color: var(--color-danger);
+}
+
+.submission-detail__title--warning {
+    color: #C2410C;
+}
+
+.submission-detail__overview .submission-detail__heading {
+    align-items: flex-start;
+    margin-bottom: 0;
+    padding: 1.5rem 1.5rem 0;
+}
+
+.submission-detail__meta {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+    .submission-detail__overview .submission-detail__heading {
+        padding: 1.25rem 1rem 0;
+    }
+
+.submission-detail__heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.submission-detail__source {
+    margin-top: 1.25rem;
+}
+
+.submission-detail__source-heading {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--color-border-default);
+    color: var(--color-text-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.submission-detail__code {
+    min-height: 220px;
+    max-height: 620px;
+    margin: 0;
+    padding: 1.25rem;
+    overflow: auto;
+    background: var(--color-code-bg);
+    color: #E5E7EB;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.65;
+    white-space: pre;
+}
+
+.submission-detail__title {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.submission-detail__card {
+    overflow: hidden;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.submission-detail__facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+}
+
+.submission-detail__fact {
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+    border-right: 1px solid var(--color-border-default);
+}
+
+.submission-detail__fact:last-child {
+    border-right: 0;
+}
+
+.submission-detail__label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.submission-detail__value {
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.submission-detail__result {
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--color-border-default);
+}
+
+.submission-detail__result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.submission-detail__result-item {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-page);
+}
+
+.submission-detail__compile {
+    margin-top: 1rem;
+}
+
+.submission-detail__compile pre {
+    max-height: 240px;
+    margin: 0;
+    padding: 0.9rem 1rem;
+    overflow: auto;
+    border-radius: var(--radius-md);
+    background: var(--color-neutral-900);
+    color: var(--color-neutral-100);
+    white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+    .submission-detail__heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .submission-detail__facts,
+    .submission-detail__result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .submission-detail__fact:nth-child(2) {
+        border-right: 0;
+    }
+
+    .submission-detail__fact:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--color-border-default);
+    }
+}
+
+@media (max-width: 480px) {
+    .submission-detail__facts,
+    .submission-detail__result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .submission-detail__fact,
+    .submission-detail__fact:nth-child(2) {
+        border-right: 0;
+        border-bottom: 1px solid var(--color-border-default);
+    }
+
+    .submission-detail__fact:last-child {
+        border-bottom: 0;
+    }
+}

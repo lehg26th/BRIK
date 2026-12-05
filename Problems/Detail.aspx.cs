@@ -61,6 +61,13 @@ namespace BRIK.Problems
             phSubmit.Controls.Add(submitButton);
 
             phSubmit.Controls.Add(new Literal { ID = "litSubmissionMessage", Mode = LiteralMode.Encode });
+            phSubmit.Controls.Add(new HyperLink
+            {
+                ID = "lnkSubmissionDetail",
+                Text = "Xem chi tiết bài nộp",
+                CssClass = "btn btn-sm btn-outline-primary ms-2",
+                Visible = false
+            });
         }
 
         private async void RunSubmission_Click(object sender, EventArgs e)
@@ -76,6 +83,7 @@ namespace BRIK.Problems
         private async Task CreatePendingSubmissionAsync(SubmissionKind kind)
         {
             Literal message = phSubmit.FindControl("litSubmissionMessage") as Literal;
+            HyperLink detailLink = phSubmit.FindControl("lnkSubmissionDetail") as HyperLink;
             if (_submissionService == null)
             {
                 if (message != null) message.Text = "Chức năng nộp bài chưa được khởi tạo.";
@@ -103,6 +111,16 @@ namespace BRIK.Problems
                 message.Text = result.IsSuccess
                     ? string.Format("Đã tạo submission #{0} ở trạng thái Pending.", result.Value.Id)
                     : result.Error.Message;
+            }
+
+            if (detailLink != null)
+            {
+                detailLink.Visible = result.IsSuccess;
+                if (result.IsSuccess)
+                {
+                    detailLink.NavigateUrl = ResolveUrl(
+                        "~/Submissions/Detail.aspx?id=" + result.Value.Id.ToString(CultureInfo.InvariantCulture));
+                }
             }
         }
 
