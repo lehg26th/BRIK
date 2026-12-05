@@ -58,15 +58,6 @@
                                     href="~/Leaderboard.aspx"
                                     runat="server"><span>Bảng xếp hạng</span></a>
                             </li>
-                            <asp:PlaceHolder ID="phNavMember" runat="server" Visible="false">
-                                <li>
-                                    <a
-                                        id="lnkNavSubmissions"
-                                        class="brik-nav-link"
-                                        href="~/Submissions/"
-                                        runat="server"><span>Lịch sử nộp</span></a>
-                                </li>
-                            </asp:PlaceHolder>
                             <asp:PlaceHolder ID="phNavAdmin" runat="server" Visible="false">
                                 <li>
                                     <a
@@ -124,66 +115,88 @@
                 <asp:ContentPlaceHolder ID="MainContent" runat="server" />
             </main>
 
-            <asp:PlaceHolder ID="phPublicFooter" runat="server">
+            <asp:PlaceHolder ID="phLandingFooter" runat="server" Visible="false">
                 <footer class="app-footer">
-                <div class="app-footer__top">
-                    <div class="app-footer__grid">
-                        <div class="app-footer__col app-footer__col--brand">
-                            <a href="~/" runat="server" class="app-footer__logo-link" aria-label="BRIK - Trang chủ">
-                                <img
-                                    class="app-logo__img app-logo__img--light app-footer__logo"
-                                    src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
-                                    width="94"
-                                    height="32"
-                                    alt="BRIK" />
-                                <img
-                                    class="app-logo__img app-logo__img--dark app-footer__logo"
-                                    src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
-                                    width="94"
-                                    height="32"
-                                    alt="BRIK" />
-                            </a>
-                            <p class="app-footer__desc">
-                                Nền tảng luyện thuật toán thu nhỏ trên ASP.NET Web Forms &amp; .NET Framework 4.7.2.
-                                Chấm code tự động với C++, Python 3 và C#.
-                            </p>
-                        </div>
-                        <div class="app-footer__col">
-                            <h2 class="app-footer__heading">Luyện tập</h2>
-                            <ul class="app-footer__list">
-                                <li><a href="~/Problems/" runat="server">Bài tập</a></li>
-                                <li><a href="~/Problems/?difficulty=Easy" runat="server">Easy (Cơ bản)</a></li>
-                                <li><a href="~/Problems/?difficulty=Medium" runat="server">Medium (Trung cấp)</a></li>
-                                <li><a href="~/Problems/?difficulty=Hard" runat="server">Hard (Nâng cao)</a></li>
-                            </ul>
-                        </div>
-                        <div class="app-footer__col">
-                            <h2 class="app-footer__heading">Khám phá</h2>
-                            <ul class="app-footer__list">
-                                <li><a href="~/Leaderboard.aspx" runat="server">Bảng xếp hạng</a></li>
-                                <asp:PlaceHolder ID="phFooterMember" runat="server" Visible="false">
-                                    <li><a href="~/Submissions/" runat="server">Lịch sử nộp bài</a></li>
-                                </asp:PlaceHolder>
-                            </ul>
-                        </div>
-                        <div class="app-footer__col">
-                            <h2 class="app-footer__heading">Tài khoản</h2>
-                            <ul class="app-footer__list">
-                                <asp:PlaceHolder ID="phFooterGuest" runat="server">
-                                    <li><a href="~/Account/Login.aspx" runat="server" data-auth-modal="login">Đăng nhập</a></li>
-                                    <li><a href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Đăng ký</a></li>
-                                </asp:PlaceHolder>
-                                <asp:PlaceHolder ID="phFooterUser" runat="server" Visible="false">
-                                    <li><a href="~/Account/Profile.aspx" runat="server">Hồ sơ cá nhân</a></li>
-                                </asp:PlaceHolder>
-                            </ul>
+                    <div class="app-footer__top">
+                        <div class="app-footer__grid">
+                            <div class="app-footer__col app-footer__col--brand">
+                                <a href="~/" runat="server" class="app-footer__logo-link" aria-label="BRIK - Trang chủ">
+                                    <img
+                                        class="app-logo__img app-logo__img--light app-footer__logo"
+                                        src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                                        width="94"
+                                        height="32"
+                                        alt="BRIK" />
+                                    <img
+                                        class="app-logo__img app-logo__img--dark app-footer__logo"
+                                        src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                                        width="94"
+                                        height="32"
+                                        alt="BRIK" />
+                                </a>
+                                <p class="app-footer__desc">
+                                    Nền tảng luyện thuật toán thu nhỏ trên ASP.NET Web Forms &amp; .NET Framework 4.7.2.
+                                    Chấm code tự động với C++, Python 3 và C#.
+                                </p>
+                            </div>
+                            <div class="app-footer__col">
+                                <h2 class="app-footer__heading">Luyện tập</h2>
+                                <ul class="app-footer__list">
+                                    <li><a href="~/Problems/" runat="server">Bài tập</a></li>
+                                    <li><a href="~/Problems/?difficulty=Easy" runat="server">Easy (Cơ bản)</a></li>
+                                    <li><a href="~/Problems/?difficulty=Medium" runat="server">Medium (Trung cấp)</a></li>
+                                    <li><a href="~/Problems/?difficulty=Hard" runat="server">Hard (Nâng cao)</a></li>
+                                </ul>
+                            </div>
+                            <div class="app-footer__col">
+                                <h2 class="app-footer__heading">Khám phá</h2>
+                                <ul class="app-footer__list">
+                                    <li><a href="~/Leaderboard.aspx" runat="server">Bảng xếp hạng</a></li>
+                                    <asp:PlaceHolder ID="phFooterMember" runat="server" Visible="false">
+                                        <li><a href="~/Submissions/" runat="server">Lịch sử nộp bài</a></li>
+                                    </asp:PlaceHolder>
+                                    <li><button type="button" class="app-footer__link-btn" title="Tính năng đang phát triển">Sitemap</button></li>
+                                </ul>
+                            </div>
+                            <div class="app-footer__col">
+                                <h2 class="app-footer__heading">Tài khoản</h2>
+                                <ul class="app-footer__list">
+                                    <asp:PlaceHolder ID="phFooterGuest" runat="server">
+                                        <li><a href="~/Account/Login.aspx" runat="server" data-auth-modal="login">Đăng nhập</a></li>
+                                        <li><a href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Đăng ký</a></li>
+                                    </asp:PlaceHolder>
+                                    <asp:PlaceHolder ID="phFooterUser" runat="server" Visible="false">
+                                        <li><a href="~/Account/Profile.aspx" runat="server">Hồ sơ cá nhân</a></li>
+                                    </asp:PlaceHolder>
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="app-footer__bottom">
-                    <p class="app-footer__copyright">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
-                </div>
-            </footer>
+                    <div class="app-footer__bottom">
+                        <p class="app-footer__copyright">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
+                        <div class="app-footer__legal">
+                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Điều khoản</button>
+                            <span class="app-footer__sep" aria-hidden="true">·</span>
+                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Quyền riêng tư</button>
+                            <span class="app-footer__sep" aria-hidden="true">·</span>
+                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Hỗ trợ</button>
+                        </div>
+                    </div>
+                </footer>
+            </asp:PlaceHolder>
+
+            <asp:PlaceHolder ID="phAppFooter" runat="server" Visible="false">
+                <footer class="app-footer app-footer--compact">
+                    <div class="app-footer__inner">
+                        <p class="app-footer__copy">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
+                        <nav class="app-footer__nav" aria-label="Liên kết chân trang">
+                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Hỗ trợ</button>
+                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Điều khoản</button>
+                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Quyền riêng tư</button>
+                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Sitemap</button>
+                        </nav>
+                    </div>
+                </footer>
             </asp:PlaceHolder>
 
             <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>

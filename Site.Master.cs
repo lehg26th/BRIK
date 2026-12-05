@@ -123,7 +123,6 @@ namespace BRIK
             phFooterGuest.Visible = !signedIn;
             phUser.Visible = signedIn;
             phFooterUser.Visible = signedIn;
-            phNavMember.Visible = signedIn;
             phFooterMember.Visible = signedIn;
             phNavAdmin.Visible = isAdmin;
 
@@ -137,7 +136,8 @@ namespace BRIK
         protected void Page_PreRender(object sender, EventArgs e)
         {
             phPublicHeader.Visible = !_adminLayout;
-            phPublicFooter.Visible = !_adminLayout;
+            phLandingFooter.Visible = !_adminLayout && _landingLayout;
+            phAppFooter.Visible = !_adminLayout && !_landingLayout;
             ucAuthModal.Visible = !_adminLayout;
 
             // The landing layout locks the dark theme, so the toggle would do nothing there.
@@ -152,7 +152,6 @@ namespace BRIK
             MarkActive(lnkNavHome, path.Equals("~/Default.aspx", StringComparison.OrdinalIgnoreCase));
             MarkActive(lnkNavProblems, StartsWith(path, "~/Problems/"));
             MarkActive(lnkNavLeaderboard, StartsWith(path, "~/Leaderboard.aspx"));
-            MarkActive(lnkNavSubmissions, StartsWith(path, "~/Submissions/"));
             MarkActive(lnkNavAdmin, StartsWith(path, "~/Admin/"));
         }
 

@@ -36,7 +36,6 @@ namespace BRIK
             services.AddProblemReadStore();   // IProblemReadStore (AsNoTracking projections, T19)
             services.AddProblemQueries();     // IProblemQueries + IProblemWorkspaceQueries + code templates (T19, T22)
             services.AddScoped<ICurrentUser, HttpCurrentUser>();
-            services.AddScoped<BRIK.Application.Submissions.SubmissionDetailQueries>();
 
             // ValidateScopes: resolving a scoped service (DbContext...) outside a request scope fails fast.
             _root = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });

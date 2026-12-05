@@ -78,24 +78,6 @@ namespace BRIK
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavLeaderboard;
 
         /// <summary>
-        /// phNavMember control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.PlaceHolder phNavMember;
-
-        /// <summary>
-        /// lnkNavSubmissions control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavSubmissions;
-
-        /// <summary>
         /// phNavAdmin control.
         /// </summary>
         /// <remarks>
@@ -150,13 +132,22 @@ namespace BRIK
         protected global::System.Web.UI.WebControls.PlaceHolder phPublicHeader;
 
         /// <summary>
-        /// phPublicFooter control.
+        /// phLandingFooter control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.PlaceHolder phPublicFooter;
+        protected global::System.Web.UI.WebControls.PlaceHolder phLandingFooter;
+
+        /// <summary>
+        /// phAppFooter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phAppFooter;
 
         /// <summary>
         /// ucUserMenu control.

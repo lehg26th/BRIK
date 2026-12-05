@@ -76,7 +76,7 @@
                         <i data-lucide="loader-circle" class="pl-icon-btn__icon pl-icon-btn__icon--spinner icon-spin" aria-hidden="true"></i>
                         <span class="sr-only">Chọn ngẫu nhiên 1 bài</span>
                     </asp:LinkButton>
-                    <a href="~/Problems/Default.aspx" runat="server" class="pl-icon-btn" title="Xóa bộ lọc" aria-label="Xóa bộ lọc">
+                    <a href="~/Problems/Default.aspx" runat="server" class="pl-icon-btn" title="Xóa bộ lọc" aria-label="Xóa bộ lọc" data-pl-refresh="true">
                         <i data-lucide="rotate-ccw" class="pl-icon-btn__icon" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -246,6 +246,41 @@
                 btn.removeAttribute('aria-busy');
                 if (event.persisted && window.BRIK && typeof window.BRIK.dismissToasts === 'function') {
                     window.BRIK.dismissToasts();
+                }
+            });
+        })();
+
+        (function () {
+            var KEY = 'brik-pl-refresh-toast';
+            var MAX_AGE_MS = 15000;
+
+            function showPendingToast() {
+                var raw;
+                try {
+                    raw = window.sessionStorage.getItem(KEY);
+                    if (raw) window.sessionStorage.removeItem(KEY);
+                } catch (e) {
+                    return;
+                }
+                if (!raw || !window.BRIK || typeof window.BRIK.toast !== 'function') return;
+                var at = parseInt(raw, 10);
+                if (!isNaN(at) && (Date.now() - at) <= MAX_AGE_MS) {
+                    window.BRIK.toast('Đã làm mới danh sách bài tập.', 'success');
+                }
+            }
+
+            if (window.BRIK && typeof window.BRIK.onReady === 'function') {
+                window.BRIK.onReady(showPendingToast);
+            } else {
+                document.addEventListener('DOMContentLoaded', showPendingToast);
+            }
+
+            document.addEventListener('click', function (event) {
+                var link = event.target && event.target.closest ? event.target.closest('[data-pl-refresh="true"]') : null;
+                if (!link) return;
+                try {
+                    window.sessionStorage.setItem(KEY, String(Date.now()));
+                } catch (e) {
                 }
             });
         })();

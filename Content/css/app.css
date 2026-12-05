@@ -115,7 +115,7 @@
 .app-main {
     width: 100%;
     max-width: 1280px;
-    min-height: calc(100vh - 50px);
+    min-height: calc(100vh - 50px - 93px);
     margin: 0 auto;
     padding: 24px 24px 64px;
 }
@@ -176,20 +176,33 @@
     list-style: none;
 }
 
-.app-footer__list a {
+.app-footer__list a,
+.app-footer__list button {
     display: inline-block;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--color-text-secondary);
     font-size: 14px;
+    line-height: inherit;
+    text-align: left;
     text-decoration: none;
+    cursor: pointer;
     transition: color 150ms ease, transform 150ms ease;
 }
 
-.app-footer__list a:hover {
+.app-footer__list a:hover,
+.app-footer__list button:hover {
     color: var(--color-text-primary);
     transform: translateX(2px);
 }
 
 .app-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
     max-width: 1280px;
     margin: 0 auto;
     padding: 24px;
@@ -199,6 +212,76 @@
 .app-footer__copyright {
     color: var(--color-text-muted);
     font-size: 13px;
+}
+
+.app-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.app-footer__legal-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: inherit;
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+.app-footer__legal-btn:hover {
+    color: var(--color-text-primary);
+}
+
+.app-footer__sep {
+    color: var(--color-border-input);
+}
+
+.app-footer--compact {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.app-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.app-footer__copy {
+    margin: 0;
+}
+
+.app-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+}
+
+.app-footer__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color 150ms ease;
+}
+
+.app-footer__btn:hover,
+.app-footer__btn:focus-visible {
+    color: var(--color-text-primary);
 }
 
 @media (max-width: 768px) {
@@ -263,6 +346,10 @@
 
     .app-footer__bottom {
         padding: 24px 16px;
+    }
+
+    .app-footer__inner {
+        padding: 20px 16px;
     }
 }
 

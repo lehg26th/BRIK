@@ -7,7 +7,11 @@ namespace BRIK.Application.Submissions
     {
         public SubmissionDetailDto(
             int id,
+            int userId,
+            string userName,
             int problemId,
+            string problemTitle,
+            string problemSlug,
             Language language,
             SubmissionKind kind,
             SubmissionStatus status,
@@ -15,13 +19,18 @@ namespace BRIK.Application.Submissions
             int passedTests,
             int totalTests,
             int? runtimeMs,
+            int? failedSampleOrder,
             string compileOutput,
             string sourceCode,
             DateTime createdAt,
             DateTime? judgedAt)
         {
             Id = id;
+            UserId = userId;
+            UserName = userName;
             ProblemId = problemId;
+            ProblemTitle = problemTitle;
+            ProblemSlug = problemSlug;
             Language = language;
             Kind = kind;
             Status = status;
@@ -29,6 +38,7 @@ namespace BRIK.Application.Submissions
             PassedTests = passedTests;
             TotalTests = totalTests;
             RuntimeMs = runtimeMs;
+            FailedSampleOrder = failedSampleOrder;
             CompileOutput = compileOutput;
             SourceCode = sourceCode;
             CreatedAt = createdAt;
@@ -36,7 +46,11 @@ namespace BRIK.Application.Submissions
         }
 
         public int Id { get; private set; }
+        public int UserId { get; private set; }
+        public string UserName { get; private set; }
         public int ProblemId { get; private set; }
+        public string ProblemTitle { get; private set; }
+        public string ProblemSlug { get; private set; }
         public Language Language { get; private set; }
         public SubmissionKind Kind { get; private set; }
         public SubmissionStatus Status { get; private set; }
@@ -44,6 +58,7 @@ namespace BRIK.Application.Submissions
         public int PassedTests { get; private set; }
         public int TotalTests { get; private set; }
         public int? RuntimeMs { get; private set; }
+        public int? FailedSampleOrder { get; private set; }
         public string CompileOutput { get; private set; }
         public string SourceCode { get; private set; }
         public DateTime CreatedAt { get; private set; }

@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
@@ -8,6 +9,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using BRIK.Application.Accounts;
 using BRIK.Application.Common;
+using BRIK.Application.Submissions;
 using BRIK.Common;
 using BRIK.Domain.Enums;
 
@@ -19,21 +21,23 @@ namespace BRIK.Account
     /// </summary>
     // TODO(T37): bind the leaderboard rank (data-slot="t37-rank", litRank shows "--" until then).
     // TODO(T37): fill the algorithm skill breakdown (data-slot="t37-skills").
-    // TODO(T31): bind the recent submissions feed (data-slot="t37-activity", empty state until then).
     public partial class Profile : Page
     {
         private const string PasswordSuccessMessage = "Đổi mật khẩu thành công.";
 
         private readonly IAccountProfileService _profileService;
+        private readonly SubmissionHistoryQueries _submissionQueries;
 
         protected Profile()
         {
         }
 
-        public Profile(IAccountProfileService profileService)
+        public Profile(IAccountProfileService profileService, SubmissionHistoryQueries submissionQueries)
         {
             if (profileService == null) throw new ArgumentNullException("profileService");
+            if (submissionQueries == null) throw new ArgumentNullException("submissionQueries");
             _profileService = profileService;
+            _submissionQueries = submissionQueries;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -87,6 +91,13 @@ namespace BRIK.Account
             }
 
             BindProfile(result.Value);
+
+            Result<SubmissionHistoryDto> historyResult = await _submissionQueries.GetMineAsync(
+                SubmissionHistoryQueries.DefaultTake,
+                cancellationToken);
+            BindSubmissions(historyResult.IsSuccess
+                ? historyResult.Value
+                : new SubmissionHistoryDto(Array.Empty<UserSubmissionItemDto>()));
         }
 
         private async Task ChangePasswordAsync(CancellationToken cancellationToken)
@@ -188,13 +199,52 @@ namespace BRIK.Account
             SetBarWidth(vbOther, profile.OtherFailedSubmissions, profile.TotalSubmissions);
         }
 
+        protected void ucSubmissionHistory_RefreshRequested(object sender, EventArgs e)
+        {
+            RegisterAsyncTask(new PageAsyncTask(RefreshSubmissionsAsync));
+        }
+
+        private async Task RefreshSubmissionsAsync(CancellationToken cancellationToken)
+        {
+            Result<SubmissionHistoryDto> historyResult = await _submissionQueries.GetMineAsync(
+                SubmissionHistoryQueries.DefaultTake,
+                cancellationToken);
+            if (historyResult.IsFailure && historyResult.Error.Type == ErrorType.Forbidden)
+            {
+                FormsAuthentication.RedirectToLoginPage();
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
+            BindSubmissions(historyResult.IsSuccess
+                ? historyResult.Value
+                : new SubmissionHistoryDto(Array.Empty<UserSubmissionItemDto>()));
+        }
+
+        private void BindSubmissions(SubmissionHistoryDto history)
+        {
+            bool hasItems = history.Items.Count > 0;
+            rptRecentSubmissions.Visible = hasItems;
+            pnlNoRecentSubmissions.Visible = !hasItems;
+            if (hasItems)
+            {
+                rptRecentSubmissions.DataSource = history.Items.Take(5).ToList();
+                rptRecentSubmissions.DataBind();
+            }
+
+            ucSubmissionHistory.BindData(history.Items);
+        }
+
         private void ActivateTab(string tabName)
         {
-            bool isSettings = string.Equals(tabName, "settings", StringComparison.OrdinalIgnoreCase);
+            string target = string.Equals(tabName, "settings", StringComparison.OrdinalIgnoreCase)
+                ? "settings"
+                : (string.Equals(tabName, "submissions", StringComparison.OrdinalIgnoreCase) ? "submissions" : "overview");
 
-            profilePageWrapper.Attributes["data-active-tab"] = isSettings ? "settings" : "overview";
-            SetTabState(lnkTabOverview, tabOverview, !isSettings);
-            SetTabState(lnkTabSettings, tabSettings, isSettings);
+            profilePageWrapper.Attributes["data-active-tab"] = target;
+            SetTabState(lnkTabOverview, tabOverview, target == "overview");
+            SetTabState(lnkTabSubmissions, tabSubmissions, target == "submissions");
+            SetTabState(lnkTabSettings, tabSettings, target == "settings");
         }
 
         private static void SetTabState(HtmlAnchor link, HtmlGenericControl pane, bool isActive)

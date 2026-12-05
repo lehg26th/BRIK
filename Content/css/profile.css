@@ -2,36 +2,39 @@
    Uses tokens.css variables so both Light and Dark themes stay consistent with zero external CDN assets. */
 
 .profile-page-wrapper {
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 0 0 72px;
+    width: 100%;
+    padding: 0;
     color: var(--color-text-primary);
 }
 
+.profile-page-wrapper .brik-breadcrumb {
+    margin: 0 0 12px;
+}
+
 .profile-page-header {
-    margin: 14px 0 24px;
+    margin: 0 0 24px;
 }
 
 .profile-page-title {
-    margin: 0 0 6px;
-    font-size: 28px;
+    margin: 0;
+    font-size: 30px;
     font-weight: 700;
     line-height: 1.25;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     color: var(--color-text-primary);
 }
 
 .profile-page-lead {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 22px;
     color: var(--color-text-secondary);
 }
 
 .profile-layout-grid {
     display: grid;
     grid-template-columns: 320px minmax(0, 1fr);
-    gap: 28px;
+    gap: 24px;
     align-items: start;
 }
 
@@ -43,7 +46,7 @@
     border-radius: 16px;
     padding: 24px 20px;
     position: sticky;
-    top: 84px;
+    top: 74px;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -309,8 +312,8 @@
 
 :root[data-theme="dark"] .profile-stat-val--role {
     color: var(--color-dark-accent-soft);
-    background: rgba(70, 128, 224, 0.16);
-    border-color: rgba(70, 128, 224, 0.35);
+    background: var(--color-brand-soft);
+    border-color: rgba(var(--color-action-primary-solid-rgb), 0.38);
 }
 
 .profile-stat-lbl {
@@ -511,14 +514,14 @@
 .profile-stack {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
 }
 
 .profile-card {
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-lg);
-    padding: 22px 24px;
+    padding: 24px;
     box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.04);
 }
 
@@ -798,7 +801,7 @@
     gap: 6px;
     padding: 7px 14px;
     border-radius: var(--radius-md);
-    background: var(--color-action-primary);
+    background: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     font-size: 12.5px;
     font-weight: 600;
@@ -808,7 +811,7 @@
 
 .pf-empty-cta:hover,
 .pf-empty-cta:focus-visible {
-    background: var(--color-action-primary-hover);
+    background: var(--color-action-primary-solid-hover);
     color: var(--color-text-on-action);
     text-decoration: none;
 }
@@ -816,6 +819,87 @@
 .pf-empty-cta svg {
     width: 15px;
     height: 15px;
+}
+
+/* Recent submissions feed & Profile submissions tab */
+.pf-recent-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.pf-recent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.pf-recent-item:first-child {
+    padding-top: 2px;
+}
+
+.pf-recent-item:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+}
+
+.pf-recent-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pf-recent-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pf-recent-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.pf-recent-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.pf-recent-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--color-text-muted);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.pf-recent-detail-link:hover {
+    background: var(--color-neutral-100);
+    color: var(--color-text-primary);
+}
+
+.pf-recent-detail-link svg {
+    width: 15px;
+    height: 15px;
+}
+
+.sub-kind-text {
+    font-size: 12px;
+    color: var(--color-text-muted);
 }
 
 /* Account Settings tab */
@@ -963,7 +1047,7 @@
     height: 38px;
     margin-top: 0;
     padding: 0 20px;
-    background: var(--color-action-primary);
+    background: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     border: 1px solid transparent;
     border-radius: var(--radius-md);
@@ -975,7 +1059,7 @@
 
 .profile-settings-card .profile-submit-btn:hover,
 .profile-settings-card .profile-submit-btn:focus-visible {
-    background: var(--color-action-primary-hover);
+    background: var(--color-action-primary-solid-hover);
     color: var(--color-text-on-action);
     opacity: 1;
 }
@@ -998,6 +1082,12 @@
 
 .profile-settings-card .profile-submit-wrap .profile-submit-btn {
     padding-left: 40px;
+}
+
+@media (min-width: 961px) {
+    .profile-layout-grid {
+        min-height: 890px;
+    }
 }
 
 @media (max-width: 960px) {

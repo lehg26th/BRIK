@@ -30,7 +30,7 @@
             </a>
         </li>
         <li>
-            <a class="dropdown-item" href="<%: ResolveUrl("~/Submissions/") %>">
+            <a class="dropdown-item" href="<%: ResolveUrl("~/Account/Profile.aspx") %>#submissions">
                 <i data-lucide="code" aria-hidden="true"></i>
                 <span>Bài nộp của tôi</span>
             </a>

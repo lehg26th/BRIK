@@ -1,11 +1,12 @@
-using BRIK.Application.Submissions;
-using BRIK.Domain.Enums;
 using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.UI;
+using BRIK.Application.Submissions;
+using BRIK.Common;
+using BRIK.Domain.Enums;
 
 namespace BRIK.Submissions
 {
@@ -27,6 +28,12 @@ namespace BRIK.Submissions
         {
             if (!IsPostBack)
             {
+                bool fromProfile = string.Equals(Request.QueryString["from"], "profile", StringComparison.OrdinalIgnoreCase);
+                phBreadcrumbProfile.Visible = fromProfile;
+                lnkBreadcrumbHistory.HRef = fromProfile
+                    ? ResolveUrl("~/Account/Profile.aspx#submissions")
+                    : ResolveUrl("~/Submissions/");
+
                 RegisterAsyncTask(new PageAsyncTask(LoadSubmissionAsync));
             }
         }
@@ -57,86 +64,125 @@ namespace BRIK.Submissions
 
         private void Bind(SubmissionDetailDto submission)
         {
-            litId.Text = submission.Id.ToString(CultureInfo.InvariantCulture);
-            litProblemId.Text = submission.ProblemId.ToString(CultureInfo.InvariantCulture);
-            litKind.Text = FormatKind(submission.Kind);
-            litKindFact.Text = FormatKind(submission.Kind);
-            litLanguage.Text = submission.Language.ToString();
-            litStatus.Text = FormatStatus(submission.Status);
-
             bool completed = submission.Status == SubmissionStatus.Completed;
             tmrRefresh.Enabled = !completed;
-            pnlResult.Visible = true;
-            submissionResultTitle.Attributes["class"] = "submission-detail__title " + GetStatusTitleClass(submission.Status, submission.Verdict);
 
-            litVerdict.Text = completed ? FormatVerdict(submission.Verdict) : "Chưa có kết quả";
-            litVerdictHeading.Text = completed ? FormatVerdict(submission.Verdict) : FormatStatus(submission.Status);
-            litTests.Text = completed
-                ? string.Format(
+            string state = SubmissionDisplay.GetVerdictState(submission.Status, submission.Verdict);
+            divBanner.Attributes["class"] = "verdict-banner verdict-banner--" + state;
+
+            litVerdictTitle.Text = FormatBannerTitle(submission);
+            litVerdictSub.Text = FormatBannerSub(submission);
+
+            string problemUrl = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(submission.ProblemSlug ?? string.Empty));
+            lnkProblem.HRef = problemUrl;
+            lnkProblemMeta.HRef = problemUrl;
+
+            litProblemTitle.Text = submission.ProblemTitle ?? ("#" + submission.ProblemId.ToString(CultureInfo.InvariantCulture));
+            litUserName.Text = submission.UserName ?? string.Empty;
+            BindLanguageIcon(submission.Language);
+            litRuntime.Text = SubmissionDisplay.FormatRuntime(submission.RuntimeMs);
+            litPassedTests.Text = SubmissionDisplay.FormatTests(submission.Status, submission.PassedTests, submission.TotalTests);
+            litSubmittedAt.Text = SubmissionDisplay.FormatTimestamp(submission.CreatedAt, includeSeconds: true);
+
+            string diagnostic = BuildDiagnosticText(submission, completed);
+            pnlErrorOutput.Visible = !string.IsNullOrEmpty(diagnostic);
+            litErrorOutput.Text = diagnostic;
+
+            if (!IsPostBack)
+            {
+                litSourceCode.Text = submission.SourceCode ?? string.Empty;
+            }
+        }
+
+        private void BindLanguageIcon(Language language)
+        {
+            string label = SubmissionDisplay.FormatLanguage(language);
+            metaLanguage.Attributes["data-lang"] = label;
+            metaLanguage.Attributes["title"] = label;
+            metaLanguage.Attributes["aria-label"] = label;
+
+            bool isPython = language == Language.Python;
+            imgLangPython.Visible = isPython;
+            langIconBadge.Visible = !isPython;
+
+            if (!isPython)
+            {
+                string modifier = language == Language.Cpp ? "detail-lang-icon--cpp" : "detail-lang-icon--cs";
+                langIconBadge.Attributes["class"] = "detail-lang-icon " + modifier;
+            }
+        }
+
+        private static string FormatBannerTitle(SubmissionDetailDto submission)
+        {
+            if (submission.Status == SubmissionStatus.Pending)
+            {
+                return "Đang chờ chấm...";
+            }
+
+            if (submission.Status == SubmissionStatus.Running)
+            {
+                return "Đang chấm bài...";
+            }
+
+            if (submission.Verdict == Verdict.Accepted)
+            {
+                return "Accepted (Đã giải thành công)";
+            }
+
+            return SubmissionDisplay.FormatVerdict(submission.Status, submission.Verdict);
+        }
+
+        private static string FormatBannerSub(SubmissionDetailDto submission)
+        {
+            string prefix = string.Format(
+                CultureInfo.InvariantCulture,
+                "Bài nộp #{0} · {1} · ",
+                submission.Id,
+                SubmissionDisplay.FormatKind(submission.Kind));
+
+            if (submission.Status != SubmissionStatus.Completed)
+            {
+                return prefix + "Bài nộp đang được đưa vào hàng đợi chấm điểm";
+            }
+
+            if (submission.Verdict == Verdict.Accepted)
+            {
+                return string.Format(
                     CultureInfo.InvariantCulture,
-                    "{0}/{1}",
+                    "{0}Vượt qua toàn bộ {1}/{2} bộ kiểm thử!",
+                    prefix,
                     submission.PassedTests,
-                    submission.TotalTests)
-                : "—";
-            litRuntime.Text = submission.RuntimeMs.HasValue
-                ? submission.RuntimeMs.Value.ToString(CultureInfo.InvariantCulture) + " ms"
-                : "—";
-            pnlCompileOutput.Visible = completed && !string.IsNullOrWhiteSpace(submission.CompileOutput);
-            litCompileOutput.Text = submission.CompileOutput ?? string.Empty;
-            litSourceCode.Text = submission.SourceCode ?? string.Empty;
-        }
-
-        private static string GetStatusTitleClass(SubmissionStatus status, Verdict? verdict)
-        {
-            if (status != SubmissionStatus.Completed)
-            {
-                return status == SubmissionStatus.Running
-                    ? "submission-detail__title--running"
-                    : "submission-detail__title--pending";
+                    submission.TotalTests);
             }
 
-            return "submission-detail__title--accepted";
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "{0}Đạt {1}/{2} bộ kiểm thử",
+                prefix,
+                submission.PassedTests,
+                submission.TotalTests);
         }
 
-        private static string FormatKind(SubmissionKind kind)
+        private static string BuildDiagnosticText(SubmissionDetailDto submission, bool completed)
         {
-            return kind == SubmissionKind.Submit ? "Nộp bài" : "Chạy thử";
-        }
-
-        private static string FormatStatus(SubmissionStatus status)
-        {
-            switch (status)
+            if (!completed)
             {
-                case SubmissionStatus.Pending:
-                    return "Đang chờ chấm";
-                case SubmissionStatus.Running:
-                    return "Đang chấm";
-                default:
-                    return "Đã chấm";
+                return string.Empty;
             }
-        }
 
-        private static string FormatVerdict(Verdict? verdict)
-        {
-            if (!verdict.HasValue) return "Không có kết quả";
+            string sampleNote = submission.FailedSampleOrder.HasValue
+                ? string.Format(CultureInfo.InvariantCulture, "Thất bại tại test mẫu #{0}", submission.FailedSampleOrder.Value)
+                : string.Empty;
+            string compile = string.IsNullOrWhiteSpace(submission.CompileOutput)
+                ? string.Empty
+                : submission.CompileOutput.Trim();
 
-            switch (verdict.Value)
+            if (!string.IsNullOrEmpty(sampleNote) && !string.IsNullOrEmpty(compile))
             {
-                case Verdict.Accepted:
-                    return "Accepted";
-                case Verdict.WrongAnswer:
-                    return "Wrong Answer";
-                case Verdict.TimeLimitExceeded:
-                    return "Time Limit Exceeded";
-                case Verdict.MemoryLimitExceeded:
-                    return "Memory Limit Exceeded";
-                case Verdict.RuntimeError:
-                    return "Runtime Error";
-                case Verdict.CompilationError:
-                    return "Compilation Error";
-                default:
-                    return "Internal Error";
+                return sampleNote + "\n\n" + compile;
             }
+
+            return !string.IsNullOrEmpty(compile) ? compile : sampleNote;
         }
     }
 }

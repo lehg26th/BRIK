@@ -153,7 +153,7 @@
 }
 
 .pl-quick-tag.is-active .pl-quick-tag__count {
-    background-color: var(--color-action-primary);
+    background-color: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
 }
 
@@ -251,8 +251,8 @@
 }
 
 .pl-pill.is-active {
-    border-color: var(--color-action-primary);
-    background-color: var(--color-action-primary);
+    border-color: var(--color-action-primary-solid);
+    background-color: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     font-weight: 600;
     text-decoration: none !important;
@@ -260,8 +260,8 @@
 
 .pl-pill.is-active:hover,
 .pl-pill.is-active:focus {
-    background-color: var(--color-action-primary-hover);
-    border-color: var(--color-action-primary-hover);
+    background-color: var(--color-action-primary-solid-hover);
+    border-color: var(--color-action-primary-solid-hover);
     color: var(--color-text-on-action);
     text-decoration: none !important;
 }
@@ -321,7 +321,7 @@
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     background-color: var(--color-neutral-100);
-    color: var(--color-neutral-700);
+    color: var(--color-text-muted);
     cursor: pointer;
     text-decoration: none !important;
     transition: background-color 150ms, color 150ms, border-color 150ms;
@@ -346,7 +346,7 @@
 
 .pl-icon-btn--accent:hover,
 .pl-icon-btn--accent:focus {
-    background-color: rgba(59, 130, 246, 0.12);
+    background-color: rgba(var(--color-action-primary-solid-rgb), 0.12);
     color: var(--color-action-primary);
 }
 
@@ -675,8 +675,8 @@
 }
 
 .pg__num.is-current {
-    border-color: var(--color-action-primary);
-    background-color: var(--color-action-primary);
+    border-color: var(--color-action-primary-solid);
+    background-color: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     font-weight: 600;
     cursor: default;
@@ -895,7 +895,7 @@
 }
 
 .pl-topic.is-active .pl-topic__count {
-    background-color: var(--color-action-primary);
+    background-color: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
 }
 

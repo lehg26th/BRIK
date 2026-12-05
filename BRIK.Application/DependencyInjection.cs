@@ -25,6 +25,8 @@ namespace BRIK.Application
             services.AddScoped<IAdminProblemService, AdminProblemService>();
             services.AddScoped<IStatsService, StatsService>();
             services.AddScoped<ISubmissionService, SubmissionService>();
+            services.AddScoped<SubmissionDetailQueries>();
+            services.AddScoped<SubmissionHistoryQueries>();
 
             // Domain event handlers: AddTransient (stateless); their dependencies are resolved from the
             // current scope. Q-30: SubmissionJudgedEvent is only logged.

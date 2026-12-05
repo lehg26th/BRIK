@@ -120,7 +120,7 @@ button:focus-visible,
     left: 0;
     height: 2px;
     border-radius: 2px 2px 0 0;
-    background-color: var(--color-action-primary);
+    background-color: var(--color-action-primary-solid);
 }
 
 .brik-nav-link:focus-visible {
@@ -321,7 +321,7 @@ button:focus-visible,
 }
 
 [aria-pressed="true"] > .brik-switch {
-    background-color: var(--color-action-primary);
+    background-color: var(--color-action-primary-solid);
 }
 
 [aria-pressed="true"] > .brik-switch::after {

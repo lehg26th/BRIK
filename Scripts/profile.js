@@ -1,6 +1,16 @@
 (function (window, document) {
     'use strict';
 
+    function normalizeTab(tabName) {
+        if (tabName === 'submissions' || tabName === '#submissions') {
+            return 'submissions';
+        }
+        if (tabName === 'settings' || tabName === '#settings') {
+            return 'settings';
+        }
+        return 'overview';
+    }
+
     function initProfileTabs() {
         var wrapper = document.querySelector('.profile-page-wrapper[data-active-tab]');
         if (!wrapper) {
@@ -12,7 +22,7 @@
         var triggers = wrapper.querySelectorAll('.js-profile-tab-link[data-profile-tab]');
 
         function activateTab(tabName, hashMode) {
-            var target = tabName === 'settings' ? 'settings' : 'overview';
+            var target = normalizeTab(tabName);
             wrapper.setAttribute('data-active-tab', target);
 
             Array.prototype.forEach.call(navButtons, function (btn) {
@@ -58,14 +68,14 @@
         });
 
         window.addEventListener('hashchange', function () {
-            activateTab(window.location.hash === '#settings' ? 'settings' : 'overview', false);
+            activateTab(window.location.hash, false);
         });
 
         var serverTab = wrapper.getAttribute('data-active-tab');
-        if (serverTab === 'settings') {
-            activateTab('settings', 'replace');
-        } else if (window.location.hash === '#settings') {
-            activateTab('settings', false);
+        if (serverTab === 'settings' || serverTab === 'submissions') {
+            activateTab(serverTab, 'replace');
+        } else if (window.location.hash === '#settings' || window.location.hash === '#submissions') {
+            activateTab(window.location.hash, false);
         }
     }
 

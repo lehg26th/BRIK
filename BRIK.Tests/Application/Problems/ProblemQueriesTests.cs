@@ -27,6 +27,8 @@ namespace BRIK.Tests.Application.Problems
             public int LastSkip { get; private set; }
             public int LastTake { get; private set; }
             public int? LastUserId { get; private set; }
+            public CancellationToken LastCancellationToken { get; private set; }
+            public int SearchCallCount { get; private set; }
             public string LastSlug { get; private set; }
             public bool LastIncludeUnpublished { get; private set; }
             public int GetDetailCallCount { get; private set; }
@@ -41,6 +43,7 @@ namespace BRIK.Tests.Application.Problems
 
             public PagedResult<ProblemListItemDto> Search(ProblemFilter filter, int skip, int take, int? userId)
             {
+                SearchCallCount++;
                 LastFilter = filter;
                 LastSkip = skip;
                 LastTake = take;
@@ -51,10 +54,12 @@ namespace BRIK.Tests.Application.Problems
             public Task<PagedResult<ProblemListItemDto>> SearchAsync(
                 ProblemFilter filter, int skip, int take, int? userId, CancellationToken cancellationToken)
             {
+                SearchCallCount++;
                 LastFilter = filter;
                 LastSkip = skip;
                 LastTake = take;
                 LastUserId = userId;
+                LastCancellationToken = cancellationToken;
                 return Task.FromResult(SearchResult);
             }
 
@@ -66,6 +71,16 @@ namespace BRIK.Tests.Application.Problems
                 LastIncludeUnpublished = includeUnpublished;
                 return Task.FromResult(DetailResult);
             }
+        }
+
+        [Fact]
+        public void Ctor_NullDependencies_Throw()
+        {
+            var store = new SpyProblemReadStore();
+            var user = new FakeCurrentUser();
+
+            Assert.Throws<ArgumentNullException>(() => new ProblemQueries(null, user));
+            Assert.Throws<ArgumentNullException>(() => new ProblemQueries(store, null));
         }
 
         [Fact]
@@ -135,6 +150,105 @@ namespace BRIK.Tests.Application.Problems
             Assert.Equal(20, store.LastSkip);
             Assert.Equal(1, store.LastTake);
             Assert.Equal(42, store.LastUserId);
+        }
+
+        [Theory]
+        [InlineData(Difficulty.Easy)]
+        [InlineData(Difficulty.Medium)]
+        [InlineData(Difficulty.Hard)]
+        public async Task SearchAsync_DifficultyOnlyTopThreeForHomeTiers_PassesDifficultyZeroSkipThreeTakeAndToken(Difficulty difficulty)
+        {
+            var items = new[]
+            {
+                new ProblemListItemDto { Id = 1, Title = "First", Slug = "first", Difficulty = difficulty, AcceptanceRate = 0.5 },
+                new ProblemListItemDto { Id = 2, Title = "Second", Slug = "second", Difficulty = difficulty, AcceptanceRate = 0.25 },
+                new ProblemListItemDto { Id = 3, Title = "Third", Slug = "third", Difficulty = difficulty, AcceptanceRate = 0.0 }
+            };
+            var expected = new PagedResult<ProblemListItemDto>(items, 10);
+            var store = new SpyProblemReadStore { SearchResult = expected };
+            var user = new FakeCurrentUser { IsAuthenticated = false };
+            var queries = new ProblemQueries(store, user);
+            var filter = new ProblemFilter(difficulty);
+
+            using (var cts = new CancellationTokenSource())
+            {
+                var result = await queries.SearchAsync(filter, 0, 3, cts.Token);
+
+                Assert.Equal(1, store.SearchCallCount);
+                Assert.Same(filter, store.LastFilter);
+                Assert.Equal(difficulty, store.LastFilter.Difficulty);
+                Assert.Null(store.LastFilter.Tag);
+                Assert.Null(store.LastFilter.Search);
+                Assert.Null(store.LastFilter.Progress);
+                Assert.Equal(0, store.LastSkip);
+                Assert.Equal(3, store.LastTake);
+                Assert.Null(store.LastUserId);
+                Assert.Equal(cts.Token, store.LastCancellationToken);
+                Assert.Same(expected, result);
+                Assert.Equal(3, result.Items.Count);
+                Assert.Equal(10, result.Total);
+            }
+        }
+
+        [Fact]
+        public async Task SearchAsync_AuthenticatedUser_WithDifficultyTopThree_PassesUserId()
+        {
+            var store = new SpyProblemReadStore();
+            var user = new FakeCurrentUser { IsAuthenticated = true, UserId = 42, UserName = "alice" };
+            var queries = new ProblemQueries(store, user);
+            var filter = new ProblemFilter(Difficulty.Easy);
+
+            await queries.SearchAsync(filter, 0, 3, CancellationToken.None);
+
+            Assert.Same(filter, store.LastFilter);
+            Assert.Equal(Difficulty.Easy, store.LastFilter.Difficulty);
+            Assert.Equal(0, store.LastSkip);
+            Assert.Equal(3, store.LastTake);
+            Assert.Equal(42, store.LastUserId);
+        }
+
+        [Fact]
+        public async Task SearchAsync_AuthenticatedWithoutUserId_PassesNullUserId()
+        {
+            var store = new SpyProblemReadStore();
+            var user = new FakeCurrentUser { IsAuthenticated = true, UserId = null, UserName = "broken" };
+            var queries = new ProblemQueries(store, user);
+
+            await queries.SearchAsync(new ProblemFilter(Difficulty.Hard), 0, 3, CancellationToken.None);
+
+            Assert.Null(store.LastUserId);
+        }
+
+        [Fact]
+        public async Task SearchAsync_WhenTierHasFewerThanThreeItems_ReturnsStoreItemsAndTotalUnchanged()
+        {
+            var items = new[]
+            {
+                new ProblemListItemDto { Id = 11, Title = "Median of Two Sorted Arrays", Slug = "median-of-two-sorted-arrays", Difficulty = Difficulty.Hard, AcceptanceRate = 0.4 }
+            };
+            var expected = new PagedResult<ProblemListItemDto>(items, 1);
+            var store = new SpyProblemReadStore { SearchResult = expected };
+            var queries = new ProblemQueries(store, new FakeCurrentUser { IsAuthenticated = false });
+
+            var result = await queries.SearchAsync(new ProblemFilter(Difficulty.Hard), 0, 3, CancellationToken.None);
+
+            Assert.Same(expected, result);
+            Assert.Single(result.Items);
+            Assert.Equal(1, result.Total);
+        }
+
+        [Fact]
+        public async Task SearchAsync_NullFilterNegativeSkipAndExcessiveTake_NormalizesArguments()
+        {
+            var store = new SpyProblemReadStore();
+            var queries = new ProblemQueries(store, new FakeCurrentUser { IsAuthenticated = false });
+
+            await queries.SearchAsync(null, -10, ProblemQueries.MaxPageSize + 50, CancellationToken.None);
+
+            Assert.NotNull(store.LastFilter);
+            Assert.Null(store.LastFilter.Difficulty);
+            Assert.Equal(0, store.LastSkip);
+            Assert.Equal(ProblemQueries.MaxPageSize, store.LastTake);
         }
 
         [Theory]

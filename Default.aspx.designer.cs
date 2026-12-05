@@ -17,6 +17,9 @@ namespace BRIK
         /// <summary>rptStats control.</summary>
         protected global::System.Web.UI.WebControls.Repeater rptStats;
 
+        /// <summary>rptTiers control.</summary>
+        protected global::System.Web.UI.WebControls.Repeater rptTiers;
+
         /// <summary>Master property (strongly typed via the MasterType directive).</summary>
         public new global::BRIK.SiteMaster Master
         {
