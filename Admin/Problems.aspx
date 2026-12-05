@@ -129,15 +129,13 @@
                                         <i data-lucide="edit-3" aria-hidden="true"></i>
                                         <span>Sửa</span>
                                     </a>
-                                    <button
-                                        type="button"
+                                    <a
+                                        href="<%#: ResolveUrl("~/Admin/TestCases.aspx?problemId=" + Item.Id) %>"
                                         class="adm-btn-chip"
-                                        disabled="disabled"
-                                        aria-disabled="true"
-                                        title="Quản lý Test cases (Sẽ có ở bản sau)">
+                                        title="Quản lý Test cases">
                                         <i data-lucide="flask-conical" aria-hidden="true"></i>
                                         <span>Test cases</span>
-                                    </button>
+                                    </a>
                                     <button
                                         type="button"
                                         class="adm-btn-chip"

@@ -13,6 +13,7 @@ namespace BRIK.Admin
     {
         protected global::System.Web.UI.WebControls.ContentPlaceHolder AdminHead;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavProblems;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavTestCases;
         protected global::System.Web.UI.WebControls.PlaceHolder phBreadcrumbParent;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBreadcrumbParent;
         protected global::System.Web.UI.WebControls.Literal litBreadcrumbCurrent;

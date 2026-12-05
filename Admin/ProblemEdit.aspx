@@ -14,15 +14,10 @@
             </div>
             <div class="adm-page-actions">
                 <asp:PlaceHolder ID="phEditActions" runat="server" Visible="false">
-                    <button
-                        type="button"
-                        class="adm-btn-secondary"
-                        disabled="disabled"
-                        aria-disabled="true"
-                        title="Quản lý Test cases (Sẽ có ở bản sau)">
+                    <a id="lnkTestCases" runat="server" class="adm-btn-secondary" title="Quản lý Test cases">
                         <i data-lucide="flask-conical" aria-hidden="true"></i>
                         <span>Test cases</span>
-                    </button>
+                    </a>
                     <a id="lnkPreviewProblem" runat="server" target="_blank" rel="noopener noreferrer" class="adm-btn-secondary">
                         <i data-lucide="external-link" aria-hidden="true"></i>
                         <span>Xem bài toán</span>

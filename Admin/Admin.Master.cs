@@ -70,8 +70,10 @@ namespace BRIK.Admin
                 || path.StartsWith("~/Admin/ProblemEdit", StringComparison.OrdinalIgnoreCase)
                 || path.Equals("~/Admin/", StringComparison.OrdinalIgnoreCase)
                 || path.Equals("~/Admin/Default.aspx", StringComparison.OrdinalIgnoreCase);
+            bool isTestCasesSection = path.StartsWith("~/Admin/TestCases", StringComparison.OrdinalIgnoreCase);
 
             MarkActive(lnkNavProblems, isProblemsSection);
+            MarkActive(lnkNavTestCases, isTestCasesSection);
         }
 
         private bool IsCurrentUserAdmin()
