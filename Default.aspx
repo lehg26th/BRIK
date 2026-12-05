@@ -8,8 +8,8 @@
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero__bg" aria-hidden="true">
-            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1">
-                <source src="<%: ResolveUrl("~/Content/images/code-screen.mp4") %>" type="video/mp4" />
+            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-playback-rate="2">
+                <source src="<%: ResolveUrl("~/Content/images/code-screen2.mp4") %>" type="video/mp4" />
             </video>
             <div class="hero__scrim"></div>
         </div>
@@ -234,15 +234,13 @@
     <section class="cta lp-grid" aria-labelledby="cta-title">
         <div class="lp-container">
             <h2 id="cta-title" class="cta__title">Bắt đầu giải bài toán đầu tiên</h2>
-            <p class="cta__lead">Không cần cài đặt môi trường. Mở trình duyệt, chọn bài và bắt đầu viết code ngay.</p>
+            <p class="cta__lead">Không cần cài đặt trình biên dịch hay cấu hình máy. Chọn một bài toán và nộp lời giải đầu tiên chỉ trong vài phút.</p>
             <div class="cta__actions">
                 <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
                     Xem danh sách bài
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
                 </a>
-                <asp:PlaceHolder ID="phCtaRegister" runat="server">
-                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Tạo tài khoản</a>
-                </asp:PlaceHolder>
+                <a class="lp-btn lp-btn--outline" href="~/Problems/Detail.aspx?slug=two-sum" runat="server">Thử ngay bài Two Sum</a>
             </div>
         </div>
     </section>

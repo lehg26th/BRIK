@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using BRIK.Application.Abstractions;
 using BRIK.Application.Common;
 using BRIK.Application.Problems;
 using BRIK.Application.Statistics;
@@ -25,17 +24,14 @@ namespace BRIK
         private static readonly IReadOnlyList<Difficulty> TierOrder =
             Array.AsReadOnly(new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard });
 
-        private readonly ICurrentUser _currentUser;
         private readonly IStatsService _stats;
         private readonly IProblemQueries _problems;
 
-        public _Default(ICurrentUser currentUser, IStatsService stats, IProblemQueries problems)
+        public _Default(IStatsService stats, IProblemQueries problems)
         {
-            if (currentUser == null) throw new ArgumentNullException("currentUser");
             if (stats == null) throw new ArgumentNullException("stats");
             if (problems == null) throw new ArgumentNullException("problems");
 
-            _currentUser = currentUser;
             _stats = stats;
             _problems = problems;
         }
@@ -48,9 +44,6 @@ namespace BRIK
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // "Create account" call-to-action only makes sense for guests.
-            phCtaRegister.Visible = !_currentUser.IsAuthenticated;
-
             if (!IsPostBack)
             {
                 RegisterAsyncTask(new PageAsyncTask(LoadAsync));

@@ -245,17 +245,17 @@ html.brik-landing body {
     height: 100%;
     object-fit: cover;
     object-position: center;
-    opacity: 0.42;
-    filter: saturate(0.85) contrast(1.06);
+    opacity: 0.52;
+    filter: saturate(0.92) contrast(1.06);
 }
 
 .hero__scrim {
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse 65% 60% at 70% 35%, rgba(var(--color-action-primary-solid-rgb), 0.14), transparent 72%),
-        linear-gradient(180deg, rgba(18, 20, 23, 0.82) 0%, transparent 22%, transparent 78%, #121417 100%),
-        linear-gradient(90deg, rgba(18, 20, 23, 0.88) 0%, rgba(18, 20, 23, 0.64) 50%, rgba(18, 20, 23, 0.45) 100%);
+        radial-gradient(ellipse 65% 60% at 70% 35%, rgba(var(--color-action-primary-solid-rgb), 0.13), transparent 72%),
+        linear-gradient(180deg, rgba(18, 20, 23, 0.76) 0%, transparent 22%, transparent 78%, #121417 100%),
+        linear-gradient(90deg, rgba(18, 20, 23, 0.86) 0%, rgba(18, 20, 23, 0.56) 50%, rgba(18, 20, 23, 0.34) 100%);
 }
 
 .hero__inner {
@@ -267,7 +267,7 @@ html.brik-landing body {
     gap: 56px;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 72px 24px 96px;
+    padding: 84px 24px 108px;
 }
 
 .hero__copy {
