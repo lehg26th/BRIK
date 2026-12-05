@@ -9,6 +9,27 @@
     transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
 }
 
+/* Submission detail status colors: app.css is loaded globally by Site.Master. */
+.submission-detail__title--pending {
+    color: #B45309 !important;
+}
+
+.submission-detail__title--running {
+    color: var(--color-action-primary) !important;
+}
+
+.submission-detail__title--accepted {
+    color: var(--color-action-submit) !important;
+}
+
+.submission-detail__title--error {
+    color: var(--color-danger) !important;
+}
+
+.submission-detail__title--warning {
+    color: #C2410C !important;
+}
+
 .app-header.is-pinned {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
