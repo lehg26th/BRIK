@@ -761,6 +761,16 @@ a.adm-nav-link:not(.is-active):hover svg {
     color: var(--adm-text-primary);
 }
 
+.adm-actions-cell .adm-btn-chip--danger {
+    color: var(--adm-rose-fg);
+    background: var(--adm-rose-bg);
+}
+
+.adm-actions-cell .adm-btn-chip--danger:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--adm-rose-border);
+    color: var(--adm-rose-fg);
+}
+
 .adm-btn-chip:focus-visible {
     outline: 2px solid var(--adm-primary);
     outline-offset: 2px;
@@ -1582,6 +1592,141 @@ a.adm-nav-link:not(.is-active):hover svg {
     }
 }
 
+/* ==========================================================================
+   TEST CASES MANAGEMENT (T30, inspired by BRIK-git layout)
+   ========================================================================== */
+
+.adm-tc-dropdown-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.adm-tc-dropdown-label {
+    font-size: 13px;
+    color: var(--adm-text-muted);
+    margin: 0;
+}
+
+.adm-tc-problem-select {
+    min-width: 280px;
+    max-width: 440px;
+}
+
+.adm-alert--warning {
+    background: var(--adm-amber-bg);
+    border-color: var(--adm-amber-border);
+    color: var(--adm-amber-fg);
+}
+
+.adm-tc-sig-hint {
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.adm-tc-meta-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.adm-tc-order-group {
+    width: 220px;
+    margin-bottom: 0;
+}
+
+.adm-tc-hidden-group {
+    padding-bottom: 8px;
+}
+
+.adm-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--adm-text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.adm-checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--adm-primary-solid);
+    cursor: pointer;
+}
+
+.adm-tc-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.adm-tc-form-grid .adm-form-group {
+    margin-bottom: 0;
+}
+
+.adm-tc-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid var(--adm-border-subtle);
+}
+
+.adm-tc-format-hint {
+    margin-top: 0;
+    flex: 1 1 320px;
+}
+
+.adm-tc-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.adm-tc-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--adm-border);
+}
+
+.adm-tc-order-cell {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--adm-text-muted);
+    white-space: nowrap;
+}
+
+.adm-tc-code-box {
+    margin: 0;
+    max-height: 84px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding: 6px 10px;
+    background: var(--adm-bg-code);
+    border: 1px solid var(--adm-border);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--adm-text-primary);
+}
+
 @media (max-width: 992px) {
     .adm-sidebar {
         width: 220px;
@@ -1621,6 +1766,15 @@ a.adm-nav-link:not(.is-active):hover svg {
     .adm-form-row {
         flex-direction: column;
         gap: 12px;
+    }
+
+    .adm-tc-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-tc-problem-select {
+        min-width: 0;
+        width: 100%;
     }
 }
 

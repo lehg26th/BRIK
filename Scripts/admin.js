@@ -515,6 +515,35 @@
         });
     }
 
+    function initTestCasesPage() {
+        var pageHost = document.querySelector('[data-adm-page="test-cases"]');
+        if (!pageHost) {
+            return;
+        }
+
+        if (document.getElementById('tblTestCases')) {
+            createPager({
+                tableId: 'tblTestCases',
+                rowSelector: '.adm-tc-row',
+                pagerId: 'tcPager',
+                countBadgeId: 'tcCountBadge',
+                defaultPageSize: 10
+            });
+        }
+
+        pageHost.addEventListener('click', function (e) {
+            var confirmBtn = e.target && e.target.closest ? e.target.closest('[data-adm-confirm]') : null;
+            if (!confirmBtn) {
+                return;
+            }
+            var message = confirmBtn.getAttribute('data-adm-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+            if (!window.confirm(message)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         createLucideIcons();
         initSidebarToggle();
@@ -522,6 +551,7 @@
         initAlertDismiss();
         initProblemsPage();
         initProblemEditPage();
+        initTestCasesPage();
         initFormValidationToast();
     });
 

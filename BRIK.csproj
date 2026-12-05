@@ -182,6 +182,7 @@
     <Content Include="Admin\Admin.Master" />
     <Content Include="Admin\Problems.aspx" />
     <Content Include="Admin\ProblemEdit.aspx" />
+    <Content Include="Admin\TestCases.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
@@ -349,6 +350,13 @@
     </Compile>
     <Compile Include="Admin\ProblemEdit.aspx.designer.cs">
       <DependentUpon>ProblemEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\TestCases.aspx.cs">
+      <DependentUpon>TestCases.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\TestCases.aspx.designer.cs">
+      <DependentUpon>TestCases.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
