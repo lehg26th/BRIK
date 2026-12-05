@@ -30,10 +30,25 @@
                     </a>
                     <a class="lp-btn lp-btn--outline" href="~/Problems/Detail.aspx?slug=two-sum" runat="server">Thử bài Two Sum</a>
                 </div>
-                <ul class="hero__trust">
-                    <li><i data-lucide="code-xml" class="hero__trust-icon" aria-hidden="true"></i>C#, Python 3, C++17</li>
-                    <li><i data-lucide="eye-off" class="hero__trust-icon" aria-hidden="true"></i>Chấm test ẩn</li>
-                    <li><i data-lucide="shield-check" class="hero__trust-icon" aria-hidden="true"></i>Sandbox an toàn</li>
+                <ul class="hero__trust" aria-label="Thông số môi trường chấm">
+                    <li class="hero__langs">
+                        <span class="hero__lang-item">
+                            <span class="hero__lang-icon hero__lang-icon--cs" aria-hidden="true"></span>
+                            <span>C#</span>
+                        </span>
+                        <span class="hero__lang-sep" aria-hidden="true">·</span>
+                        <span class="hero__lang-item">
+                            <img class="hero__lang-img" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" alt="" width="14" height="14" aria-hidden="true" />
+                            <span>Python 3</span>
+                        </span>
+                        <span class="hero__lang-sep" aria-hidden="true">·</span>
+                        <span class="hero__lang-item">
+                            <span class="hero__lang-icon hero__lang-icon--cpp" aria-hidden="true"></span>
+                            <span>C++17</span>
+                        </span>
+                    </li>
+                    <li>Test mẫu và test ẩn</li>
+                    <li>Job Object sandbox</li>
                 </ul>
             </div>
             <div class="hero__demo">
@@ -125,49 +140,55 @@
                 </a>
             </div>
             <div class="roadmap-grid">
-                <a class="roadmap-card" href="~/Problems/?tag=Array" runat="server">
+                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Array" runat="server">
                     <div class="roadmap-card__head">
-                        <span class="roadmap-card__icon" aria-hidden="true">
-                            <i data-lucide="layers" aria-hidden="true"></i>
-                        </span>
                         <span class="roadmap-card__num">01</span>
-                        <i data-lucide="arrow-up-right" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
-                    <h3 class="roadmap-card__title">Mảng &amp; Hash Table</h3>
-                    <p class="roadmap-card__desc">Tra cứu O(1), mảng tiền tố và đếm tần suất.</p>
+                    <h3 class="roadmap-card__title">Mảng và Hash Table</h3>
+                    <p class="roadmap-card__desc">Tra cứu O(1), mảng tiền tố và kỹ thuật đếm tần suất làm nền tảng cho mọi bài phỏng vấn.</p>
+                    <div class="roadmap-card__tags" aria-hidden="true">
+                        <span class="roadmap-card__tag">Prefix Sum</span>
+                        <span class="roadmap-card__tag">Hash Map</span>
+                        <span class="roadmap-card__tag">Frequency</span>
+                    </div>
                 </a>
                 <a class="roadmap-card" href="~/Problems/?tag=Two%20Pointers" runat="server">
                     <div class="roadmap-card__head">
-                        <span class="roadmap-card__icon" aria-hidden="true">
-                            <i data-lucide="code-xml" aria-hidden="true"></i>
-                        </span>
                         <span class="roadmap-card__num">02</span>
-                        <i data-lucide="arrow-up-right" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
-                    <h3 class="roadmap-card__title">Hai con trỏ &amp; Chuỗi</h3>
-                    <p class="roadmap-card__desc">Duyệt hai đầu, cửa sổ trượt (sliding window) tối ưu O(N).</p>
+                    <h3 class="roadmap-card__title">Hai con trỏ và Chuỗi</h3>
+                    <p class="roadmap-card__desc">Duyệt hai đầu và cửa sổ trượt tối ưu O(N).</p>
+                    <div class="roadmap-card__tags" aria-hidden="true">
+                        <span class="roadmap-card__tag">Sliding Window</span>
+                        <span class="roadmap-card__tag">String</span>
+                    </div>
                 </a>
                 <a class="roadmap-card" href="~/Problems/?tag=Dynamic%20Programming" runat="server">
                     <div class="roadmap-card__head">
-                        <span class="roadmap-card__icon" aria-hidden="true">
-                            <i data-lucide="cpu" aria-hidden="true"></i>
-                        </span>
                         <span class="roadmap-card__num">03</span>
-                        <i data-lucide="arrow-up-right" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
                     <h3 class="roadmap-card__title">Quy hoạch động</h3>
                     <p class="roadmap-card__desc">Chia bài toán con, bảng phương án và đệ quy có nhớ.</p>
-                </a>
-                <a class="roadmap-card" href="~/Problems/?tag=Math" runat="server">
-                    <div class="roadmap-card__head">
-                        <span class="roadmap-card__icon" aria-hidden="true">
-                            <i data-lucide="sigma" aria-hidden="true"></i>
-                        </span>
-                        <span class="roadmap-card__num">04</span>
-                        <i data-lucide="arrow-up-right" class="roadmap-card__arrow" aria-hidden="true"></i>
+                    <div class="roadmap-card__tags" aria-hidden="true">
+                        <span class="roadmap-card__tag">Memoization</span>
+                        <span class="roadmap-card__tag">Tabulation</span>
                     </div>
-                    <h3 class="roadmap-card__title">Toán học</h3>
-                    <p class="roadmap-card__desc">Số học, ước chung, đồng dư và các mẹo tính nhanh.</p>
+                </a>
+                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Math" runat="server">
+                    <div class="roadmap-card__head">
+                        <span class="roadmap-card__num">04</span>
+                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="roadmap-card__title">Toán học và Số học</h3>
+                    <p class="roadmap-card__desc">Đồng dư, ước chung lớn nhất, số nguyên tố và các công thức tính nhanh.</p>
+                    <div class="roadmap-card__tags" aria-hidden="true">
+                        <span class="roadmap-card__tag">Modulo</span>
+                        <span class="roadmap-card__tag">GCD / LCM</span>
+                        <span class="roadmap-card__tag">Combinatorics</span>
+                    </div>
                 </a>
             </div>
         </div>
@@ -208,7 +229,7 @@
                             </ul>
                             <a class="tier__all" href="<%#: DifficultyUrl(Item.Difficulty) %>">
                                 <span>Xem bài <%#: Item.DifficultyLabel %></span>
-                                <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
+                                <i data-lucide="external-link" class="icon-arrow" aria-hidden="true"></i>
                             </a>
                         </article>
                     </ItemTemplate>

@@ -520,8 +520,8 @@
 }
 
 .sub-pager-wrap .pg__num.is-current {
-    border-color: var(--color-action-primary);
-    background-color: var(--color-action-primary);
+    border-color: var(--color-action-primary-solid);
+    background-color: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     font-weight: 600;
     cursor: default;
@@ -574,7 +574,7 @@
     gap: 7px;
     padding: 8px 16px;
     border-radius: var(--radius-md);
-    background: var(--color-action-primary);
+    background: var(--color-action-primary-solid);
     color: var(--color-text-on-action);
     font-size: 13px;
     font-weight: 600;
@@ -583,7 +583,7 @@
 }
 
 .sub-empty-cta:hover {
-    background: var(--color-action-primary-hover);
+    background: var(--color-action-primary-solid-hover);
     color: var(--color-text-on-action);
 }
 

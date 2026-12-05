@@ -14,8 +14,12 @@
     --bs-secondary-bg: var(--color-neutral-100);
     --bs-tertiary-color: var(--color-text-muted);
     --bs-tertiary-bg: var(--color-bg-page);
+    --bs-blue: var(--color-action-primary-solid);
+    --bs-primary: var(--color-action-primary);
+    --bs-primary-rgb: var(--color-action-primary-rgb);
     --bs-heading-color: inherit;
     --bs-link-color: var(--color-action-primary);
+    --bs-link-color-rgb: var(--color-action-primary-rgb);
     --bs-link-hover-color: var(--color-action-primary-hover);
     --bs-code-color: inherit;
     --bs-border-color: var(--color-border-default);
@@ -61,16 +65,57 @@
     --bs-alert-border-color: var(--color-case-fail-border);
 }
 
+.form-check-input:focus {
+    border-color: var(--color-focus-ring);
+    box-shadow: 0 0 0 0.25rem rgba(var(--color-action-primary-solid-rgb), 0.25);
+}
+
+.form-check-input:checked {
+    background-color: var(--color-action-primary-solid);
+    border-color: var(--color-action-primary-solid);
+}
+
 .btn-primary {
-    --bs-btn-bg: var(--color-action-primary);
-    --bs-btn-border-color: var(--color-action-primary);
-    --bs-btn-hover-bg: var(--color-action-primary-hover);
-    --bs-btn-hover-border-color: var(--color-action-primary-hover);
-    --bs-btn-active-bg: var(--color-action-primary-hover);
-    --bs-btn-active-border-color: var(--color-action-primary-hover);
+    --bs-btn-bg: var(--color-action-primary-solid);
+    --bs-btn-border-color: var(--color-action-primary-solid);
+    --bs-btn-hover-bg: var(--color-action-primary-solid-hover);
+    --bs-btn-hover-border-color: var(--color-action-primary-solid-hover);
+    --bs-btn-active-bg: var(--color-action-primary-solid-hover);
+    --bs-btn-active-border-color: var(--color-action-primary-solid-hover);
+    --bs-btn-disabled-bg: var(--color-action-primary-solid);
+    --bs-btn-disabled-border-color: var(--color-action-primary-solid);
+    --bs-btn-focus-shadow-rgb: var(--color-action-primary-solid-rgb);
     --bs-btn-color: var(--color-text-on-action);
     --bs-btn-hover-color: var(--color-text-on-action);
+    --bs-btn-active-color: var(--color-text-on-action);
     font-weight: 500;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--color-action-primary);
+    --bs-btn-border-color: var(--color-action-primary);
+    --bs-btn-hover-color: var(--color-text-on-action);
+    --bs-btn-hover-bg: var(--color-action-primary-solid);
+    --bs-btn-hover-border-color: var(--color-action-primary-solid);
+    --bs-btn-active-color: var(--color-text-on-action);
+    --bs-btn-active-bg: var(--color-action-primary-solid);
+    --bs-btn-active-border-color: var(--color-action-primary-solid);
+    --bs-btn-disabled-color: var(--color-action-primary);
+    --bs-btn-disabled-border-color: var(--color-action-primary);
+    --bs-btn-focus-shadow-rgb: var(--color-action-primary-solid-rgb);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--color-action-primary-solid);
+}
+
+.progress-bar {
+    --bs-progress-bar-bg: var(--color-action-primary-solid);
+}
+
+.pagination {
+    --bs-pagination-active-bg: var(--color-action-primary-solid);
+    --bs-pagination-active-border-color: var(--color-action-primary-solid);
 }
 
 h1, h2, h3, h4, h5, h6 {

@@ -24,8 +24,10 @@
 
     --adm-primary: var(--color-action-primary);
     --adm-primary-hover: var(--color-action-primary-hover);
+    --adm-primary-solid: var(--color-action-primary-solid);
+    --adm-primary-solid-hover: var(--color-action-primary-solid-hover);
     --adm-primary-soft: var(--color-brand-soft);
-    --adm-primary-border: #bfdbfe;
+    --adm-primary-border: var(--color-blue-200);
     --adm-primary-fg: var(--color-brand-soft-fg);
     --adm-on-primary: #ffffff;
 
@@ -77,8 +79,10 @@
 
     --adm-primary: var(--color-action-primary);
     --adm-primary-hover: var(--color-action-primary-hover);
+    --adm-primary-solid: var(--color-action-primary-solid);
+    --adm-primary-solid-hover: var(--color-action-primary-solid-hover);
     --adm-primary-soft: var(--color-brand-soft);
-    --adm-primary-border: rgba(59, 130, 246, 0.35);
+    --adm-primary-border: rgba(var(--color-action-primary-solid-rgb), 0.35);
     --adm-primary-fg: var(--color-brand-soft-fg);
     --adm-on-primary: #ffffff;
 
@@ -649,7 +653,7 @@ a.adm-nav-link:not(.is-active):hover svg {
     align-items: center;
     gap: 7px;
     padding: 8px 16px;
-    background: var(--adm-primary);
+    background: var(--adm-primary-solid);
     color: var(--adm-on-primary);
     border-radius: 8px;
     font-size: 13.5px;
@@ -661,7 +665,7 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 .adm-btn-primary:hover {
-    background: var(--adm-primary-hover);
+    background: var(--adm-primary-solid-hover);
     color: var(--adm-on-primary);
 }
 
@@ -1106,8 +1110,8 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 .adm-pager__num.is-current {
-    background: var(--adm-primary);
-    border-color: var(--adm-primary);
+    background: var(--adm-primary-solid);
+    border-color: var(--adm-primary-solid);
     color: var(--adm-on-primary);
     font-weight: 600;
     cursor: default;

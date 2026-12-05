@@ -10,6 +10,10 @@
     --color-text-on-action: #FFFFFF;
     --color-action-primary: #2F66D0;
     --color-action-primary-hover: #2752B0;
+    --color-action-primary-solid: #2F66D0;
+    --color-action-primary-solid-hover: #2752B0;
+    --color-action-primary-rgb: 47, 102, 208;
+    --color-action-primary-solid-rgb: 47, 102, 208;
     --color-action-submit: #15803D;
     --color-action-submit-hover: #166534;
     --color-danger: #B91C1C;
@@ -54,9 +58,9 @@
     --color-dark-text: #EFF1F6;
     --color-dark-text-dim: #71717A;
     --color-dark-text-soft: #A1A1AA;
-    --color-dark-accent: #4680E0;
+    --color-dark-accent: #2F66D0;
     --color-dark-accent-soft: #6EA2E6;
-    --color-dark-accent-hover: #2F66D0;
+    --color-dark-accent-hover: #2752B0;
     --color-dark-text-strong: #FFFFFF;
     --color-dark-success-bg: rgba(0, 184, 163, 0.12);
     --color-dark-success-border: rgba(0, 184, 163, 0.30);
@@ -92,6 +96,7 @@
     --color-text-muted: #71717A;
     --color-action-primary: #4680E0;
     --color-action-primary-hover: #6EA2E6;
+    --color-action-primary-rgb: 70, 128, 224;
     --color-action-submit: #00B8A3;
     --color-action-submit-hover: #00A390;
     --color-danger: #FF375F;
@@ -103,7 +108,7 @@
     --color-neutral-100: #2F2F2F;
     --color-neutral-200: #3B3B3B;
     --color-neutral-700: #D4D4D8;
-    --color-brand-soft: rgba(70, 128, 224, 0.14);
+    --color-brand-soft: rgba(47, 102, 208, 0.18);
     --color-brand-soft-fg: var(--color-action-primary-hover);
     --color-scrollbar-thumb: rgba(161, 161, 170, 0.24);
     --color-scrollbar-thumb-hover: rgba(161, 161, 170, 0.44);
