@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using BRIK.Application;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Admin;
+using BRIK.Application.Common;
+using BRIK.Domain.Common;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.ValueObjects;
@@ -131,6 +133,76 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 var store = scope.ServiceProvider.GetRequiredService<IAdminTestCaseReadStore>();
                 AdminProblemTestCasesDto dto = await store.GetProblemTestCasesAsync(int.MaxValue - 7, CancellationToken.None);
                 Assert.Null(dto);
+            }
+        }
+
+        [Fact]
+        public async Task Service_AddUpdateAndDelete_DeletesRowWithoutFkErrorAndEnforcesUniqueOrder()
+        {
+            string slug = DatabaseFixture.Unique("adm-tc-crud-");
+            int problemId;
+
+            using (var db = _fx.CreateContext())
+            {
+                Problem draft = CreateProblem("CRUD TestCases", slug);
+                db.Problems.Add(draft);
+                db.SaveChanges();
+                problemId = draft.Id;
+            }
+
+            int firstId;
+            int secondId;
+            using (ServiceProvider provider = BuildProvider())
+            using (IServiceScope scope = provider.CreateScope())
+            {
+                var service = scope.ServiceProvider.GetRequiredService<IAdminTestCaseService>();
+
+                Result<int> add1 = await service.AddAsync(
+                    problemId,
+                    new SaveAdminTestCaseRequest(1, "[2,7,11,15]\n9", "[0,1]", isHidden: false),
+                    CancellationToken.None);
+                Assert.True(add1.IsSuccess);
+                firstId = add1.Value;
+                Assert.True(firstId > 0);
+
+                Result<int> dupOrder = await service.AddAsync(
+                    problemId,
+                    new SaveAdminTestCaseRequest(1, "[3,3]\n6", "[0,1]", isHidden: true),
+                    CancellationToken.None);
+                Assert.True(dupOrder.IsFailure);
+                Assert.Equal(DomainErrorCodes.TestCaseOrderDuplicate, dupOrder.Error.Code);
+
+                Result<int> add2 = await service.AddAsync(
+                    problemId,
+                    new SaveAdminTestCaseRequest(2, "[3,3]\n6", "[0,1]", isHidden: true),
+                    CancellationToken.None);
+                Assert.True(add2.IsSuccess);
+                secondId = add2.Value;
+
+                Result update = await service.UpdateAsync(
+                    problemId,
+                    secondId,
+                    new SaveAdminTestCaseRequest(5, "[3,2,4]\n6", "[1,2]", isHidden: true),
+                    CancellationToken.None);
+                Assert.True(update.IsSuccess);
+
+                Result delete = await service.DeleteAsync(problemId, firstId, CancellationToken.None);
+                Assert.True(delete.IsSuccess);
+            }
+
+            using (ServiceProvider provider = BuildProvider())
+            using (IServiceScope scope = provider.CreateScope())
+            {
+                var queries = scope.ServiceProvider.GetRequiredService<IAdminTestCaseQueries>();
+                Result<AdminProblemTestCasesDto> loaded = await queries.GetByProblemIdAsync(problemId, CancellationToken.None);
+
+                Assert.True(loaded.IsSuccess);
+                AdminTestCaseItemDto remaining = Assert.Single(loaded.Value.TestCases);
+                Assert.Equal(secondId, remaining.Id);
+                Assert.Equal(5, remaining.Order);
+                Assert.Equal("[3,2,4]\n6", remaining.Input);
+                Assert.Equal("[1,2]", remaining.ExpectedOutput);
+                Assert.True(remaining.IsHidden);
             }
         }
 
