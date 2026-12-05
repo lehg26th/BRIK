@@ -97,6 +97,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\css\submission-detail.css" />
+    <Content Include="Content\css\submissions-list.css" />
     <Content Include="Global.asax" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -107,6 +108,14 @@
     <Compile Include="Security\HttpCurrentUser.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Submissions\Default.aspx" />
+    <Compile Include="Submissions\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Submissions\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
     <Content Include="Submissions\Detail.aspx" />
     <Compile Include="Submissions\Detail.aspx.cs">
       <DependentUpon>Detail.aspx</DependentUpon>
@@ -204,6 +213,7 @@
     <Content Include="Scripts\profile.js" />
     <Content Include="Scripts\admin.js" />
     <Content Include="Scripts\editor-demo.js" />
+    <Content Include="Scripts\submission-detail.js" />
     <Content Include="Scripts\lib\lucide\lucide.min.js" />
   </ItemGroup>
   <ItemGroup>
@@ -214,6 +224,7 @@
     <Compile Include="Common\Flash.cs" />
     <Compile Include="Common\FlashNotice.cs" />
     <Compile Include="Common\FlashType.cs" />
+    <Compile Include="Common\SubmissionDisplay.cs" />
     <Compile Include="Common\SubmitButton.cs" />
     <Compile Include="Common\ValidationDisplay.cs" />
     <Compile Include="Error.aspx.cs">
@@ -374,6 +385,7 @@
       <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
     <Compile Include="ViewModels\StatItem.cs" />
+    <Compile Include="ViewModels\TierItem.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="BRIK.Application\BRIK.Application.csproj">

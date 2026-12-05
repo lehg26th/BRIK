@@ -186,39 +186,33 @@
                 </a>
             </div>
             <div class="tiers">
-                <article class="tier tier--easy">
-                    <div class="tier__head">
-                        <h3 class="tier__name">Easy</h3>
-                        <p class="tier__points"><b>1</b> điểm / bài</p>
-                    </div>
-                    <p class="tier__summary">Làm quen mảng, chuỗi, hash table.</p>
-                    <a class="tier__all" href="~/Problems/?difficulty=Easy" runat="server">
-                        <span>Xem bài Easy</span>
-                        <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
-                    </a>
-                </article>
-                <article class="tier tier--medium">
-                    <div class="tier__head">
-                        <h3 class="tier__name">Medium</h3>
-                        <p class="tier__points"><b>2</b> điểm / bài</p>
-                    </div>
-                    <p class="tier__summary">Quy hoạch động, hai con trỏ, ngăn xếp.</p>
-                    <a class="tier__all" href="~/Problems/?difficulty=Medium" runat="server">
-                        <span>Xem bài Medium</span>
-                        <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
-                    </a>
-                </article>
-                <article class="tier tier--hard">
-                    <div class="tier__head">
-                        <h3 class="tier__name">Hard</h3>
-                        <p class="tier__points"><b>3</b> điểm / bài</p>
-                    </div>
-                    <p class="tier__summary">Cấu trúc dữ liệu và thuật toán nâng cao.</p>
-                    <a class="tier__all" href="~/Problems/?difficulty=Hard" runat="server">
-                        <span>Xem bài Hard</span>
-                        <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
-                    </a>
-                </article>
+                <asp:Repeater ID="rptTiers" runat="server" ItemType="BRIK.ViewModels.TierItem" OnItemDataBound="rptTiers_ItemDataBound">
+                    <ItemTemplate>
+                        <article class="tier tier--<%#: Item.CssKey %>">
+                            <div class="tier__head">
+                                <h3 class="tier__name"><%#: Item.DifficultyLabel %></h3>
+                                <p class="tier__points"><b><%#: Item.Points %></b> điểm / bài</p>
+                            </div>
+                            <p class="tier__summary"><%#: FormatNumber(Item.ProblemCount) %> bài · <%#: Item.Summary %></p>
+                            <ul class="tier__list">
+                                <asp:Repeater ID="rptTierProblems" runat="server" ItemType="BRIK.Application.Problems.ProblemListItemDto">
+                                    <ItemTemplate>
+                                        <li>
+                                            <a class="tier__problem" href="<%#: ProblemUrl(Item.Slug) %>">
+                                                <span class="tier__problem-title" title="<%#: Item.Title %>"><%#: Item.Title %></span>
+                                                <span class="tier__rate">AC <%#: FormatAcceptanceRate(Item.AcceptanceRate) %></span>
+                                            </a>
+                                        </li>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                            </ul>
+                            <a class="tier__all" href="<%#: DifficultyUrl(Item.Difficulty) %>">
+                                <span>Xem bài <%#: Item.DifficultyLabel %></span>
+                                <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
+                            </a>
+                        </article>
+                    </ItemTemplate>
+                </asp:Repeater>
             </div>
         </div>
     </section>
@@ -228,7 +222,10 @@
             <h2 id="cta-title" class="cta__title">Bắt đầu giải bài toán đầu tiên</h2>
             <p class="cta__lead">Không cần cài đặt môi trường. Mở trình duyệt, chọn bài và bắt đầu viết code ngay.</p>
             <div class="cta__actions">
-                <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">Xem danh sách bài</a>
+                <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
+                    Xem danh sách bài
+                    <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
+                </a>
                 <asp:PlaceHolder ID="phCtaRegister" runat="server">
                     <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Tạo tài khoản</a>
                 </asp:PlaceHolder>

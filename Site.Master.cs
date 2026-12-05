@@ -137,7 +137,8 @@ namespace BRIK
         protected void Page_PreRender(object sender, EventArgs e)
         {
             phPublicHeader.Visible = !_adminLayout;
-            phPublicFooter.Visible = !_adminLayout;
+            phLandingFooter.Visible = !_adminLayout && _landingLayout;
+            phAppFooter.Visible = !_adminLayout && !_landingLayout;
             ucAuthModal.Visible = !_adminLayout;
 
             // The landing layout locks the dark theme, so the toggle would do nothing there.

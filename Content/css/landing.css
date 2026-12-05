@@ -159,8 +159,14 @@ html.brik-landing body {
     border-top-color: rgba(255, 255, 255, 0.06);
 }
 
-.brik-landing .app-footer__list a:hover {
+.brik-landing .app-footer__list a:hover,
+.brik-landing .app-footer__list button:hover,
+.brik-landing .app-footer__legal-btn:hover {
     color: #FFFFFF;
+}
+
+.brik-landing .app-footer__sep {
+    color: rgba(255, 255, 255, 0.2);
 }
 
 .lp-btn {
@@ -845,6 +851,48 @@ html.brik-landing body {
     color: var(--color-dark-text-dim);
     font-size: 14px;
     line-height: 20px;
+}
+
+.tier__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tier__list li {
+    border-top: 1px solid var(--color-dark-border);
+}
+
+.tier__problem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 0;
+    color: var(--color-dark-text);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tier__problem:hover {
+    color: var(--color-white);
+    text-decoration: none;
+}
+
+.tier__problem-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tier__rate {
+    flex-shrink: 0;
+    color: var(--color-dark-text-dim);
+    font-size: 13px;
+    white-space: nowrap;
 }
 
 .tier__all {
