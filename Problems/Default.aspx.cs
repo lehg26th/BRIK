@@ -142,7 +142,8 @@ namespace BRIK.Problems
                 return;
             }
 
-            phPager.Visible = TotalMatchedCount > 0;
+            phPager.Visible = true;
+            divPager.Attributes["hidden"] = TotalMatchedCount > 0 ? null : "hidden";
             if (TotalMatchedCount == 0)
             {
                 litSummary.Text = "0 bài tập";

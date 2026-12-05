@@ -178,7 +178,14 @@
             }
         }
 
-        if (searchEl) searchEl.addEventListener('input', function () { render(true); });
+        if (searchEl) {
+            searchEl.addEventListener('input', function () { render(true); });
+            searchEl.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.keyCode === 13) {
+                    event.preventDefault();
+                }
+            });
+        }
         if (verdictEl) verdictEl.addEventListener('change', function () { render(true); });
         if (langEl) langEl.addEventListener('change', function () { render(true); });
         if (kindEl) kindEl.addEventListener('change', function () { render(true); });

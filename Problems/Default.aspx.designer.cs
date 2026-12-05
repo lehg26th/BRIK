@@ -26,6 +26,7 @@ namespace BRIK.Problems
         protected global::System.Web.UI.WebControls.LinkButton btnPickOne;
         protected global::System.Web.UI.WebControls.ListView lvProblems;
         protected global::System.Web.UI.WebControls.PlaceHolder phPager;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divPager;
         protected global::System.Web.UI.WebControls.Literal litPagerRange;
         protected global::System.Web.UI.WebControls.Literal litPagerTotal;
         protected global::System.Web.UI.WebControls.DropDownList ddlPageSize;
