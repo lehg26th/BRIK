@@ -1651,6 +1651,11 @@
         }
 
         document.addEventListener('click', function (event) {
+            var switchLink = event.target && event.target.closest ? event.target.closest('.brik-user-menu__switch') : null;
+            if (switchLink) {
+                clearWorkspaceArea();
+                return;
+            }
             var logoutLink = event.target && event.target.closest ? event.target.closest('.brik-user-menu__logout') : null;
             if (!logoutLink) {
                 return;

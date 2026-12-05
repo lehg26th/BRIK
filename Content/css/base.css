@@ -499,7 +499,33 @@ button:focus-visible,
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1;
     min-width: 0;
+}
+
+.brik-user-menu__switch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    border-radius: 6px;
+    color: #9CA3AF;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.brik-user-menu__switch-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.brik-user-menu__switch-btn:hover,
+.brik-user-menu__switch-btn:focus-visible {
+    background-color: var(--bs-dropdown-link-hover-bg);
+    color: var(--bs-dropdown-link-hover-color);
 }
 
 .brik-user-menu__name {
@@ -558,7 +584,8 @@ button:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
     .brik-user-chevron,
-    .brik-user-menu .dropdown-item {
+    .brik-user-menu .dropdown-item,
+    .brik-user-menu__switch-btn {
         transition: none;
     }
 }

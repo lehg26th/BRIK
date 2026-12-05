@@ -94,14 +94,14 @@
                         <div class="profile-lang-row">
                             <span class="profile-lang-name">
                                 <span class="profile-lang-icon profile-lang-icon--cpp" aria-hidden="true"></span>
-                                <span>C++17</span>
+                                <span>C++</span>
                             </span>
                             <span class="profile-lang-val"><asp:Literal ID="litCppCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
                         </div>
                         <div class="profile-lang-row">
                             <span class="profile-lang-name">
                                 <img class="profile-lang-icon" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" width="16" height="16" alt="" />
-                                <span>Python 3</span>
+                                <span>Python</span>
                             </span>
                             <span class="profile-lang-val"><asp:Literal ID="litPythonCount" runat="server" Mode="Encode" Text="0" /> <span class="profile-lang-unit">bài</span></span>
                         </div>
@@ -353,8 +353,8 @@
 
                         <div class="profile-card profile-settings-card">
                             <div class="profile-settings-head">
-                                <h2 class="profile-settings-title">Bảo mật &amp; Đổi mật khẩu</h2>
-                                <p class="profile-settings-desc">Đổi mật khẩu tài khoản để đảm bảo an toàn cho tiến trình học tập của bạn.</p>
+                                <h2 class="profile-settings-title">Đổi mật khẩu</h2>
+                                <p class="profile-settings-desc">Cập nhật định kỳ để bảo vệ an toàn cho tài khoản của bạn.</p>
                             </div>
 
                             <div class="brik-auth-form-host" data-enter-submit="true">

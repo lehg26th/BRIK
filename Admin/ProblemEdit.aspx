@@ -47,7 +47,7 @@
             <!-- Card 1: General info, execution limits & tags -->
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
-                    <h2 class="adm-form-card__title">1. Thông tin chung &amp; Giới hạn thực thi</h2>
+                    <h2 class="adm-form-card__title">1. Thông tin chung</h2>
                     <span class="adm-form-card__hint">Định danh bài toán, tài nguyên CPU/RAM và chủ đề</span>
                 </div>
 
