@@ -130,10 +130,7 @@
     <section class="lp-section lp-section--muted" aria-labelledby="topics-title">
         <div class="lp-container">
             <div class="section-header">
-                <div>
-                    <p class="lp-eyebrow">Lộ trình học tập</p>
-                    <h2 id="topics-title" class="lp-h2">Chủ đề thuật toán trọng tâm</h2>
-                </div>
+                <h2 id="topics-title" class="lp-h2">Chủ đề thuật toán trọng tâm</h2>
                 <a class="section-link" href="~/Problems/" runat="server">
                     <span>Tất cả bài tập</span>
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
@@ -197,10 +194,7 @@
     <section class="lp-section lp-section--dark" aria-labelledby="tiers-title">
         <div class="lp-container">
             <div class="section-header">
-                <div>
-                    <p class="lp-eyebrow">Kho bài tập</p>
-                    <h2 id="tiers-title" class="lp-h2">Thử sức từ Easy đến Hard</h2>
-                </div>
+                <h2 id="tiers-title" class="lp-h2">Thử sức từ Easy đến Hard</h2>
                 <a class="section-link" href="~/Problems/" runat="server">
                     <span>Toàn bộ bài tập</span>
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
