@@ -255,7 +255,7 @@
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
                     <h2 class="adm-form-card__title">3. Chữ ký hàm chấm</h2>
-                    <span class="adm-form-card__hint">Định dạng JSON BR-24 · Sinh mã khung và test case</span>
+                    <span class="adm-form-card__hint">Định dạng JSON · Sinh mã khung và test case</span>
                 </div>
 
                 <div class="adm-toolbar-chips">
@@ -288,9 +288,10 @@
                     <div class="adm-code-hint">
                         <i data-lucide="lightbulb" class="adm-code-hint__icon" aria-hidden="true"></i>
                         <span class="adm-code-hint__text">
-                            <strong>Gợi ý cú pháp BR-24:</strong>
-                            {"name":"fn_name","params":[{"name":"param1","type":"int[]"}],"returns":"int[]"}
-                            — Kiểu hỗ trợ: int, long, double, bool, string, int[], string[]
+                            <strong>Gợi ý cú pháp:</strong>
+                            <code>{"name":"fn_name","params":[{"name":"param1","type":"int[]"}],"returns":"int[]"}</code>
+                            - Kiểu hỗ trợ:
+                            <code>int</code>, <code>long</code>, <code>double</code>, <code>bool</code>, <code>string</code>, <code>int[]</code>, <code>string[]</code>
                         </span>
                     </div>
                 </div>

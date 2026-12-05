@@ -21,24 +21,22 @@
             <div class="adm-page-header">
                 <div class="adm-page-title-wrap">
                     <h1 class="adm-page-title">Quản lý Test Cases</h1>
+                    <p class="adm-page-sub">Cấu hình các bộ test mẫu và test ẩn phục vụ chấm bài tự động.</p>
+                </div>
+                <div class="adm-page-actions">
                     <div class="adm-tc-dropdown-wrap">
-                        <label class="adm-tc-dropdown-label" for="<%: ddlProblems.ClientID %>">Đang chọn bài toán:</label>
+                        <span id="spnProblemStatus" runat="server" class="badge-status">
+                            <asp:Literal ID="litProblemStatus" runat="server" Mode="Encode" />
+                        </span>
                         <asp:DropDownList
                             ID="ddlProblems"
                             runat="server"
                             AutoPostBack="true"
                             CausesValidation="false"
                             OnSelectedIndexChanged="DdlProblems_SelectedIndexChanged"
+                            aria-label="Chọn bài toán"
                             CssClass="adm-select adm-tc-problem-select" />
-                        <span id="spnProblemStatus" runat="server" class="badge-status">
-                            <asp:Literal ID="litProblemStatus" runat="server" Mode="Encode" />
-                        </span>
-                        <span class="adm-count-badge">
-                            <asp:Literal ID="litTestCounts" runat="server" Mode="Encode" />
-                        </span>
                     </div>
-                </div>
-                <div class="adm-page-actions">
                     <a id="lnkEditProblem" runat="server" class="adm-btn-secondary">
                         <i data-lucide="edit-3" aria-hidden="true"></i>
                         <span>Sửa bài toán</span>
@@ -52,7 +50,7 @@
 
             <asp:Panel ID="pnlPublishWarning" runat="server" Visible="false" CssClass="adm-alert adm-alert--warning" role="status">
                 <i data-lucide="info" class="adm-alert__icon" aria-hidden="true"></i>
-                <span class="adm-alert__text">Bài toán cần ít nhất <strong>1 test mẫu</strong> và <strong>1 test ẩn</strong> để đủ điều kiện xuất bản (BR-17).</span>
+                <span class="adm-alert__text">Bài toán cần ít nhất <strong>1 test mẫu</strong> và <strong>1 test ẩn</strong> để đủ điều kiện xuất bản.</span>
             </asp:Panel>
 
             <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="adm-alert adm-alert--danger" role="alert">
@@ -69,7 +67,7 @@
                     <h2 class="adm-form-card__title">
                         <asp:Literal ID="litFormTitle" runat="server" Mode="Encode" Text="Thêm Test Case Mới" />
                     </h2>
-                    <span class="adm-form-card__hint adm-tc-sig-hint">
+                    <span class="adm-form-card__hint">
                         <asp:Literal ID="litSignatureHint" runat="server" Mode="Encode" />
                     </span>
                 </div>
@@ -111,10 +109,14 @@
                         <asp:Label ID="lblOrderError" runat="server" CssClass="brik-field-error" Visible="false" />
                     </div>
 
-                    <div class="adm-tc-hidden-group">
+                    <div class="adm-form-group adm-tc-hidden-group">
+                        <span class="adm-form-label">
+                            <span>Loại test</span>
+                            <span class="adm-form-label__hint">Không hiển thị công khai trên đề bài</span>
+                        </span>
                         <label class="adm-checkbox-label" for="<%: chkIsHidden.ClientID %>">
                             <asp:CheckBox ID="chkIsHidden" runat="server" />
-                            <span>Đây là test ẩn (không hiển thị công khai trên đề bài)</span>
+                            <span>Đây là test ẩn</span>
                         </label>
                     </div>
                 </div>
@@ -148,7 +150,7 @@
                     <div class="adm-form-group">
                         <label class="adm-form-label" for="<%: txtExpectedOutput.ClientID %>">
                             <span>Kết quả mong đợi (Expected Output) <span class="adm-required" aria-hidden="true">*</span></span>
-                            <span class="adm-form-label__hint">1 giá trị JSON dạng gọn (vd: [0,1])</span>
+                            <span class="adm-form-label__hint">1 giá trị JSON dạng gọn</span>
                         </label>
                         <asp:TextBox
                             ID="txtExpectedOutput"
@@ -175,20 +177,10 @@
                     <div class="adm-code-hint adm-tc-format-hint">
                         <i data-lucide="lightbulb" class="adm-code-hint__icon" aria-hidden="true"></i>
                         <span class="adm-code-hint__text">
-                            <strong>BR-25:</strong> Input và Expected giữ nguyên văn (không trim). Expected dạng JSON gọn, không khoảng trắng thừa ngoài chuỗi (vd: <code>[0,1]</code> thay vì <code>[0, 1]</code>).
+                            <strong>Gợi ý định dạng:</strong> Input và Expected giữ nguyên văn (không trim). Expected dạng JSON gọn, không khoảng trắng thừa ngoài chuỗi (vd: <code>[0,1]</code> thay vì <code>[0, 1]</code>).
                         </span>
                     </div>
                     <div class="adm-tc-form-actions">
-                        <asp:LinkButton
-                            ID="btnCancelEdit"
-                            runat="server"
-                            Visible="false"
-                            CausesValidation="false"
-                            CssClass="adm-btn-secondary"
-                            OnClick="BtnCancelEdit_Click">
-                            <i data-lucide="x" aria-hidden="true"></i>
-                            <span>Hủy sửa</span>
-                        </asp:LinkButton>
                         <brik:SubmitButton
                             ID="btnSaveTest"
                             runat="server"
@@ -199,6 +191,16 @@
                             <i data-lucide="save" aria-hidden="true"></i>
                             <span><asp:Literal ID="litSaveBtnText" runat="server" Mode="Encode" Text="Thêm Test Case" /></span>
                         </brik:SubmitButton>
+                        <asp:LinkButton
+                            ID="btnCancelEdit"
+                            runat="server"
+                            Visible="false"
+                            CausesValidation="false"
+                            CssClass="adm-btn-secondary"
+                            OnClick="BtnCancelEdit_Click">
+                            <i data-lucide="x" aria-hidden="true"></i>
+                            <span>Hủy sửa</span>
+                        </asp:LinkButton>
                     </div>
                 </div>
             </div>
@@ -207,7 +209,9 @@
             <div class="adm-table-wrap">
                 <div class="adm-tc-table-header">
                     <h2 class="adm-form-card__title">Danh sách Test Cases</h2>
-                    <span id="tcCountBadge" class="adm-count-badge"></span>
+                    <span class="adm-count-badge">
+                        <asp:Literal ID="litTestCounts" runat="server" Mode="Encode" />
+                    </span>
                 </div>
 
                 <div class="adm-table-scroll">
@@ -220,7 +224,7 @@
                             <table class="adm-table" id="tblTestCases">
                                 <thead>
                                     <tr>
-                                        <th style="width: 78px;">Thứ tự</th>
+                                        <th class="adm-col-center" style="width: 78px;">Thứ tự</th>
                                         <th>Đầu vào (Input)</th>
                                         <th>Kết quả mong đợi (Expected)</th>
                                         <th style="width: 132px;">Loại test</th>

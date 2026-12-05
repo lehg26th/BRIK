@@ -72,7 +72,7 @@
                         <table class="adm-table" id="tblProblems">
                             <thead>
                                 <tr>
-                                    <th style="width: 72px;">#ID</th>
+                                    <th class="adm-col-center" style="width: 72px;">#ID</th>
                                     <th>Tiêu đề &amp; Slug</th>
                                     <th style="width: 116px;">Độ khó</th>
                                     <th style="width: 156px;">Test Cases</th>

@@ -526,7 +526,6 @@
                 tableId: 'tblTestCases',
                 rowSelector: '.adm-tc-row',
                 pagerId: 'tcPager',
-                countBadgeId: 'tcCountBadge',
                 defaultPageSize: 10
             });
         }

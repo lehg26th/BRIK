@@ -322,10 +322,9 @@ namespace BRIK.Admin
             {
                 string text = string.Format(
                     CultureInfo.InvariantCulture,
-                    "#{0}: {1} [{2}]",
+                    "#{0}: {1}",
                     problem.Id,
-                    problem.Title,
-                    FormatStatusLabel(problem.Status));
+                    problem.Title);
                 ddlProblems.Items.Add(new ListItem(text, problem.Id.ToString(CultureInfo.InvariantCulture)));
             }
         }
@@ -370,15 +369,15 @@ namespace BRIK.Admin
             Result<FunctionSignature> parsed = _signatureParser.Parse(rawSignature);
             if (parsed.IsFailure)
             {
-                return "Chữ ký hàm không hợp lệ — hãy kiểm tra ở trang Sửa bài toán.";
+                return "Chữ ký hàm không hợp lệ";
             }
 
             FunctionSignature sig = parsed.Value;
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "{0} · Input cần đúng {1} dòng",
-                sig.ToString(),
-                sig.Parameters.Count);
+                "Input: {0} dòng · Output: {1}",
+                sig.Parameters.Count,
+                SignatureTypeNames.ToName(sig.ReturnType));
         }
 
         private void HandleServiceFailure(Error error)
