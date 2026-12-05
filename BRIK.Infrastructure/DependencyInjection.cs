@@ -34,6 +34,7 @@ namespace BRIK.Infrastructure
             services.AddScoped<ICommentRepository, CommentRepository>();
             services.AddScoped<IStatsReadStore, EfStatsReadStore>();
             services.AddScoped<IAccountProfileReadStore, EfAccountProfileReadStore>();
+            services.AddScoped<IAdminProblemReadStore, EfAdminProblemReadStore>();
 
             services.AddSingleton<IClock, SystemClock>();
             services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();

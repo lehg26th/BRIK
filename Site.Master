@@ -26,7 +26,8 @@
         <form id="MainForm" runat="server">
             <asp:ScriptManager ID="ScriptManager" runat="server" EnablePartialRendering="true" OnAsyncPostBackError="ScriptManager_AsyncPostBackError" />
 
-            <header class="app-header">
+            <asp:PlaceHolder ID="phPublicHeader" runat="server">
+                <header class="app-header">
                 <div class="app-header__inner">
                     <a class="app-logo" href="~/" runat="server" aria-label="BRIK - Trang chủ">
                         <img
@@ -116,13 +117,15 @@
                     </div>
                 </div>
             </header>
+            </asp:PlaceHolder>
 
             <main id="main-content" class="app-main">
                 <uc:FlashMessage ID="ucFlashMessage" runat="server" />
                 <asp:ContentPlaceHolder ID="MainContent" runat="server" />
             </main>
 
-            <footer class="app-footer">
+            <asp:PlaceHolder ID="phPublicFooter" runat="server">
+                <footer class="app-footer">
                 <div class="app-footer__top">
                     <div class="app-footer__grid">
                         <div class="app-footer__col app-footer__col--brand">
@@ -181,6 +184,7 @@
                     <p class="app-footer__copyright">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
                 </div>
             </footer>
+            </asp:PlaceHolder>
 
             <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
                 <i data-lucide="arrow-up" aria-hidden="true"></i>

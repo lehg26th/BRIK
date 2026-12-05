@@ -80,6 +80,9 @@ namespace BRIK.Tests.Infrastructure
                 Assert.NotNull(sp.GetRequiredService<IAccountProfileService>());
                 Assert.NotNull(sp.GetRequiredService<IAccountProfileReadStore>());
                 Assert.NotNull(sp.GetRequiredService<IAdminAccessService>());
+                Assert.NotNull(sp.GetRequiredService<IAdminProblemReadStore>());
+                Assert.NotNull(sp.GetRequiredService<IAdminProblemQueries>());
+                Assert.NotNull(sp.GetRequiredService<IAdminProblemService>());
                 Assert.NotNull(sp.GetRequiredService<IClock>());
                 Assert.NotNull(sp.GetRequiredService<IDomainEventDispatcher>());
             }

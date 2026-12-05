@@ -157,6 +157,10 @@
     <Content Include="Content\css\app.css" />
     <Content Include="Content\css\components.css" />
     <Content Include="Content\css\landing.css" />
+    <Content Include="Content\css\admin.css" />
+    <Content Include="Admin\Admin.Master" />
+    <Content Include="Admin\Problems.aspx" />
+    <Content Include="Admin\ProblemEdit.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
@@ -187,6 +191,7 @@
     <Content Include="Scripts\theme-init.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="Scripts\profile.js" />
+    <Content Include="Scripts\admin.js" />
     <Content Include="Scripts\editor-demo.js" />
     <Content Include="Scripts\lib\lucide\lucide.min.js" />
   </ItemGroup>
@@ -198,6 +203,7 @@
     <Compile Include="Common\Flash.cs" />
     <Compile Include="Common\FlashNotice.cs" />
     <Compile Include="Common\FlashType.cs" />
+    <Compile Include="Common\SubmitButton.cs" />
     <Compile Include="Common\ValidationDisplay.cs" />
     <Compile Include="Error.aspx.cs">
       <DependentUpon>Error.aspx</DependentUpon>
@@ -290,6 +296,27 @@
     </Compile>
     <Compile Include="Site.Master.designer.cs">
       <DependentUpon>Site.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Admin.Master.cs">
+      <DependentUpon>Admin.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Admin.Master.designer.cs">
+      <DependentUpon>Admin.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Problems.aspx.cs">
+      <DependentUpon>Problems.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Problems.aspx.designer.cs">
+      <DependentUpon>Problems.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\ProblemEdit.aspx.cs">
+      <DependentUpon>ProblemEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\ProblemEdit.aspx.designer.cs">
+      <DependentUpon>ProblemEdit.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>

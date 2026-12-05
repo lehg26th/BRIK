@@ -147,6 +147,24 @@ namespace BRIK
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phPublicHeader;
+
+        /// <summary>
+        /// phPublicFooter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.PlaceHolder phPublicFooter;
+
+        /// <summary>
+        /// ucUserMenu control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::BRIK.Controls.UserMenu ucUserMenu;
 
         /// <summary>
