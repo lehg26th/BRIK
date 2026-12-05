@@ -1,9 +1,13 @@
 <%@ Page Title="Hồ sơ cá nhân" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" Async="true"
     CodeBehind="Profile.aspx.cs" Inherits="BRIK.Account.Profile" %>
+<%@ Import Namespace="System.Globalization" %>
 <%@ Import Namespace="BRIK.Common" %>
+<%@ Import Namespace="BRIK.Domain.Enums" %>
+<%@ Register Src="~/Controls/SubmissionHistoryTable.ascx" TagPrefix="uc" TagName="SubmissionHistoryTable" %>
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/breadcrumb.css") %>" />
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/submissions-table.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/profile.css") %>" />
 </asp:Content>
 
@@ -125,7 +129,7 @@
                         <i data-lucide="layout-grid" aria-hidden="true"></i>
                         <span>Tổng quan</span>
                     </a>
-                    <a href="~/Submissions/" runat="server" class="profile-segmented-btn">
+                    <a id="lnkTabSubmissions" runat="server" href="#submissions" class="profile-segmented-btn js-profile-tab-link" data-profile-tab="submissions">
                         <i data-lucide="history" aria-hidden="true"></i>
                         <span>Lịch sử nộp bài</span>
                     </a>
@@ -240,21 +244,68 @@
                         <div class="profile-card" data-slot="t37-activity">
                             <div class="profile-card-header">
                                 <h2 class="profile-card-title">Bài nộp gần đây</h2>
-                                <a href="~/Problems/" runat="server" class="pf-card-action">
-                                    <span>Danh sách bài tập</span>
+                                <a href="#submissions" class="pf-card-action js-profile-tab-link" data-profile-tab="submissions">
+                                    <span>Xem tất cả</span>
                                     <i data-lucide="arrow-up-right" aria-hidden="true"></i>
                                 </a>
                             </div>
 
-                            <div class="pf-recent-empty">
+                            <asp:Repeater ID="rptRecentSubmissions" runat="server"
+                                ItemType="BRIK.Application.Submissions.UserSubmissionItemDto">
+                                <HeaderTemplate>
+                                    <div class="pf-recent-list">
+                                </HeaderTemplate>
+                                <ItemTemplate>
+                                    <div class="pf-recent-item">
+                                        <div class="pf-recent-main">
+                                            <a href="<%#: ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(Item.ProblemSlug ?? string.Empty)) %>"
+                                               class="sub-prob-link pf-recent-title" title="<%#: Item.ProblemTitle %>">
+                                                <%#: Item.ProblemTitle %>
+                                            </a>
+                                            <div class="pf-recent-meta">
+                                                <span class="sub-lang-pill"><%#: SubmissionDisplay.FormatLanguage(Item.Language) %></span>
+                                                <span class="sub-kind-pill <%#: Item.Kind == SubmissionKind.Submit ? "sub-kind-pill--submit" : string.Empty %>"><%#: SubmissionDisplay.FormatKind(Item.Kind) %></span>
+                                                <span class="sub-runtime-val <%#: Item.RuntimeMs.HasValue ? string.Empty : "d-none" %>"><%#: SubmissionDisplay.FormatRuntime(Item.RuntimeMs) %></span>
+                                                <span class="sub-date-val"><%#: SubmissionDisplay.FormatTimestamp(Item.CreatedAt) %></span>
+                                            </div>
+                                        </div>
+                                        <div class="pf-recent-actions">
+                                            <span class="verdict-pill verdict--<%#: SubmissionDisplay.GetVerdictState(Item.Status, Item.Verdict) %>">
+                                                <span class="verdict-dot" aria-hidden="true"></span>
+                                                <span><%#: SubmissionDisplay.FormatVerdict(Item.Status, Item.Verdict) %></span>
+                                            </span>
+                                            <a href="<%#: ResolveUrl("~/Submissions/Detail.aspx?id=" + Item.Id.ToString(CultureInfo.InvariantCulture) + "&from=profile") %>"
+                                               class="pf-recent-detail-link" title="Chi tiết bài nộp" aria-label="Chi tiết bài nộp">
+                                                <i data-lucide="chevron-right" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    </div>
+                                </FooterTemplate>
+                            </asp:Repeater>
+
+                            <asp:Panel ID="pnlNoRecentSubmissions" runat="server" Visible="false" CssClass="pf-recent-empty">
                                 <p>Bạn chưa có bài nộp nào. Hãy thử giải một bài Easy đầu tiên để bắt đầu chuỗi ngày luyện tập!</p>
                                 <a href="~/Problems/?difficulty=Easy" runat="server" class="pf-empty-cta">
                                     <i data-lucide="code-2" aria-hidden="true"></i>
                                     <span>Luyện tập ngay</span>
                                 </a>
-                            </div>
+                            </asp:Panel>
                         </div>
                     </div>
+                </div>
+
+                <div id="tabSubmissions" runat="server" class="profile-tab-pane" data-profile-pane="submissions">
+                    <uc:SubmissionHistoryTable
+                        ID="ucSubmissionHistory"
+                        runat="server"
+                        DetailFrom="profile"
+                        HeaderTitle="Lịch sử nộp bài"
+                        HeaderSubtitle="Theo dõi các lần nộp và chạy thử code gần đây của bạn."
+                        EmptyDescription="Bạn chưa nộp lời giải nào cho các bài tập. Hãy thử sức ngay với kho bài toán của BRIK!"
+                        OnRefreshRequested="ucSubmissionHistory_RefreshRequested" />
                 </div>
 
                 <div id="tabSettings" runat="server" class="profile-tab-pane" data-profile-pane="settings">
@@ -412,5 +463,6 @@
 </asp:Content>
 
 <asp:Content ContentPlaceHolderID="ScriptsContent" runat="server">
+    <script src="<%: Asset.Url("~/Scripts/submissions-table.js") %>"></script>
     <script src="<%: Asset.Url("~/Scripts/profile.js") %>"></script>
 </asp:Content>

@@ -58,15 +58,6 @@
                                     href="~/Leaderboard.aspx"
                                     runat="server"><span>Bảng xếp hạng</span></a>
                             </li>
-                            <asp:PlaceHolder ID="phNavMember" runat="server" Visible="false">
-                                <li>
-                                    <a
-                                        id="lnkNavSubmissions"
-                                        class="brik-nav-link"
-                                        href="~/Submissions/"
-                                        runat="server"><span>Lịch sử nộp</span></a>
-                                </li>
-                            </asp:PlaceHolder>
                             <asp:PlaceHolder ID="phNavAdmin" runat="server" Visible="false">
                                 <li>
                                     <a

@@ -123,7 +123,6 @@ namespace BRIK
             phFooterGuest.Visible = !signedIn;
             phUser.Visible = signedIn;
             phFooterUser.Visible = signedIn;
-            phNavMember.Visible = signedIn;
             phFooterMember.Visible = signedIn;
             phNavAdmin.Visible = isAdmin;
 
@@ -153,7 +152,6 @@ namespace BRIK
             MarkActive(lnkNavHome, path.Equals("~/Default.aspx", StringComparison.OrdinalIgnoreCase));
             MarkActive(lnkNavProblems, StartsWith(path, "~/Problems/"));
             MarkActive(lnkNavLeaderboard, StartsWith(path, "~/Leaderboard.aspx"));
-            MarkActive(lnkNavSubmissions, StartsWith(path, "~/Submissions/"));
             MarkActive(lnkNavAdmin, StartsWith(path, "~/Admin/"));
         }
 

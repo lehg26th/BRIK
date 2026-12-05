@@ -11,20 +11,16 @@
 
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
     <div class="sub-detail-page">
-        <div class="detail-nav-bar">
-            <nav class="brik-breadcrumb" aria-label="Đường dẫn">
-                <ol class="brik-breadcrumb__list">
-                    <li><a href="~/" runat="server">Trang chủ</a></li>
-                    <li><a href="~/Submissions/" runat="server">Lịch sử nộp</a></li>
-                    <li aria-current="page">Chi tiết bài nộp</li>
-                </ol>
-            </nav>
-
-            <a id="lnkBack" runat="server" href="~/Submissions/" class="detail-back-link">
-                <i data-lucide="arrow-left" aria-hidden="true"></i>
-                <span>Quay lại lịch sử bài nộp</span>
-            </a>
-        </div>
+        <nav class="brik-breadcrumb" aria-label="Đường dẫn">
+            <ol class="brik-breadcrumb__list">
+                <li><a href="~/" runat="server">Trang chủ</a></li>
+                <asp:PlaceHolder ID="phBreadcrumbProfile" runat="server" Visible="false">
+                    <li><a href="~/Account/Profile.aspx" runat="server">Hồ sơ cá nhân</a></li>
+                </asp:PlaceHolder>
+                <li><a id="lnkBreadcrumbHistory" runat="server" href="~/Submissions/">Lịch sử nộp bài</a></li>
+                <li aria-current="page">Chi tiết bài nộp</li>
+            </ol>
+        </nav>
 
         <asp:UpdatePanel ID="upSubmission" runat="server" UpdateMode="Conditional">
             <ContentTemplate>

@@ -25,6 +25,7 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litPythonCount;
         protected global::System.Web.UI.WebControls.Literal litCSharpCount;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabOverview;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabSubmissions;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabSettings;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl tabOverview;
         protected global::System.Web.UI.WebControls.Literal litSolvedCountCenter;
@@ -52,6 +53,10 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litVbWa;
         protected global::System.Web.UI.WebControls.Literal litVbTle;
         protected global::System.Web.UI.WebControls.Literal litVbOther;
+        protected global::System.Web.UI.WebControls.Repeater rptRecentSubmissions;
+        protected global::System.Web.UI.WebControls.Panel pnlNoRecentSubmissions;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl tabSubmissions;
+        protected global::BRIK.Controls.SubmissionHistoryTable ucSubmissionHistory;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl tabSettings;
         protected global::System.Web.UI.WebControls.Literal litSettingsUserName;
         protected global::System.Web.UI.WebControls.Literal litSettingsEmail;

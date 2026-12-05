@@ -5,38 +5,8 @@
     color: var(--color-text-primary);
 }
 
-.detail-nav-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+.sub-detail-page .brik-breadcrumb {
     margin: 0 0 16px;
-}
-
-.detail-nav-bar .brik-breadcrumb {
-    margin: 0;
-}
-
-.detail-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--color-text-muted);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: color 0.15s ease;
-}
-
-.detail-back-link:hover {
-    color: var(--color-text-primary);
-}
-
-.detail-back-link i,
-.detail-back-link svg {
-    width: 15px;
-    height: 15px;
 }
 
 .verdict-banner {

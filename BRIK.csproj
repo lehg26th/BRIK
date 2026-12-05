@@ -98,6 +98,7 @@
   <ItemGroup>
     <Content Include="Content\css\submission-detail.css" />
     <Content Include="Content\css\submissions-list.css" />
+    <Content Include="Content\css\submissions-table.css" />
     <Content Include="Global.asax" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -192,6 +193,7 @@
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
+    <Content Include="Controls\SubmissionHistoryTable.ascx" />
     <Content Include="Controls\LoginForm.ascx" />
     <Content Include="Controls\RegisterForm.ascx" />
     <Content Include="Controls\AuthModal.ascx" />
@@ -214,6 +216,7 @@
     <Content Include="Scripts\admin.js" />
     <Content Include="Scripts\editor-demo.js" />
     <Content Include="Scripts\submission-detail.js" />
+    <Content Include="Scripts\submissions-table.js" />
     <Content Include="Scripts\lib\lucide\lucide.min.js" />
   </ItemGroup>
   <ItemGroup>
@@ -311,6 +314,13 @@
     </Compile>
     <Compile Include="Controls\VerdictBadge.ascx.designer.cs">
       <DependentUpon>VerdictBadge.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\SubmissionHistoryTable.ascx.cs">
+      <DependentUpon>SubmissionHistoryTable.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\SubmissionHistoryTable.ascx.designer.cs">
+      <DependentUpon>SubmissionHistoryTable.ascx</DependentUpon>
     </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>

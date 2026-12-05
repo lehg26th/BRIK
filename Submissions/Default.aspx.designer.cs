@@ -11,7 +11,7 @@ namespace BRIK.Submissions
 {
     public partial class Default
     {
-        protected global::System.Web.UI.WebControls.Repeater rptSubmissions;
-        protected global::System.Web.UI.WebControls.Panel pnlNoData;
+        protected global::System.Web.UI.UpdatePanel upStats;
+        protected global::BRIK.Controls.SubmissionHistoryTable ucSubmissionHistory;
     }
 }

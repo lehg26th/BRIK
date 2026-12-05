@@ -28,9 +28,10 @@ namespace BRIK.Submissions
         {
             if (!IsPostBack)
             {
-                string from = Request.QueryString["from"];
-                lnkBack.HRef = string.Equals(from, "profile", StringComparison.OrdinalIgnoreCase)
-                    ? ResolveUrl("~/Account/Profile.aspx")
+                bool fromProfile = string.Equals(Request.QueryString["from"], "profile", StringComparison.OrdinalIgnoreCase);
+                phBreadcrumbProfile.Visible = fromProfile;
+                lnkBreadcrumbHistory.HRef = fromProfile
+                    ? ResolveUrl("~/Account/Profile.aspx#submissions")
                     : ResolveUrl("~/Submissions/");
 
                 RegisterAsyncTask(new PageAsyncTask(LoadSubmissionAsync));

@@ -15,7 +15,6 @@ namespace BRIK.Submissions
         public int TotalSubmissions { get; private set; }
         public int AcceptedSubmissions { get; private set; }
         public string AcceptanceRate { get; private set; } = "0%";
-        public string CardSummaryText { get; private set; } = string.Empty;
 
         protected Default()
         {
@@ -35,6 +34,17 @@ namespace BRIK.Submissions
             }
         }
 
+        protected void ucSubmissionHistory_RefreshRequested(object sender, EventArgs e)
+        {
+            RegisterAsyncTask(new PageAsyncTask(RefreshSubmissionsAsync));
+        }
+
+        private async Task RefreshSubmissionsAsync(CancellationToken cancellationToken)
+        {
+            await LoadSubmissionsAsync(cancellationToken);
+            upStats.Update();
+        }
+
         private async Task LoadSubmissionsAsync(CancellationToken cancellationToken)
         {
             var result = await _queries.GetMineAsync(SubmissionHistoryQueries.DefaultTake, cancellationToken);
@@ -48,18 +58,7 @@ namespace BRIK.Submissions
             AcceptedSubmissions = history.AcceptedSubmissions;
             AcceptanceRate = history.AcceptanceRatePercent.ToString(CultureInfo.InvariantCulture) + "%";
 
-            bool hasItems = history.Items.Count > 0;
-            CardSummaryText = hasItems
-                ? history.TotalSubmissions.ToString(CultureInfo.InvariantCulture) + " lượt nộp gần nhất"
-                : string.Empty;
-            rptSubmissions.Visible = hasItems;
-            pnlNoData.Visible = !hasItems;
-
-            if (hasItems)
-            {
-                rptSubmissions.DataSource = history.Items;
-                rptSubmissions.DataBind();
-            }
+            ucSubmissionHistory.BindData(history.Items);
         }
     }
 }
