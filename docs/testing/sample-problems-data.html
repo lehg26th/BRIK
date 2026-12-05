@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BRIK — Dữ liệu mẫu kiểm thử bài toán &amp; Test Cases</title>
+    <style>
+        :root {
+            --bg: #f6f7f9;
+            --surface: #ffffff;
+            --surface-soft: #f9fafb;
+            --code-bg: #f3f4f6;
+            --border: #e5e7eb;
+            --text: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --primary: #2f66d0;
+            --primary-soft: #eff6ff;
+            --primary-border: #c6dbf5;
+            --easy-fg: #0f766e;
+            --easy-bg: #e6f4f1;
+            --med-fg: #b45309;
+            --med-bg: #fef3e2;
+            --hard-fg: #b91c1c;
+            --hard-bg: #fdecec;
+            --sample-fg: #1d4ed8;
+            --sample-bg: #eff6ff;
+            --hidden-fg: #6d28d9;
+            --hidden-bg: #f5f3ff;
+            --ok-fg: #15803d;
+            --ok-bg: #dcfce7;
+            --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+        }
+
+        [data-theme="dark"] {
+            --bg: #16181d;
+            --surface: #1f232b;
+            --surface-soft: #262b35;
+            --code-bg: #14171c;
+            --border: #323846;
+            --text: #f3f4f6;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --primary: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.16);
+            --primary-border: rgba(96, 165, 250, 0.35);
+            --easy-fg: #5eead4;
+            --easy-bg: rgba(15, 118, 110, 0.22);
+            --med-fg: #fcd34d;
+            --med-bg: rgba(180, 83, 9, 0.22);
+            --hard-fg: #fca5a5;
+            --hard-bg: rgba(185, 28, 28, 0.24);
+            --sample-fg: #93c5fd;
+            --sample-bg: rgba(59, 130, 246, 0.18);
+            --hidden-fg: #c4b5fd;
+            --hidden-bg: rgba(139, 92, 246, 0.2);
+            --ok-fg: #86efac;
+            --ok-bg: rgba(21, 128, 61, 0.25);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 20px 64px;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-secondary);
+            max-width: 720px;
+        }
+
+        .theme-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 13px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .theme-btn:hover { border-color: var(--primary); }
+
+        .summary-banner {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .summary-item strong {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .summary-item span {
+            color: var(--text-secondary);
+            font-size: 13.5px;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--bg);
+            padding: 10px 0 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-group, .jump-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .chip-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+        }
+
+        .chip-btn.is-active {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .card.is-hidden { display: none; }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--surface-soft);
+        }
+
+        .card-title-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-num {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--code-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge--easy { color: var(--easy-fg); background: var(--easy-bg); }
+        .badge--medium { color: var(--med-fg); background: var(--med-bg); }
+        .badge--hard { color: var(--hard-fg); background: var(--hard-bg); }
+        .badge--sample { color: var(--sample-fg); background: var(--sample-bg); }
+        .badge--hidden { color: var(--hidden-fg); background: var(--hidden-bg); }
+        .badge--type {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 7px;
+        }
+
+        .card-body { padding: 18px 20px 20px; }
+
+        .section-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin: 18px 0 10px;
+        }
+
+        .section-label:first-child { margin-top: 0; }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: var(--surface-soft);
+        }
+
+        .field-box__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .field-box__label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .field-box__val {
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .mono { font-family: var(--font-mono); font-size: 13px; }
+
+        .code-block {
+            margin: 0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .copy-btn.is-copied {
+            background: var(--ok-bg);
+            border-color: transparent;
+            color: var(--ok-fg);
+            font-weight: 600;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag-pill {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            font-weight: 500;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        th {
+            background: var(--surface-soft);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .cell-copy-wrap {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .cell-code {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-all;
+            background: var(--code-bg);
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            flex: 1;
+        }
+
+        details.sol-box {
+            margin-top: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface-soft);
+        }
+
+        details.sol-box summary {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--text);
+            user-select: none;
+        }
+
+        .sol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 12px;
+            padding: 0 14px 14px;
+        }
+
+        .neg-card {
+            border-left: 4px solid var(--hard-fg);
+        }
+
+        .note {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 6px 0 0;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 28px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="topbar">
+            <div>
+                <h1>Dữ liệu mẫu kiểm thử BRIK (Admin Problems &amp; Test Cases)</h1>
+                <p class="subtitle">
+                    6 bài toán hoàn toàn mới (không trùng 27 bài seed sẵn trong <code>DbSeeder.cs</code>), phủ đủ cả 7 kiểu dữ liệu
+                    <code>int</code>, <code>long</code>, <code>double</code>, <code>bool</code>, <code>string</code>, <code>int[]</code>, <code>string[]</code>
+                    và kèm bộ case nhập sai để kiểm tra validator.
+                </p>
+            </div>
+            <button type="button" class="theme-btn" id="btnTheme">Chế độ tối</button>
+        </header>
+
+        <section class="summary-banner">
+            <div class="summary-item">
+                <strong>Quy trình test nhanh</strong>
+                <span>1) Mở <code>/Admin/ProblemEdit.aspx</code> thêm bài → 2) Mở <code>Test cases</code> thêm mẫu &amp; ẩn → 3) Xuất bản ở <code>/Admin/Problems.aspx</code> → 4) Nộp lời giải mẫu để test chấm bài.</span>
+            </div>
+            <div class="summary-item">
+                <strong>Quy tắc định dạng Test Case</strong>
+                <span><strong>Input:</strong> mỗi dòng 1 giá trị JSON theo đúng thứ tự tham số.<br /><strong>Expected:</strong> JSON gọn, không khoảng trắng thừa ngoài chuỗi (vd: <code>["1","2"]</code>).</span>
+            </div>
+            <div class="summary-item">
+                <strong>Tags đã có sẵn trong hệ thống</strong>
+                <span><code>Array</code>, <code>Hash Table</code>, <code>String</code>, <code>Stack</code>, <code>Dynamic Programming</code>, <code>Math</code>, <code>Sorting</code>, <code>Binary Search</code>, <code>Two Pointers</code>, <code>Sliding Window</code>, <code>Prefix Sum</code>, <code>Divide and Conquer</code>.</span>
+            </div>
+        </section>
+
+        <nav class="toolbar" aria-label="Bộ lọc và điều hướng nhanh">
+            <div class="filter-group" id="filterGroup">
+                <button type="button" class="chip-btn is-active" data-filter="all">Tất cả (6)</button>
+                <button type="button" class="chip-btn" data-filter="Easy">Easy (3)</button>
+                <button type="button" class="chip-btn" data-filter="Medium">Medium (2)</button>
+                <button type="button" class="chip-btn" data-filter="Hard">Hard (1)</button>
+            </div>
+            <div class="jump-links">
+                <a class="chip-btn" href="#p1">#1 Fizz Buzz</a>
+                <a class="chip-btn" href="#p2">#2 Common Prefix</a>
+                <a class="chip-btn" href="#p3">#3 Max Average</a>
+                <a class="chip-btn" href="#p4">#4 Mod Pow</a>
+                <a class="chip-btn" href="#p5">#5 Jump Game</a>
+                <a class="chip-btn" href="#p6">#6 Min Window</a>
+                <a class="chip-btn" href="#negative-tests">Case test lỗi</a>
+            </div>
+        </nav>
+
+        <main id="problemList"></main>
+
+        <section id="negative-tests" class="card neg-card">
+            <div class="card-header">
+                <div class="card-title-wrap">
+                    <span class="card-num">VALIDATION</span>
+                    <h2 class="card-title">Bộ case nhập sai để test kiểm tra hợp lệ &amp; BR-17</h2>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="note" style="margin-top: 0; margin-bottom: 12px;">
+                    Dùng các case dưới đây trên <code>Admin/ProblemEdit.aspx</code> và <code>Admin/TestCases.aspx</code> để xác nhận hệ thống chặn đúng và hiển thị thông báo rõ ràng.
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 170px;">Mục tiêu test</th>
+                                <th>Dữ liệu nhập thử</th>
+                                <th style="width: 34%;">Kết quả mong đợi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="negativeBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <p class="footer-note">
+            Tệp kiểm thử nội bộ BRIK — <code>docs/testing/sample-problems-data.html</code> · Toàn bộ kết quả test case đã được đối chiếu theo đúng chuẩn JSON và bộ so sánh <code>OutputComparer</code> (<code>1e-6</code> cho <code>double</code>).
+        </p>
+    </div>
+
+    <script>
+        (function () {
+            const PROBLEMS = [
+                {
+                    id: "p1",
+                    number: "#1",
+                    title: "Fizz Buzz",
+                    slug: "fizz-buzz",
+                    difficulty: "Easy",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "int -> string[]",
+                    tags: ["Math", "String"],
+                    description: [
+                        "Cho số nguyên dương `n`, trả về mảng chuỗi `answer` (đánh số từ `1` đến `n`) theo quy tắc:",
+                        "",
+                        "- `answer[i - 1] = \"FizzBuzz\"` nếu `i` chia hết cho cả `3` và `5`.",
+                        "- `answer[i - 1] = \"Fizz\"` nếu `i` chia hết cho `3`.",
+                        "- `answer[i - 1] = \"Buzz\"` nếu `i` chia hết cho `5`.",
+                        "- `answer[i - 1]` là dạng chuỗi của `i` trong các trường hợp còn lại.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `n = 5`",
+                        "**Output:** `[\"1\",\"2\",\"Fizz\",\"4\",\"Buzz\"]`",
+                        "",
+                        "### Ràng buộc:",
+                        "- `1 <= n <= 10^4`"
+                    ].join("\n"),
+                    signature: '{"name":"fizzBuzz","params":[{"name":"n","type":"int"}],"returns":"string[]"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: "3", expected: '["1","2","Fizz"]', note: "Test mẫu cơ bản" },
+                        { order: 2, hidden: false, input: "5", expected: '["1","2","Fizz","4","Buzz"]', note: "Có cả Fizz và Buzz" },
+                        { order: 3, hidden: true, input: "1", expected: '["1"]', note: "Biên nhỏ nhất n = 1" },
+                        { order: 4, hidden: true, input: "15", expected: '["1","2","Fizz","4","Buzz","Fizz","7","8","Fizz","Buzz","11","Fizz","13","14","FizzBuzz"]', note: "Kiểm tra nhánh FizzBuzz" },
+                        { order: 5, hidden: true, input: "6", expected: '["1","2","Fizz","4","Buzz","Fizz"]', note: "Bội của 3 ở cuối" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def fizzBuzz(self, n: int) -> List[str]:",
+                            "        res = []",
+                            "        for i in range(1, n + 1):",
+                            "            if i % 15 == 0:",
+                            '                res.append("FizzBuzz")',
+                            "            elif i % 3 == 0:",
+                            '                res.append("Fizz")',
+                            "            elif i % 5 == 0:",
+                            '                res.append("Buzz")',
+                            "            else:",
+                            "                res.append(str(i))",
+                            "        return res"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public string[] FizzBuzz(int n) {",
+                            "        var res = new string[n];",
+                            "        for (int i = 1; i <= n; i++) {",
+                            '            if (i % 15 == 0) res[i - 1] = "FizzBuzz";',
+                            '            else if (i % 3 == 0) res[i - 1] = "Fizz";',
+                            '            else if (i % 5 == 0) res[i - 1] = "Buzz";',
+                            "            else res[i - 1] = i.ToString();",
+                            "        }",
+                            "        return res;",
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                },
+                {
+                    id: "p2",
+                    number: "#2",
+                    title: "Longest Common Prefix",
+                    slug: "longest-common-prefix",
+                    difficulty: "Easy",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "string[] -> string",
+                    tags: ["String", "Array"],
+                    description: [
+                        "Viết hàm tìm tiền tố chung dài nhất trong mảng chuỗi `strs`.",
+                        "",
+                        "Nếu không có tiền tố chung nào, trả về chuỗi rỗng `\"\"`.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `strs = [\"flower\",\"flow\",\"flight\"]`",
+                        "**Output:** `\"fl\"`",
+                        "",
+                        "### Ví dụ 2:",
+                        "**Input:** `strs = [\"dog\",\"racecar\",\"car\"]`",
+                        "**Output:** `\"\"`",
+                        "",
+                        "### Ràng buộc:",
+                        "- `1 <= strs.length <= 200`",
+                        "- `0 <= strs[i].length <= 200`",
+                        "- `strs[i]` chỉ gồm chữ cái tiếng Anh viết thường (hoặc rỗng)."
+                    ].join("\n"),
+                    signature: '{"name":"longestCommonPrefix","params":[{"name":"strs","type":"string[]"}],"returns":"string"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: '["flower","flow","flight"]', expected: '"fl"', note: "Tiền tố chung ngắn" },
+                        { order: 2, hidden: false, input: '["dog","racecar","car"]', expected: '""', note: "Không có tiền tố chung (chuỗi rỗng)" },
+                        { order: 3, hidden: true, input: '["interspecies","interstellar","interstate"]', expected: '"inters"', note: "Tiền tố chung dài" },
+                        { order: 4, hidden: true, input: '["a"]', expected: '"a"', note: "Mảng 1 phần tử" },
+                        { order: 5, hidden: true, input: '["","b"]', expected: '""', note: "Chứa chuỗi rỗng trong input" },
+                        { order: 6, hidden: true, input: '["same","same","same"]', expected: '"same"', note: "Tất cả phần tử giống nhau" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def longestCommonPrefix(self, strs: List[str]) -> str:",
+                            '        if not strs:',
+                            '            return ""',
+                            "        prefix = strs[0]",
+                            "        for s in strs[1:]:",
+                            "            while not s.startswith(prefix):",
+                            "                prefix = prefix[:-1]",
+                            "                if not prefix:",
+                            '                    return ""',
+                            "        return prefix"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public string LongestCommonPrefix(string[] strs) {",
+                            '        if (strs == null || strs.Length == 0) return "";',
+                            "        string prefix = strs[0];",
+                            "        for (int i = 1; i < strs.Length; i++) {",
+                            "            while (!strs[i].StartsWith(prefix)) {",
+                            "                prefix = prefix.Substring(0, prefix.Length - 1);",
+                            '                if (prefix.Length == 0) return "";',
+                            "            }",
+                            "        }",
+                            "        return prefix;",
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                },
+                {
+                    id: "p3",
+                    number: "#3",
+                    title: "Maximum Average Subarray I",
+                    slug: "maximum-average-subarray-i",
+                    difficulty: "Easy",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "int[], int -> double",
+                    tags: ["Array", "Sliding Window"],
+                    description: [
+                        "Cho mảng số nguyên `nums` gồm `n` phần tử và số nguyên `k`.",
+                        "",
+                        "Tìm mảng con liên tiếp có **độ dài đúng bằng `k`** đạt giá trị trung bình lớn nhất và trả về giá trị trung bình đó. Đáp án có sai số trong phạm vi `10^-6` được chấp nhận.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `nums = [1,12,-5,-6,50,3]`, `k = 4`",
+                        "**Output:** `12.7500000`",
+                        "**Giải thích:** Mảng con `[12,-5,-6,50]` có tổng `51`, trung bình `51 / 4 = 12.75`.",
+                        "",
+                        "### Ràng buộc:",
+                        "- `1 <= k <= nums.length <= 10^5`",
+                        "- `-10^4 <= nums[i] <= 10^4`"
+                    ].join("\n"),
+                    signature: '{"name":"findMaxAverage","params":[{"name":"nums","type":"int[]"},{"name":"k","type":"int"}],"returns":"double"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: "[1,12,-5,-6,50,3]\n4", expected: "12.7500000", note: "Input 2 dòng, số thập phân hữu hạn" },
+                        { order: 2, hidden: false, input: "[5]\n1", expected: "5.0000000", note: "Mảng 1 phần tử" },
+                        { order: 3, hidden: true, input: "[-1,-2,-3,-4]\n2", expected: "-1.5000000", note: "Tất cả phần tử đều âm" },
+                        { order: 4, hidden: true, input: "[0,4,0,3,2]\n1", expected: "4.0000000", note: "k = 1, lấy phần tử lớn nhất" },
+                        { order: 5, hidden: true, input: "[1,2,3,4,5]\n3", expected: "4.0000000", note: "Đạt max ở cuối mảng" },
+                        { order: 6, hidden: true, input: "[1,2,4]\n3", expected: "2.3333333", note: "Thập phân vô hạn tuần hoàn (test tolerance 1e-6)" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def findMaxAverage(self, nums: List[int], k: int) -> float:",
+                            "        cur = sum(nums[:k])",
+                            "        best = cur",
+                            "        for i in range(k, len(nums)):",
+                            "            cur += nums[i] - nums[i - k]",
+                            "            if cur > best:",
+                            "                best = cur",
+                            "        return best / k"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public double FindMaxAverage(int[] nums, int k) {",
+                            "        long cur = 0;",
+                            "        for (int i = 0; i < k; i++) cur += nums[i];",
+                            "        long best = cur;",
+                            "        for (int i = k; i < nums.Length; i++) {",
+                            "            cur += nums[i] - nums[i - k];",
+                            "            if (cur > best) best = cur;",
+                            "        }",
+                            "        return (double)best / k;",
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                },
+                {
+                    id: "p4",
+                    number: "#4",
+                    title: "Modular Exponentiation",
+                    slug: "modular-exponentiation",
+                    difficulty: "Medium",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "long, long, long -> long",
+                    tags: ["Math", "Divide and Conquer"],
+                    description: [
+                        "Cho ba số nguyên 64-bit không âm `baseVal`, `exp` và số nguyên dương `mod`. Tính giá trị `(baseVal^exp) % mod` bằng thuật toán lũy thừa nhị phân `O(log exp)`.",
+                        "",
+                        "Quy ước `0^0 = 1`, và nếu `mod = 1` thì kết quả luôn là `0`.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `baseVal = 2`, `exp = 10`, `mod = 1000`",
+                        "**Output:** `24`",
+                        "**Giải thích:** `2^10 = 1024`, `1024 % 1000 = 24`.",
+                        "",
+                        "### Ràng buộc:",
+                        "- `0 <= baseVal, exp <= 10^12`",
+                        "- `1 <= mod <= 2.5 * 10^9` (đảm bảo `(mod - 1)^2` nằm trong phạm vi kiểu 64-bit có dấu `long`)"
+                    ].join("\n"),
+                    signature: '{"name":"modPow","params":[{"name":"baseVal","type":"long"},{"name":"exp","type":"long"},{"name":"mod","type":"long"}],"returns":"long"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: "2\n10\n1000", expected: "24", note: "Input 3 dòng cơ bản" },
+                        { order: 2, hidden: false, input: "3\n5\n13", expected: "9", note: "243 % 13 = 9" },
+                        { order: 3, hidden: true, input: "5\n0\n7", expected: "1", note: "Biên exp = 0" },
+                        { order: 4, hidden: true, input: "7\n123456\n1", expected: "0", note: "Biên mod = 1" },
+                        { order: 5, hidden: true, input: "3000000000\n1000000000000\n1000000007", expected: "730332438", note: "Input vượt Int32, test O(log exp)" },
+                        { order: 6, hidden: true, input: "2500000003\n31\n2500000001", expected: "2147483648", note: "Output = 2^31 (vượt Int32.MaxValue, kiểm tra kiểu long)" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def modPow(self, baseVal: int, exp: int, mod: int) -> int:",
+                            "        if mod == 1:",
+                            "            return 0",
+                            "        res = 1",
+                            "        b = baseVal % mod",
+                            "        e = exp",
+                            "        while e > 0:",
+                            "            if e & 1:",
+                            "                res = (res * b) % mod",
+                            "            b = (b * b) % mod",
+                            "            e >>= 1",
+                            "        return res"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public long ModPow(long baseVal, long exp, long mod) {",
+                            "        if (mod == 1) return 0;",
+                            "        long res = 1;",
+                            "        long b = baseVal % mod;",
+                            "        long e = exp;",
+                            "        while (e > 0) {",
+                            "            if ((e & 1) == 1) res = (res * b) % mod;",
+                            "            b = (b * b) % mod;",
+                            "            e >>= 1;",
+                            "        }",
+                            "        return res;",
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                },
+                {
+                    id: "p5",
+                    number: "#5",
+                    title: "Jump Game",
+                    slug: "jump-game",
+                    difficulty: "Medium",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "int[] -> bool",
+                    tags: ["Array", "Dynamic Programming"],
+                    description: [
+                        "Cho mảng số nguyên không âm `nums`. Bạn bắt đầu tại chỉ số đầu tiên (`0`), và mỗi phần tử `nums[i]` biểu thị **độ dài bước nhảy tối đa** từ vị trí `i`.",
+                        "",
+                        "Trả về `true` nếu bạn có thể đi tới chỉ số cuối cùng của mảng, ngược lại trả về `false`.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `nums = [2,3,1,1,4]`",
+                        "**Output:** `true`",
+                        "**Giải thích:** Nhảy 1 bước từ vị trí `0` sang `1`, rồi nhảy 3 bước tới vị trí cuối.",
+                        "",
+                        "### Ví dụ 2:",
+                        "**Input:** `nums = [3,2,1,0,4]`",
+                        "**Output:** `false`",
+                        "",
+                        "### Ràng buộc:",
+                        "- `1 <= nums.length <= 10^4`",
+                        "- `0 <= nums[i] <= 10^5`"
+                    ].join("\n"),
+                    signature: '{"name":"canJump","params":[{"name":"nums","type":"int[]"}],"returns":"bool"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: "[2,3,1,1,4]", expected: "true", note: "Tới được đích" },
+                        { order: 2, hidden: false, input: "[3,2,1,0,4]", expected: "false", note: "Bị kẹt ở phần tử 0" },
+                        { order: 3, hidden: true, input: "[0]", expected: "true", note: "Mảng 1 phần tử (đã ở đích)" },
+                        { order: 4, hidden: true, input: "[2,0,0]", expected: "true", note: "Nhảy vừa chạm đích" },
+                        { order: 5, hidden: true, input: "[1,0,1,0]", expected: "false", note: "Không vượt qua được vị trí 1" },
+                        { order: 6, hidden: true, input: "[5,0,0,0,0,0]", expected: "true", note: "Nhảy một bước thẳng tới đích" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def canJump(self, nums: List[int]) -> bool:",
+                            "        reach = 0",
+                            "        for i, step in enumerate(nums):",
+                            "            if i > reach:",
+                            "                return False",
+                            "            if i + step > reach:",
+                            "                reach = i + step",
+                            "        return True"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public bool CanJump(int[] nums) {",
+                            "        int reach = 0;",
+                            "        for (int i = 0; i < nums.Length; i++) {",
+                            "            if (i > reach) return false;",
+                            "            if (i + nums[i] > reach) reach = i + nums[i];",
+                            "        }",
+                            "        return true;",
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                },
+                {
+                    id: "p6",
+                    number: "#6",
+                    title: "Minimum Window Substring",
+                    slug: "minimum-window-substring",
+                    difficulty: "Hard",
+                    timeLimitMs: 2000,
+                    memoryLimitMb: 256,
+                    typesBadge: "string, string -> string",
+                    tags: ["Hash Table", "String", "Sliding Window"],
+                    description: [
+                        "Cho hai chuỗi `s` và `t` (phân biệt chữ hoa và chữ thường). Tìm **chuỗi con liên tiếp ngắn nhất** của `s` sao cho mọi ký tự trong `t` (kể cả số lần xuất hiện lặp lại) đều có mặt trong chuỗi con đó.",
+                        "",
+                        "Nếu không tồn tại chuỗi con thỏa mãn, trả về chuỗi rỗng `\"\"`. Dữ liệu đảm bảo đáp án ngắn nhất là duy nhất nếu tồn tại.",
+                        "",
+                        "### Ví dụ 1:",
+                        "**Input:** `s = \"ADOBECODEBANC\"`, `t = \"ABC\"`",
+                        "**Output:** `\"BANC\"`",
+                        "",
+                        "### Ví dụ 2:",
+                        "**Input:** `s = \"a\"`, `t = \"aa\"`",
+                        "**Output:** `\"\"`",
+                        "",
+                        "### Ràng buộc:",
+                        "- `1 <= s.length, t.length <= 10^5`",
+                        "- `s` và `t` chỉ gồm chữ cái tiếng Anh viết hoa và viết thường."
+                    ].join("\n"),
+                    signature: '{"name":"minWindow","params":[{"name":"s","type":"string"},{"name":"t","type":"string"}],"returns":"string"}',
+                    testCases: [
+                        { order: 1, hidden: false, input: '"ADOBECODEBANC"\n"ABC"', expected: '"BANC"', note: "Test mẫu kinh điển" },
+                        { order: 2, hidden: false, input: '"a"\n"a"', expected: '"a"', note: "Khớp toàn bộ chuỗi 1 ký tự" },
+                        { order: 3, hidden: true, input: '"a"\n"aa"', expected: '""', note: "Không đủ tần suất ký tự -> trả chuỗi rỗng" },
+                        { order: 4, hidden: true, input: '"ab"\n"b"', expected: '"b"', note: "Đáp án nằm ở cuối chuỗi" },
+                        { order: 5, hidden: true, input: '"cabwefgewcwaefgcf"\n"cae"', expected: '"cwae"', note: "Nhiều cửa sổ hợp lệ, chọn ngắn nhất" },
+                        { order: 6, hidden: true, input: '"AaBbCc"\n"aBc"', expected: '"aBbCc"', note: "Phân biệt chữ hoa / chữ thường" }
+                    ],
+                    solutions: {
+                        python: [
+                            "class Solution:",
+                            "    def minWindow(self, s: str, t: str) -> str:",
+                            "        if not s or not t:",
+                            '            return ""',
+                            "        need = {}",
+                            "        for ch in t:",
+                            "            need[ch] = need.get(ch, 0) + 1",
+                            "        missing = len(t)",
+                            "        left = start = end = 0",
+                            "        for right, ch in enumerate(s, 1):",
+                            "            if need.get(ch, 0) > 0:",
+                            "                missing -= 1",
+                            "            need[ch] = need.get(ch, 0) - 1",
+                            "            if missing == 0:",
+                            "                while left < right and need[s[left]] < 0:",
+                            "                    need[s[left]] += 1",
+                            "                    left += 1",
+                            "                if end == 0 or right - left < end - start:",
+                            "                    start, end = left, right",
+                            "                need[s[left]] += 1",
+                            "                missing += 1",
+                            "                left += 1",
+                            "        return s[start:end]"
+                        ].join("\n"),
+                        csharp: [
+                            "public class Solution {",
+                            "    public string MinWindow(string s, string t) {",
+                            '        if (string.IsNullOrEmpty(s) || string.IsNullOrEmpty(t)) return "";',
+                            "        int[] need = new int[128];",
+                            "        foreach (char c in t) need[c]++;",
+                            "        int missing = t.Length, left = 0, bestStart = 0, bestLen = int.MaxValue;",
+                            "        for (int right = 0; right < s.Length; right++) {",
+                            "            if (need[s[right]] > 0) missing--;",
+                            "            need[s[right]]--;",
+                            "            while (missing == 0) {",
+                            "                int len = right - left + 1;",
+                            "                if (len < bestLen) { bestLen = len; bestStart = left; }",
+                            "                need[s[left]]++;",
+                            "                if (need[s[left]] > 0) missing++;",
+                            "                left++;",
+                            "            }",
+                            "        }",
+                            '        return bestLen == int.MaxValue ? "" : s.Substring(bestStart, bestLen);',
+                            "    }",
+                            "}"
+                        ].join("\n")
+                    }
+                }
+            ];
+
+            const NEGATIVE_CASES = [
+                {
+                    target: "ProblemEdit: Trùng Slug",
+                    payload: "two-sum",
+                    expected: "Chặn lưu và báo slug đã tồn tại trong hệ thống."
+                },
+                {
+                    target: "ProblemEdit: Tên hàm/tham số trùng từ khóa",
+                    payload: '{"name":"class","params":[{"name":"len","type":"int"}],"returns":"int"}',
+                    expected: "Chặn lưu vì 'class' / 'len' trùng từ khóa dành riêng của C#, Python hoặc C++."
+                },
+                {
+                    target: "ProblemEdit: Kiểu dữ liệu không hỗ trợ",
+                    payload: '{"name":"solve","params":[{"name":"x","type":"float"}],"returns":"int"}',
+                    expected: "Chặn lưu vì chỉ hỗ trợ: int, long, double, bool, string, int[], string[]."
+                },
+                {
+                    target: "TestCases: Thiếu dòng Input (bài #3 cần 2 dòng)",
+                    payload: "[1,12,-5,-6,50,3]",
+                    expected: "Báo lỗi thiếu dòng Input (cần đúng 2 dòng theo tham số nums, k)."
+                },
+                {
+                    target: "TestCases: Chuỗi thiếu nháy kép (bài #6)",
+                    payload: "ADOBECODEBANC\nABC",
+                    expected: "Báo lỗi JSON không hợp lệ ở dòng 1 (chuỗi phải bọc trong dấu nháy kép)."
+                },
+                {
+                    target: "TestCases: Expected không gọn (có khoảng trắng)",
+                    payload: '["1", "2", "Fizz"]',
+                    expected: 'Báo lỗi Expected phải viết JSON gọn, không khoảng trắng ngoài chuỗi (đúng: ["1","2","Fizz"]).'
+                },
+                {
+                    target: "TestCases: Trùng Thứ tự (Order)",
+                    payload: "Order = 1 (khi đã có test thứ tự 1)",
+                    expected: "Báo lỗi trùng thứ tự trong cùng bài toán, không lưu."
+                },
+                {
+                    target: "Problems / TestCases: Ràng buộc xuất bản (BR-17)",
+                    payload: "1) Xuất bản bài mới khi chỉ có test mẫu (0 test ẩn)\n2) Đã xuất bản xong → thử xóa hoặc chuyển test mẫu cuối cùng sang ẩn",
+                    expected: "Cả 2 thao tác đều bị chặn: bài Xuất bản bắt buộc có ít nhất 1 test mẫu và 1 test ẩn."
+                }
+            ];
+
+            function escapeHtml(text) {
+                return String(text)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function copyText(text, btn) {
+                const done = function () {
+                    const prev = btn.textContent;
+                    btn.textContent = "Đã copy!";
+                    btn.classList.add("is-copied");
+                    window.setTimeout(function () {
+                        btn.textContent = prev;
+                        btn.classList.remove("is-copied");
+                    }, 1400);
+                };
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+                } else {
+                    fallbackCopy(text, done);
+                }
+            }
+
+            function fallbackCopy(text, done) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand("copy"); } catch (e) {}
+                document.body.removeChild(ta);
+                done();
+            }
+
+            const copyPayloads = [];
+            function registerCopy(text) {
+                const idx = copyPayloads.length;
+                copyPayloads.push(text);
+                return idx;
+            }
+
+            function renderProblems() {
+                const container = document.getElementById("problemList");
+                container.innerHTML = PROBLEMS.map(function (p) {
+                    const diffClass = "badge--" + p.difficulty.toLowerCase();
+                    const titleIdx = registerCopy(p.title);
+                    const slugIdx = registerCopy(p.slug);
+                    const descIdx = registerCopy(p.description);
+                    const sigIdx = registerCopy(p.signature);
+                    const pyIdx = registerCopy(p.solutions.python);
+                    const csIdx = registerCopy(p.solutions.csharp);
+
+                    const tagsHtml = p.tags.map(function (t) {
+                        return '<span class="tag-pill">' + escapeHtml(t) + "</span>";
+                    }).join("");
+
+                    const rowsHtml = p.testCases.map(function (tc) {
+                        const inIdx = registerCopy(tc.input);
+                        const outIdx = registerCopy(tc.expected);
+                        const typeBadge = tc.hidden
+                            ? '<span class="badge badge--hidden">Test ẩn</span>'
+                            : '<span class="badge badge--sample">Test mẫu</span>';
+
+                        return [
+                            "<tr>",
+                            '  <td class="mono" style="text-align:center;font-weight:700;">' + tc.order + "</td>",
+                            "  <td>" + typeBadge + "</td>",
+                            "  <td>",
+                            '    <div class="cell-copy-wrap">',
+                            '      <pre class="cell-code">' + escapeHtml(tc.input) + "</pre>",
+                            '      <button type="button" class="copy-btn" data-copy-idx="' + inIdx + '">Copy</button>',
+                            "    </div>",
+                            "  </td>",
+                            "  <td>",
+                            '    <div class="cell-copy-wrap">',
+                            '      <pre class="cell-code">' + escapeHtml(tc.expected) + "</pre>",
+                            '      <button type="button" class="copy-btn" data-copy-idx="' + outIdx + '">Copy</button>',
+                            "    </div>",
+                            "  </td>",
+                            '  <td style="color:var(--text-secondary);">' + escapeHtml(tc.note) + "</td>",
+                            "</tr>"
+                        ].join("\n");
+                    }).join("\n");
+
+                    const sampleCount = p.testCases.filter(function (x) { return !x.hidden; }).length;
+                    const hiddenCount = p.testCases.length - sampleCount;
+
+                    return [
+                        '<article id="' + p.id + '" class="card" data-difficulty="' + p.difficulty + '">',
+                        '  <div class="card-header">',
+                        '    <div class="card-title-wrap">',
+                        '      <span class="card-num">' + escapeHtml(p.number) + "</span>",
+                        '      <h2 class="card-title">' + escapeHtml(p.title) + "</h2>",
+                        '      <span class="badge ' + diffClass + '">' + p.difficulty + "</span>",
+                        '      <span class="badge--type">' + escapeHtml(p.typesBadge) + "</span>",
+                        "    </div>",
+                        '    <div class="tag-list">' + tagsHtml + "</div>",
+                        "  </div>",
+                        '  <div class="card-body">',
+                        '    <div class="section-label">1. Thông tin bài toán (Admin/ProblemEdit.aspx)</div>',
+                        '    <div class="meta-grid">',
+                        '      <div class="field-box">',
+                        '        <div class="field-box__top"><span class="field-box__label">Tiêu đề</span><button type="button" class="copy-btn" data-copy-idx="' + titleIdx + '">Copy</button></div>',
+                        '        <div class="field-box__val">' + escapeHtml(p.title) + "</div>",
+                        "      </div>",
+                        '      <div class="field-box">',
+                        '        <div class="field-box__top"><span class="field-box__label">Slug</span><button type="button" class="copy-btn" data-copy-idx="' + slugIdx + '">Copy</button></div>',
+                        '        <div class="field-box__val mono">' + escapeHtml(p.slug) + "</div>",
+                        "      </div>",
+                        '      <div class="field-box">',
+                        '        <div class="field-box__top"><span class="field-box__label">Giới hạn &amp; Độ khó</span></div>',
+                        '        <div class="field-box__val">' + p.difficulty + " · " + p.timeLimitMs + " ms · " + p.memoryLimitMb + " MB</div>",
+                        "      </div>",
+                        "    </div>",
+                        '    <div class="field-box" style="margin-bottom:10px;">',
+                        '      <div class="field-box__top"><span class="field-box__label">Chữ ký hàm JSON</span><button type="button" class="copy-btn" data-copy-idx="' + sigIdx + '">Copy JSON</button></div>',
+                        '      <pre class="code-block">' + escapeHtml(p.signature) + "</pre>",
+                        "    </div>",
+                        '    <div class="field-box">',
+                        '      <div class="field-box__top"><span class="field-box__label">Mô tả đề bài (Markdown)</span><button type="button" class="copy-btn" data-copy-idx="' + descIdx + '">Copy Markdown</button></div>',
+                        '      <pre class="code-block">' + escapeHtml(p.description) + "</pre>",
+                        "    </div>",
+                        '    <div class="section-label">2. Bộ Test Cases (' + sampleCount + " mẫu · " + hiddenCount + " ẩn — Admin/TestCases.aspx)</div>",
+                        '    <div class="table-wrap">',
+                        "      <table>",
+                        "        <thead>",
+                        "          <tr>",
+                        '            <th style="width:74px;text-align:center;">Thứ tự</th>',
+                        '            <th style="width:104px;">Loại test</th>',
+                        "            <th>Đầu vào (Input)</th>",
+                        "            <th>Kết quả mong đợi (Expected)</th>",
+                        '            <th style="width:220px;">Ghi chú</th>',
+                        "          </tr>",
+                        "        </thead>",
+                        "        <tbody>" + rowsHtml + "</tbody>",
+                        "      </table>",
+                        "    </div>",
+                        '    <details class="sol-box">',
+                        "      <summary>3. Lời giải mẫu (Accepted) để test nộp bài &amp; chấm tự động</summary>",
+                        '      <div class="sol-grid">',
+                        '        <div class="field-box">',
+                        '          <div class="field-box__top"><span class="field-box__label">Python 3</span><button type="button" class="copy-btn" data-copy-idx="' + pyIdx + '">Copy Python</button></div>',
+                        '          <pre class="code-block">' + escapeHtml(p.solutions.python) + "</pre>",
+                        "        </div>",
+                        '        <div class="field-box">',
+                        '          <div class="field-box__top"><span class="field-box__label">C#</span><button type="button" class="copy-btn" data-copy-idx="' + csIdx + '">Copy C#</button></div>',
+                        '          <pre class="code-block">' + escapeHtml(p.solutions.csharp) + "</pre>",
+                        "        </div>",
+                        "      </div>",
+                        "    </details>",
+                        "  </div>",
+                        "</article>"
+                    ].join("\n");
+                }).join("\n");
+            }
+
+            function renderNegative() {
+                const tbody = document.getElementById("negativeBody");
+                tbody.innerHTML = NEGATIVE_CASES.map(function (c) {
+                    const idx = registerCopy(c.payload);
+                    return [
+                        "<tr>",
+                        '  <td style="font-weight:600;">' + escapeHtml(c.target) + "</td>",
+                        "  <td>",
+                        '    <div class="cell-copy-wrap">',
+                        '      <pre class="cell-code">' + escapeHtml(c.payload) + "</pre>",
+                        '      <button type="button" class="copy-btn" data-copy-idx="' + idx + '">Copy</button>',
+                        "    </div>",
+                        "  </td>",
+                        '  <td style="color:var(--text-secondary);">' + escapeHtml(c.expected) + "</td>",
+                        "</tr>"
+                    ].join("\n");
+                }).join("\n");
+            }
+
+            renderProblems();
+            renderNegative();
+
+            document.addEventListener("click", function (ev) {
+                const btn = ev.target.closest("[data-copy-idx]");
+                if (!btn) return;
+                const idx = parseInt(btn.getAttribute("data-copy-idx"), 10);
+                if (!isNaN(idx) && idx >= 0 && idx < copyPayloads.length) {
+                    copyText(copyPayloads[idx], btn);
+                }
+            });
+
+            const filterBtns = document.querySelectorAll("#filterGroup [data-filter]");
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const value = btn.getAttribute("data-filter");
+                    filterBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+                    document.querySelectorAll("#problemList .card").forEach(function (card) {
+                        const match = value === "all" || card.getAttribute("data-difficulty") === value;
+                        card.classList.toggle("is-hidden", !match);
+                    });
+                });
+            });
+
+            const themeBtn = document.getElementById("btnTheme");
+            themeBtn.addEventListener("click", function () {
+                const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+                document.documentElement.setAttribute("data-theme", isDark ? "" : "dark");
+                themeBtn.textContent = isDark ? "Chế độ tối" : "Chế độ sáng";
+            });
+        })();
+    </script>
+</body>
+</html>
