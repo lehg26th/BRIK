@@ -56,20 +56,8 @@ namespace BRIK.Application.Judging
 
         public async Task JudgeAsync(int submissionId, CancellationToken ct)
         {
-            ct.ThrowIfCancellationRequested();
-
-            var submission = await _submissions.GetByIdAsync(submissionId, ct).ConfigureAwait(false);
-            if (submission == null)
-            {
-                Trace.TraceWarning("Judge skipped: SubmissionId={0} not found.", submissionId);
-                return;
-            }
-
-            if (submission.Status != SubmissionStatus.Running)
-            {
-                Trace.TraceWarning("Judge skipped: SubmissionId={0} is {1}, not Running.", submissionId, submission.Status);
-                return;
-            }
+            var submission = await LoadRunningAsync(submissionId, "Judge", ct).ConfigureAwait(false);
+            if (submission == null) return;
 
             // The judge only READS the aggregate (it needs the hidden tests too) and never changes Problem.
             // GetForUpdateAsync is the only loader of the full aggregate today; a read-only variant can come later.
@@ -94,6 +82,16 @@ namespace BRIK.Application.Judging
             Complete(submission, outcome);
 
             await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+
+        public async Task MarkInternalErrorAsync(int submissionId, CancellationToken ct)
+        {
+            var submission = await LoadRunningAsync(submissionId, "Mark internal error", ct).ConfigureAwait(false);
+            if (submission == null) return;
+
+            CompleteAsInternalError(submission, _clock.UtcNow);
+            await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+            Trace.TraceWarning("SubmissionId={0} marked as InternalError after a worker failure.", submissionId);
         }
 
         /// <summary>Simple factory on Kind (KISS: two fixed variants, no DI registration needed).</summary>
@@ -140,8 +138,41 @@ namespace BRIK.Application.Judging
                 // BR-09 / UC-07 E7: this combination is always valid for a Running submission.
                 Trace.TraceError("Judge result rejected: SubmissionId={0}, Verdict={1}, Passed={2}/{3}, Code={4}: {5}",
                                  submission.Id, outcome.Verdict, outcome.PassedTests, outcome.TotalTests, ex.Code, ex.Message);
-                submission.Complete(Verdict.InternalError, 0, 0, null, null, null, now);
+                CompleteAsInternalError(submission, now);
             }
+        }
+
+        /// <summary>
+        /// Loads the submission; null (logged as "&lt;operation&gt; skipped") when it is missing or not Running,
+        /// so neither the judge nor the IE fallback ever touches a Pending/Completed submission.
+        /// </summary>
+        private async Task<Submission> LoadRunningAsync(int submissionId, string operation, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            var submission = await _submissions.GetByIdAsync(submissionId, ct).ConfigureAwait(false);
+            if (submission == null)
+            {
+                Trace.TraceWarning("{0} skipped: SubmissionId={1} not found.", operation, submissionId);
+                return null;
+            }
+
+            if (submission.Status != SubmissionStatus.Running)
+            {
+                Trace.TraceWarning("{0} skipped: SubmissionId={1} is {2}, not Running.", operation, submissionId, submission.Status);
+                return null;
+            }
+
+            return submission;
+        }
+
+        /// <summary>
+        /// The single "IE 0/0" rule (BR-09 / NF-14): no tests counted, no failed sample, no compile output,
+        /// so no exception detail ever reaches the user.
+        /// </summary>
+        private static void CompleteAsInternalError(Submission submission, DateTime now)
+        {
+            submission.Complete(Verdict.InternalError, 0, 0, null, null, null, now);
         }
     }
 }

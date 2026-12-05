@@ -19,5 +19,13 @@ namespace BRIK.Application.Judging
         /// </exception>
         /// <remarks>Errors of <c>IUnitOfWork.SaveChangesAsync</c> are rethrown (the worker handles them in a new scope).</remarks>
         Task JudgeAsync(int submissionId, CancellationToken ct);
+
+        /// <summary>
+        /// Fallback of the worker when <see cref="JudgeAsync"/> failed unexpectedly (NF-14): reloads the submission
+        /// in a fresh scope and, only if it is still Running, completes it as InternalError 0/0 (BR-09) and saves.
+        /// Completed, Pending or missing submissions are left untouched (logged only), so calling it twice is harmless.
+        /// No exception detail is ever written to the submission.
+        /// </summary>
+        Task MarkInternalErrorAsync(int submissionId, CancellationToken ct);
     }
 }
