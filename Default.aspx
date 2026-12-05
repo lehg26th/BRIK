@@ -20,8 +20,8 @@
                     <span class="hero__title-accent">Chấm code tức thì.</span>
                 </h1>
                 <p class="hero__lead">
-                    Viết lời giải bằng C#, Python 3 hoặc C++. Hệ thống chạy code trong sandbox Job Object cách ly,
-                    chấm trên test công khai và test ẩn, trả về verdict cùng thời gian chạy.
+                    Giải bài tập trực tiếp trên trình duyệt, chạy thử với ví dụ rồi nộp bài chấm trên bộ test công khai
+                    và test ẩn. Nhận kết quả kèm thời gian chạy ngay lập tức.
                 </p>
                 <div class="hero__actions">
                     <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
@@ -39,15 +39,15 @@
                         <span class="hero__lang-sep" aria-hidden="true">·</span>
                         <span class="hero__lang-item">
                             <img class="hero__lang-img" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" alt="" width="14" height="14" aria-hidden="true" />
-                            <span>Python 3</span>
+                            <span>Python</span>
                         </span>
                         <span class="hero__lang-sep" aria-hidden="true">·</span>
                         <span class="hero__lang-item">
                             <span class="hero__lang-icon hero__lang-icon--cpp" aria-hidden="true"></span>
-                            <span>C++17</span>
+                            <span>C++</span>
                         </span>
                     </li>
-                    <li>Test mẫu và test ẩn</li>
+                    <li>Chấm bài tự động</li>
                     <li>Job Object sandbox</li>
                 </ul>
             </div>
