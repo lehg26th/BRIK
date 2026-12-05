@@ -136,6 +136,7 @@
     <Content Include="Content\css\problem-detail.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
     <Content Include="Content\lib\codemirror\theme\dracula.css" />
+    <Content Include="Content\lib\codemirror\theme\monokai.css" />
     <Content Include="Scripts\editor.js" />
     <Content Include="Scripts\lib\codemirror\codemirror.js" />
     <Content Include="Scripts\lib\codemirror\mode\clike\clike.js" />

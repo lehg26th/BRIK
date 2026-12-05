@@ -59,23 +59,22 @@
                         <span class="editor__title">1. Two Sum</span>
                         <span class="editor__badge">Easy</span>
                         <div class="editor__langs" role="group" aria-label="Chọn ngôn ngữ">
-                            <button type="button" class="editor__lang is-active" data-lang="cpp" aria-pressed="true">C++17</button>
+                            <button type="button" class="editor__lang" data-lang="cpp" aria-pressed="false">C++17</button>
                             <button type="button" class="editor__lang" data-lang="python" aria-pressed="false">Python 3</button>
-                            <button type="button" class="editor__lang" data-lang="csharp" aria-pressed="false">C#</button>
+                            <button type="button" class="editor__lang is-active" data-lang="csharp" aria-pressed="true">C#</button>
                         </div>
                     </div>
-                    <pre class="editor__code"><code data-role="code"><span class="tok-kw">class</span> <span class="tok-type">Solution</span> {
-<span class="tok-kw">public</span><span class="tok-op">:</span>
-    <span class="tok-type">vector</span><span class="tok-op">&lt;</span><span class="tok-type">int</span><span class="tok-op">&gt;</span> <span class="tok-fn">twoSum</span>(<span class="tok-type">vector</span><span class="tok-op">&lt;</span><span class="tok-type">int</span><span class="tok-op">&gt;&amp;</span> <span class="tok-param">nums</span>, <span class="tok-type">int</span> <span class="tok-param">target</span>) {
-        <span class="tok-type">unordered_map</span><span class="tok-op">&lt;</span><span class="tok-type">int</span>, <span class="tok-type">int</span><span class="tok-op">&gt;</span> <span class="tok-param">seen</span>;
-        <span class="tok-kw">for</span> (<span class="tok-type">int</span> <span class="tok-param">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-param">i</span> <span class="tok-op">&lt;</span> (<span class="tok-type">int</span>)<span class="tok-param">nums</span>.<span class="tok-fn">size</span>(); <span class="tok-param">i</span><span class="tok-op">++</span>) {
-            <span class="tok-kw">auto</span> <span class="tok-param">it</span> <span class="tok-op">=</span> <span class="tok-param">seen</span>.<span class="tok-fn">find</span>(<span class="tok-param">target</span> <span class="tok-op">-</span> <span class="tok-param">nums</span>[<span class="tok-param">i</span>]);
-            <span class="tok-kw">if</span> (<span class="tok-param">it</span> <span class="tok-op">!=</span> <span class="tok-param">seen</span>.<span class="tok-fn">end</span>()) <span class="tok-kw">return</span> {<span class="tok-param">it</span><span class="tok-op">-&gt;</span><span class="tok-param">second</span>, <span class="tok-param">i</span>};
+                    <pre class="editor__code"><code data-role="code"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Solution</span> {
+    <span class="tok-kw">public</span> <span class="tok-type">int</span>[] <span class="tok-fn">TwoSum</span>(<span class="tok-type">int</span>[] <span class="tok-param">nums</span>, <span class="tok-type">int</span> <span class="tok-param">target</span>) {
+        <span class="tok-kw">var</span> <span class="tok-param">seen</span> <span class="tok-op">=</span> <span class="tok-kw">new</span> <span class="tok-type">Dictionary</span><span class="tok-op">&lt;</span><span class="tok-type">int</span>, <span class="tok-type">int</span><span class="tok-op">&gt;</span>();
+        <span class="tok-kw">for</span> (<span class="tok-type">int</span> <span class="tok-param">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-param">i</span> <span class="tok-op">&lt;</span> <span class="tok-param">nums</span>.<span class="tok-param">Length</span>; <span class="tok-param">i</span><span class="tok-op">++</span>) {
+            <span class="tok-kw">if</span> (<span class="tok-param">seen</span>.<span class="tok-fn">TryGetValue</span>(<span class="tok-param">target</span> <span class="tok-op">-</span> <span class="tok-param">nums</span>[<span class="tok-param">i</span>], <span class="tok-kw">out</span> <span class="tok-type">int</span> <span class="tok-param">j</span>))
+                <span class="tok-kw">return</span> <span class="tok-kw">new</span>[] { <span class="tok-param">j</span>, <span class="tok-param">i</span> };
             <span class="tok-param">seen</span>[<span class="tok-param">nums</span>[<span class="tok-param">i</span>]] <span class="tok-op">=</span> <span class="tok-param">i</span>;
         }
-        <span class="tok-kw">return</span> {};
+        <span class="tok-kw">return</span> <span class="tok-kw">new</span> <span class="tok-type">int</span>[<span class="tok-num">0</span>];
     }
-};</code><span class="editor__cursor" aria-hidden="true"></span></pre>
+}</code><span class="editor__cursor" aria-hidden="true"></span></pre>
                     <div class="editor__status" data-state="done" role="status" aria-live="polite">
                         <div class="editor__state editor__state--typing">Đang viết lời giải…</div>
                         <div class="editor__state editor__state--pending">
@@ -87,7 +86,7 @@
                                 <span>
                                     <b>Running</b> · test <span aria-hidden="true"><span data-role="test-count">0</span> / 25</span>
                                 </span>
-                                <span data-role="lang-name">C++17</span>
+                                <span data-role="lang-name">C#</span>
                             </div>
                             <div class="editor__progress" aria-hidden="true">
                                 <span class="editor__progress-fill" data-role="progress"></span>
@@ -99,8 +98,8 @@
                                 Accepted
                             </span>
                             <span class="editor__metric">25 / 25 test</span>
-                            <span class="editor__metric" data-role="runtime">38 ms</span>
-                            <span class="editor__metric" data-role="percentile">nhanh hơn 82,5%</span>
+                            <span class="editor__metric" data-role="runtime">61 ms</span>
+                            <span class="editor__metric" data-role="percentile">nhanh hơn 58,7%</span>
                             <button type="button" class="editor__replay" data-role="replay">
                                 <i data-lucide="rotate-ccw" class="editor__replay-icon" aria-hidden="true"></i>
                                 <span>Xem lại</span>

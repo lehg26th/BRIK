@@ -65,7 +65,7 @@
 
         var cm = window.CodeMirror.fromTextArea(textarea, {
             mode: MODES[currentLang] || 'text/plain',
-            theme: isDark ? 'dracula' : 'default',
+            theme: isDark ? 'monokai' : 'default',
             lineNumbers: true,
             indentUnit: 4,
             tabSize: 4,
@@ -160,7 +160,7 @@
         // Follow the light/dark theme switch.
         var observer = new MutationObserver(function () {
             var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-            cm.setOption('theme', dark ? 'dracula' : 'default');
+            cm.setOption('theme', dark ? 'monokai' : 'default');
         });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
     }

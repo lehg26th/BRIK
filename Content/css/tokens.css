@@ -62,12 +62,12 @@
     --color-dark-accent-soft: #6EA2E6;
     --color-dark-accent-hover: #2752B0;
     --color-dark-text-strong: #FFFFFF;
-    --color-dark-success-bg: rgba(0, 184, 163, 0.12);
-    --color-dark-success-border: rgba(0, 184, 163, 0.30);
-    --color-dark-success-text: #E6FFFA;
+    --color-dark-success-bg: rgba(255, 255, 255, 0.03);
+    --color-dark-success-border: rgba(255, 255, 255, 0.08);
+    --color-dark-success-text: #A1A1AA;
     --color-dark-easy-bg: rgba(0, 184, 163, 0.12);
     --color-dark-easy-fg: #00B8A3;
-    --color-dark-check: #00B8A3;
+    --color-dark-check: #A6E22E;
     --color-grid-line: rgba(255, 255, 255, 0.04);
 
     --color-easy-dark: #5EEAD4;

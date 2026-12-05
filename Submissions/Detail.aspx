@@ -4,7 +4,7 @@
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/codemirror.css") %>" />
-    <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/dracula.css") %>" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/monokai.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/breadcrumb.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/submission-detail.css") %>" />
 </asp:Content>
@@ -146,7 +146,7 @@
                     <span id="copyCodeLabel">Sao chép mã</span>
                 </button>
             </div>
-            <div class="code-editor-layout cm-s-dracula">
+            <div class="code-editor-layout cm-s-monokai">
                 <div class="code-gutter" id="codeGutter" aria-hidden="true"></div>
                 <pre class="code-pre" id="codeSnippet"><asp:Literal ID="litSourceCode" runat="server" Mode="Encode" EnableViewState="false" /></pre>
             </div>

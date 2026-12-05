@@ -479,13 +479,13 @@ html.brik-landing body {
     font-family: inherit;
 }
 
-.editor__code .tok-kw { color: #FF79C6; font-weight: 600; }
-.editor__code .tok-type { color: #8BE9FD; font-weight: 500; }
-.editor__code .tok-fn { color: #50FA7B; }
-.editor__code .tok-param { color: #FFB86C; }
-.editor__code .tok-num { color: #BD93F9; }
-.editor__code .tok-str { color: #F1FA8C; }
-.editor__code .tok-op { color: #FF79C6; }
+.editor__code .tok-kw { color: #F92672; font-weight: 600; }
+.editor__code .tok-type { color: #66D9EF; font-weight: 500; }
+.editor__code .tok-fn { color: #A6E22E; }
+.editor__code .tok-param { color: #FD971F; }
+.editor__code .tok-num { color: #AE81FF; }
+.editor__code .tok-str { color: #E6DB74; }
+.editor__code .tok-op { color: #F92672; }
 
 .editor__cursor {
     display: inline-block;

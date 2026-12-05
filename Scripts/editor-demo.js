@@ -111,7 +111,7 @@
         var replay = root.querySelector('[data-role="replay"]');
         var langButtons = root.querySelectorAll('.editor__lang');
 
-        var currentLang = 'python';
+        var currentLang = 'csharp';
         var timers = [];
 
         function clearTimers() {
