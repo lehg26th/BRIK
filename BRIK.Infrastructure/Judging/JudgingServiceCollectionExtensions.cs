@@ -5,7 +5,9 @@ using System.Diagnostics;
 using BRIK.Application.Judging;
 using BRIK.Infrastructure.Judging.Profiles;
 using BRIK.Infrastructure.Judging.Sandbox;
+using BRIK.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace BRIK.Infrastructure.Judging
 {
@@ -30,7 +32,7 @@ namespace BRIK.Infrastructure.Judging
             "set Judge:AllowDemoMode to true in App.config instead.";
 
         /// <summary>
-        /// Reads Judge:Root/Slots/CompileTimeoutMs/ExecOverheadMs and Judge:RunnerUser/RunnerPassword.
+        /// Reads Judge:Root/Slots/CompileTimeoutMs/ExecOverheadMs/PollIntervalMs and Judge:RunnerUser/RunnerPassword.
         /// Fail-closed: without both runner credentials this throws, unless Judge:AllowDemoMode is "true";
         /// then it runs in DEMO MODE and writes a Trace warning (the worker should also print
         /// a banner, see <see cref="IsDemoMode"/>). When credentials exist the flag is ignored.
@@ -43,6 +45,7 @@ namespace BRIK.Infrastructure.Judging
             if (appSettings == null) throw new ArgumentNullException("appSettings");
 
             var options = JudgeOptions.FromAppSettings(appSettings);
+            var workerOptions = JudgeWorkerOptions.FromAppSettings(appSettings);
             var credentials = RunnerCredentials.FromAppSettings(appSettings);
             if (credentials == null)
             {
@@ -52,6 +55,7 @@ namespace BRIK.Infrastructure.Judging
                 Trace.TraceWarning(DemoModeWarning);
             }
 
+            services.AddSingleton(workerOptions);
             return services.AddJudging(options, credentials);
         }
 
@@ -90,11 +94,17 @@ namespace BRIK.Infrastructure.Judging
 
             services.AddSingleton(options);
             services.AddSingleton(new ProcessRunner(credentials));
-            services.AddSingleton(new SlotPool(options.SlotCount));
+            var slotPool = new SlotPool(options.SlotCount);
+            services.AddSingleton(slotPool);
+            services.AddSingleton<IJudgeCapacity>(slotPool);   // same instance: the loop sees quarantined slots
             services.AddSingleton<ILanguageProfile, PythonProfile>();
             services.AddSingleton<ILanguageProfile, CSharpProfile>();
             services.AddSingleton<LanguageProfileFactory>();
             services.AddSingleton<ICodeRunner, LocalProcessCodeRunner>();
+
+            // Worker-only queue (F-24/F-31): never registered by AddInfrastructure, so the web cannot claim jobs.
+            services.AddScoped<IJudgeQueue, EfJudgeQueue>();
+            services.TryAddSingleton(new JudgeWorkerOptions(JudgeWorkerOptions.DefaultPollIntervalMs));
             return services;
         }
     }

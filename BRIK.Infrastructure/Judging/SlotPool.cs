@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using BRIK.Application.Judging;
 
 namespace BRIK.Infrastructure.Judging
 {
@@ -14,8 +15,9 @@ namespace BRIK.Infrastructure.Judging
     /// <see cref="Quarantine">quarantined</see>: it is never handed out again until the worker restarts,
     /// so one poisoned slot cannot stop judging. When every slot is quarantined, renting fails fast.
     /// </para>
+    /// <para>Also exposed as <see cref="IJudgeCapacity"/> (same singleton) so the worker loop sizes its claims on it.</para>
     /// </summary>
-    internal sealed class SlotPool
+    internal sealed class SlotPool : IJudgeCapacity
     {
         internal const string NoHealthySlotMessage =
             "No healthy judge slot: every slot is quarantined because it could not be cleaned. " +
