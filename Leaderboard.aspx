@@ -55,7 +55,7 @@
                     <a id="lnkMyRankQuick" runat="server" class="pl-icon-btn pl-icon-btn--accent" data-lb-jump="true" title="Đến hạng của tôi" aria-label="Đến hạng của tôi">
                         <i data-lucide="crosshair" class="pl-icon-btn__icon" aria-hidden="true"></i>
                     </a>
-                    <a href="~/Leaderboard.aspx" runat="server" class="pl-icon-btn" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">
+                    <a href="~/Leaderboard.aspx" runat="server" class="pl-icon-btn" data-lb-refresh="true" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">
                         <i data-lucide="rotate-ccw" class="pl-icon-btn__icon" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -113,8 +113,8 @@
                             <i data-lucide="<%: HasActiveFilter ? "search-x" : "trophy" %>" class="empty-state__icon" aria-hidden="true"></i>
                             <p class="empty-state__title"><%: HasActiveFilter ? "Không tìm thấy người dùng phù hợp" : "Chưa có dữ liệu xếp hạng." %></p>
                             <p class="empty-state__desc"><%: HasActiveFilter ? "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc hiện tại." : "Bảng xếp hạng sẽ cập nhật khi có thành viên hoàn thành bài tập." %></p>
-                            <div class="empty-state__action">
-                                <a href="<%: ResolveUrl(HasActiveFilter ? "~/Leaderboard.aspx" : "~/Problems/") %>" class="btn btn-primary btn--sm"><%: HasActiveFilter ? "Xóa bộ lọc" : "Giải bài tập" %></a>
+                            <div class="<%: HasActiveFilter ? "d-none" : "empty-state__action" %>">
+                                <a href="<%: ResolveUrl("~/Problems/") %>" class="btn btn-primary btn--sm">Giải bài tập</a>
                             </div>
                         </div>
                     </EmptyDataTemplate>
@@ -299,6 +299,51 @@
             });
 
             window.addEventListener('hashchange', highlightRankHash);
+
+            var REFRESH_KEY = 'brik-lb-refresh-toast';
+            var REFRESH_MAX_AGE_MS = 15000;
+
+            function showPendingRefreshToast() {
+                var raw;
+                try {
+                    raw = window.sessionStorage.getItem(REFRESH_KEY);
+                    if (raw) {
+                        window.sessionStorage.removeItem(REFRESH_KEY);
+                    }
+                } catch (e) {
+                    return;
+                }
+                if (!raw || !window.BRIK || typeof window.BRIK.toast !== 'function') {
+                    return;
+                }
+                var at = parseInt(raw, 10);
+                if (!isNaN(at) && (Date.now() - at) <= REFRESH_MAX_AGE_MS) {
+                    window.BRIK.toast('Đã làm mới bảng xếp hạng.', 'success');
+                }
+            }
+
+            if (window.BRIK && typeof window.BRIK.onReady === 'function') {
+                window.BRIK.onReady(showPendingRefreshToast);
+            } else {
+                document.addEventListener('DOMContentLoaded', showPendingRefreshToast);
+            }
+
+            document.addEventListener('click', function (event) {
+                var link = event.target && event.target.closest ? event.target.closest('[data-lb-refresh="true"]') : null;
+                if (!link) {
+                    return;
+                }
+                try {
+                    window.sessionStorage.setItem(REFRESH_KEY, String(Date.now()));
+                } catch (e) {
+                }
+            });
+
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted && window.BRIK && typeof window.BRIK.dismissToasts === 'function') {
+                    window.BRIK.dismissToasts();
+                }
+            });
         })();
     </script>
 </asp:Content>
