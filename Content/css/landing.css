@@ -178,14 +178,19 @@ html.brik-landing body {
 }
 
 .brik-landing .back-to-top {
-    border-color: rgba(255, 255, 255, 0.12);
-    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+    background-color: #1C1F24;
     color: var(--color-dark-text-soft);
 }
 
 .brik-landing .back-to-top.is-visible:hover {
-    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.16);
+    background-color: #262A31;
     color: var(--color-white);
+}
+
+.brik-landing .back-to-top.is-visible:active {
+    background-color: #2F343D;
 }
 
 .brik-landing .app-main {

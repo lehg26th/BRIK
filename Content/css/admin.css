@@ -392,8 +392,9 @@ a.adm-nav-link:not(.is-active):hover svg {
     transition: color 0.15s ease;
 }
 
-.adm-breadcrumb a:hover {
-    color: var(--adm-text-primary);
+.adm-breadcrumb a:hover,
+.adm-breadcrumb a:focus-visible {
+    color: var(--adm-primary);
 }
 
 .adm-breadcrumb__sep {

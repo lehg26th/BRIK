@@ -33,10 +33,10 @@
 
 .brik-breadcrumb__list a:hover,
 .brik-breadcrumb__list a:focus-visible {
-    color: var(--color-text-primary);
+    color: var(--color-action-primary);
 }
 
 .brik-breadcrumb__list [aria-current="page"] {
-    color: var(--color-text-primary);
+    color: var(--color-text-secondary);
     font-weight: 500;
 }
