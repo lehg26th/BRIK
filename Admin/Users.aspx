@@ -204,9 +204,6 @@
             </button>
 
             <div class="adm-templock-modal__header">
-                <div class="adm-templock-modal__icon" aria-hidden="true">
-                    <i data-lucide="clock"></i>
-                </div>
                 <h2 id="admTempLockTitle" class="adm-templock-modal__title">Tạm khóa tài khoản</h2>
                 <p id="admTempLockDesc" class="adm-templock-modal__sub">
                     Chọn thời hạn tạm khóa cho <strong id="admTempLockTarget"></strong>. Tài khoản sẽ tự động mở khóa khi hết thời hạn đã chọn.
@@ -226,7 +223,7 @@
                         CssClass="adm-templock-options"
                         aria-labelledby="admTempLockDurationLabel">
                         <asp:ListItem Value="60" Text="1 giờ" />
-                        <asp:ListItem Value="1440" Text="24 giờ (1 ngày)" Selected="True" />
+                        <asp:ListItem Value="1440" Text="24 giờ" Selected="True" />
                         <asp:ListItem Value="10080" Text="7 ngày" />
                         <asp:ListItem Value="43200" Text="30 ngày" />
                     </asp:RadioButtonList>
@@ -234,10 +231,7 @@
             </div>
 
             <div class="adm-templock-modal__actions">
-                <button type="button" class="adm-btn-secondary" data-adm-templock-close="true">
-                    <i data-lucide="x" aria-hidden="true"></i>
-                    <span>Hủy</span>
-                </button>
+                <button type="button" class="adm-btn-secondary" data-adm-templock-close="true">Hủy</button>
                 <brik:SubmitButton
                     ID="btnConfirmTempLock"
                     runat="server"

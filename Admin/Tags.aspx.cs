@@ -67,6 +67,17 @@ namespace BRIK.Admin
         protected void Page_PreRender(object sender, EventArgs e)
         {
             ValidationDisplay.DisableNativeValidation(Page);
+        }
+
+        protected void Page_PreRenderComplete(object sender, EventArgs e)
+        {
+            if (Response.IsRequestBeingRedirected)
+            {
+                return;
+            }
+
+            // Registered async tasks (BeginEditAsync, SaveTagAsync, DeleteTagAsync) run after PreRender
+            // and before PreRenderComplete, so mode labels/icons and async field errors must be applied here.
             ValidationDisplay.HighlightInvalidInputs(Page);
 
             if (lblNameError.Visible)
