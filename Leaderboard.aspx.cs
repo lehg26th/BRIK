@@ -6,11 +6,13 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.ModelBinding;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Common;
 using BRIK.Application.Leaderboard;
+using BRIK.Domain.Enums;
 
 namespace BRIK
 {
@@ -38,6 +40,39 @@ namespace BRIK
 
         protected int TotalRankedCount { get; private set; }
 
+        protected bool HasActiveFilter
+        {
+            get
+            {
+                return !string.IsNullOrEmpty(ActiveSearch)
+                    || !string.IsNullOrEmpty(ActiveDifficulty)
+                    || !string.IsNullOrEmpty(ActiveSort);
+            }
+        }
+
+        private string ActiveSearch
+        {
+            get
+            {
+                string raw = Request.QueryString["q"];
+                return string.IsNullOrWhiteSpace(raw) ? string.Empty : raw.Trim();
+            }
+        }
+
+        private string ActiveDifficulty
+        {
+            get
+            {
+                Difficulty? parsed = ParseDifficultyFilter(Request.QueryString["diff"]);
+                return parsed.HasValue ? parsed.Value.ToString() : string.Empty;
+            }
+        }
+
+        private string ActiveSort
+        {
+            get { return NormalizeSortKey(Request.QueryString["sort"]); }
+        }
+
         private int ActivePageSize
         {
             get { return ParsePageSize(Request.QueryString["size"]); }
@@ -52,7 +87,11 @@ namespace BRIK
             if (!IsPostBack)
             {
                 ddlPageSize.SelectedValue = ActivePageSize.ToString(CultureInfo.InvariantCulture);
-                RegisterAsyncTask(new PageAsyncTask(LoadCurrentUserRankAsync));
+                txtSearch.Text = ActiveSearch;
+                ddlDifficulty.SelectedValue = ActiveDifficulty;
+                ddlSort.SelectedValue = ActiveSort;
+
+                RegisterAsyncTask(new PageAsyncTask(LoadSidebarAsync));
             }
         }
 
@@ -94,9 +133,12 @@ namespace BRIK
         }
 
         /// <summary>
-        /// Model Binding SelectMethod: reads paging parameters from DataPager (F-34).
+        /// Model Binding SelectMethod: reads filter/sort parameters from query string and paging from DataPager (F-34).
         /// </summary>
         public IEnumerable<LeaderboardEntryDto> GetLeaderboard(
+            [QueryString("q")] string search,
+            [QueryString("diff")] string rawDifficulty,
+            [QueryString("sort")] string rawSort,
             int startRowIndex,
             int maximumRows,
             out int totalRowCount)
@@ -108,19 +150,30 @@ namespace BRIK
                 return Array.Empty<LeaderboardEntryDto>();
             }
 
+            var filter = new LeaderboardFilterOptions
+            {
+                Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+                DifficultyFilter = ParseDifficultyFilter(rawDifficulty),
+                Sort = ParseSort(rawSort)
+            };
+
             int safeTake = Math.Min(Math.Max(maximumRows, 1), LeaderboardQueries.MaxPageSize);
-            PagedResult<LeaderboardEntryDto> page = _leaderboard.GetPage(startRowIndex, safeTake);
+            PagedResult<LeaderboardEntryDto> page = _leaderboard.GetPage(filter, startRowIndex, safeTake);
 
             TotalRankedCount = page.Total;
             totalRowCount = page.Total;
             return page.Items;
         }
 
+        protected void Filter_Click(object sender, EventArgs e)
+        {
+            RedirectWithFilters(txtSearch.Text, ddlDifficulty.SelectedValue, ddlSort.SelectedValue, ActivePageSize);
+        }
+
         protected void ddlPageSize_SelectedIndexChanged(object sender, EventArgs e)
         {
             int nextSize = ParsePageSize(ddlPageSize.SelectedValue);
-            Response.Redirect(BuildPageUrl(1, nextSize), false);
-            Context.ApplicationInstance.CompleteRequest();
+            RedirectWithFilters(txtSearch.Text, ddlDifficulty.SelectedValue, ddlSort.SelectedValue, nextSize);
         }
 
         protected string RowCssClass(int userId)
@@ -133,62 +186,116 @@ namespace BRIK
             return "lb-row";
         }
 
-        protected string RenderRankCell(int rank)
+        protected static string GetRankCssClass(int rank)
         {
-            if (rank >= 1 && rank <= 3)
-            {
-                return string.Format(
-                    CultureInfo.InvariantCulture,
-                    "<span class=\"lb-medal lb-medal--{0}\" aria-label=\"Hạng {0}\">{0}</span>",
-                    rank);
-            }
-
-            return string.Format(
-                CultureInfo.InvariantCulture,
-                "<span class=\"lb-rank-num\">{0}</span>",
-                rank);
+            if (rank == 1) return "lb-rank-num lb-rank-num--1";
+            if (rank == 2) return "lb-rank-num lb-rank-num--2";
+            if (rank == 3) return "lb-rank-num lb-rank-num--3";
+            return "lb-rank-num";
         }
 
-        private async Task LoadCurrentUserRankAsync(CancellationToken cancellationToken)
+        protected static string GetAvatarInitial(string userName)
         {
-            UserRankSummaryDto summary = await _leaderboard.GetCurrentUserRankAsync(cancellationToken);
-            if (summary == null)
+            if (string.IsNullOrWhiteSpace(userName))
             {
-                pnlMyRank.Visible = false;
+                return "U";
+            }
+
+            return userName.Trim().Substring(0, 1).ToUpperInvariant();
+        }
+
+        private async Task LoadSidebarAsync(CancellationToken cancellationToken)
+        {
+            LeaderboardCommunityStatsDto stats = await _leaderboard.GetCommunityStatsAsync(cancellationToken);
+            if (stats != null)
+            {
+                litStatRankedUsers.Text = stats.RankedUsers.ToString("N0", CultureInfo.CurrentCulture);
+                litStatSubmissions.Text = stats.JudgedSubmissions.ToString("N0", CultureInfo.CurrentCulture);
+                litStatTotalProblems.Text = stats.PublishedProblems.ToString("N0", CultureInfo.CurrentCulture);
+            }
+
+            if (!_currentUser.IsAuthenticated)
+            {
+                phMyRankAuth.Visible = false;
+                phMyRankGuest.Visible = true;
+                lnkMyRankQuick.HRef = ResolveUrl("~/Account/Login.aspx?ReturnUrl=" + Uri.EscapeDataString("~/Leaderboard.aspx"));
+                lnkMyRankQuick.Attributes["data-auth-modal"] = "login";
                 return;
             }
 
-            pnlMyRank.Visible = true;
+            phMyRankAuth.Visible = true;
+            phMyRankGuest.Visible = false;
+
+            string currentUserName = _currentUser.UserName ?? "user";
+            litMyAvatarInitial.Text = GetAvatarInitial(currentUserName);
+            litMyName.Text = currentUserName;
+
+            UserRankSummaryDto summary = await _leaderboard.GetCurrentUserRankAsync(cancellationToken);
+            if (summary == null)
+            {
+                litMyRole.Text = _currentUser.IsAdmin ? "Quản trị viên (không xếp hạng)" : "Chưa xếp hạng";
+                litMyRank.Text = "--";
+                litMyPoints.Text = "--";
+                litMySolved.Text = "--";
+                if (_currentUser.IsAdmin)
+                {
+                    lnkMyRankCta.HRef = ResolveUrl("~/Admin/");
+                    lnkMyRankCta.InnerText = "Về trang quản trị";
+                }
+                else
+                {
+                    lnkMyRankCta.HRef = ResolveUrl("~/Problems/");
+                    lnkMyRankCta.InnerText = "Giải thêm bài";
+                }
+
+                lnkMyRankQuick.HRef = "#";
+                lnkMyRankQuick.Attributes["data-lb-unranked"] = "true";
+                return;
+            }
+
+            litMyRole.Text = "Thành viên";
             litMyRank.Text = "#" + summary.Rank.ToString(CultureInfo.InvariantCulture);
-            litMySummary.Text = FormatUserRankSummary(summary);
+            litMyPoints.Text = summary.TotalPoints.ToString("N0", CultureInfo.CurrentCulture);
+            litMySolved.Text = (summary.EasyCount + summary.MediumCount + summary.HardCount).ToString("N0", CultureInfo.CurrentCulture);
+            lnkMyRankCta.HRef = ResolveUrl("~/Problems/");
+            lnkMyRankCta.InnerText = "Giải thêm bài";
 
             int pageSize = ActivePageSize;
             int targetPage = ((summary.Rank - 1) / pageSize) + 1;
-            lnkJumpToMyRank.HRef = BuildPageUrl(targetPage, pageSize) + "#rank-" + summary.Rank.ToString(CultureInfo.InvariantCulture);
+            lnkMyRankQuick.HRef = BuildPageUrl(targetPage, pageSize, string.Empty, string.Empty, string.Empty)
+                + "#rank-" + summary.Rank.ToString(CultureInfo.InvariantCulture);
         }
 
-        private static string FormatUserRankSummary(UserRankSummaryDto summary)
+        private void RedirectWithFilters(string search, string rawDifficulty, string rawSort, int pageSize)
         {
-            var breakdown = new List<string>();
-            if (summary.EasyCount > 0) breakdown.Add(summary.EasyCount.ToString(CultureInfo.InvariantCulture) + " Easy");
-            if (summary.MediumCount > 0) breakdown.Add(summary.MediumCount.ToString(CultureInfo.InvariantCulture) + " Medium");
-            if (summary.HardCount > 0) breakdown.Add(summary.HardCount.ToString(CultureInfo.InvariantCulture) + " Hard");
+            Difficulty? diff = ParseDifficultyFilter(rawDifficulty);
+            string diffParam = diff.HasValue ? diff.Value.ToString() : string.Empty;
+            string sortParam = NormalizeSortKey(rawSort);
+            string trimmedSearch = string.IsNullOrWhiteSpace(search) ? string.Empty : search.Trim();
 
-            string detail = breakdown.Count > 0
-                ? string.Join(", ", breakdown)
-                : "0 bài đã giải";
-
-            return string.Format(
-                CultureInfo.CurrentCulture,
-                "{0} · {1} điểm · {2}",
-                summary.UserName,
-                summary.TotalPoints,
-                detail);
+            string url = BuildPageUrl(1, pageSize, trimmedSearch, diffParam, sortParam);
+            Response.Redirect(url, false);
+            Context.ApplicationInstance.CompleteRequest();
         }
 
-        private string BuildPageUrl(int pageNumber, int pageSize)
+        private string BuildPageUrl(int pageNumber, int pageSize, string search, string difficulty, string sort)
         {
             var queryParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                queryParts.Add("q=" + Uri.EscapeDataString(search.Trim()));
+            }
+
+            if (!string.IsNullOrWhiteSpace(difficulty))
+            {
+                queryParts.Add("diff=" + Uri.EscapeDataString(difficulty));
+            }
+
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                queryParts.Add("sort=" + Uri.EscapeDataString(sort));
+            }
+
             if (pageSize != LeaderboardQueries.DefaultPageSize && Array.IndexOf(AllowedPageSizes, pageSize) >= 0)
             {
                 queryParts.Add("size=" + pageSize.ToString(CultureInfo.InvariantCulture));
@@ -212,11 +319,14 @@ namespace BRIK
         {
             var sb = new StringBuilder();
             int pageSize = ActivePageSize;
+            string search = ActiveSearch;
+            string difficulty = ActiveDifficulty;
+            string sort = ActiveSort;
 
             if (currentPage > 1)
             {
                 sb.Append("<a class=\"pg__nav\" href=\"")
-                  .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(currentPage - 1, pageSize)))
+                  .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(currentPage - 1, pageSize, search, difficulty, sort)))
                   .Append("\" aria-label=\"Trang trước\">")
                   .Append(ChevronLeftSvg)
                   .Append("<span class=\"pg__nav-text\">Trước</span></a>");
@@ -250,7 +360,7 @@ namespace BRIK
                 else
                 {
                     sb.Append("<a class=\"pg__num\" href=\"")
-                      .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(pageNumber, pageSize)))
+                      .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(pageNumber, pageSize, search, difficulty, sort)))
                       .Append("\" aria-label=\"Trang ")
                       .Append(label)
                       .Append("\">")
@@ -262,7 +372,7 @@ namespace BRIK
             if (currentPage < totalPages)
             {
                 sb.Append("<a class=\"pg__nav\" href=\"")
-                  .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(currentPage + 1, pageSize)))
+                  .Append(HttpUtility.HtmlAttributeEncode(BuildPageUrl(currentPage + 1, pageSize, search, difficulty, sort)))
                   .Append("\" aria-label=\"Trang sau\"><span class=\"pg__nav-text\">Sau</span>")
                   .Append(ChevronRightSvg)
                   .Append("</a>");
@@ -325,6 +435,53 @@ namespace BRIK
             }
 
             return null;
+        }
+
+        private static Difficulty? ParseDifficultyFilter(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return null;
+            }
+
+            Difficulty parsed;
+            if (Enum.TryParse(raw.Trim(), true, out parsed) && Enum.IsDefined(typeof(Difficulty), parsed))
+            {
+                return parsed;
+            }
+
+            return null;
+        }
+
+        private static string NormalizeSortKey(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return string.Empty;
+            }
+
+            string normalized = raw.Trim().ToLowerInvariant();
+            if (normalized == "points" || normalized == "solved" || normalized == "hard")
+            {
+                return normalized;
+            }
+
+            return string.Empty;
+        }
+
+        private static LeaderboardSort ParseSort(string raw)
+        {
+            switch (NormalizeSortKey(raw))
+            {
+                case "points":
+                    return LeaderboardSort.PointsDesc;
+                case "solved":
+                    return LeaderboardSort.SolvedDesc;
+                case "hard":
+                    return LeaderboardSort.HardDesc;
+                default:
+                    return LeaderboardSort.Rank;
+            }
         }
 
         private static int ParsePageSize(string raw)
