@@ -274,6 +274,30 @@
                     row.classList.remove('lb-row--highlight');
                     highlightTimer = null;
                 }, 3500);
+
+                showFoundRankToast(rankNum);
+            }
+
+            function showFoundRankToast(rankNum) {
+                var pageNum = 1;
+                if (typeof window.URLSearchParams === 'function') {
+                    var parsed = parseInt(new window.URLSearchParams(window.location.search).get('page') || '1', 10);
+                    if (!isNaN(parsed) && parsed > 0) {
+                        pageNum = parsed;
+                    }
+                }
+
+                var msg = 'Vị trí của bạn: Hạng #' + rankNum + ' (trang ' + pageNum + ').';
+                var fire = function () {
+                    if (window.BRIK && typeof window.BRIK.toast === 'function') {
+                        window.BRIK.toast(msg, 'success');
+                    }
+                };
+                if (window.BRIK && typeof window.BRIK.toast === 'function') {
+                    fire();
+                } else if (window.BRIK && typeof window.BRIK.onReady === 'function') {
+                    window.BRIK.onReady(fire);
+                }
             }
 
             function getRequestedHighlightRank() {
