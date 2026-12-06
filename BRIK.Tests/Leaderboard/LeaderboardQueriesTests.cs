@@ -64,15 +64,62 @@ namespace BRIK.Tests.Leaderboard
             Assert.Equal(4, result.TotalPoints);
         }
 
+        [Fact]
+        public void GetPage_WithFilter_PassesFilterAndClampsPaging()
+        {
+            var store = new StubLeaderboardReadStore();
+            var user = new StubCurrentUser(null);
+            var queries = new LeaderboardQueries(store, user);
+            var filter = new LeaderboardFilterOptions
+            {
+                Search = "alice",
+                DifficultyFilter = Difficulty.Hard,
+                Sort = LeaderboardSort.SolvedDesc
+            };
+
+            queries.GetPage(filter, -10, 500);
+
+            Assert.Same(filter, store.LastFilter);
+            Assert.Equal(0, store.LastSkip);
+            Assert.Equal(LeaderboardQueries.MaxPageSize, store.LastTake);
+        }
+
+        [Fact]
+        public async Task GetCommunityStatsAsync_DelegatesToReadStore()
+        {
+            var expected = new LeaderboardCommunityStatsDto
+            {
+                RankedUsers = 12,
+                JudgedSubmissions = 99,
+                PublishedProblems = 30
+            };
+            var store = new StubLeaderboardReadStore { CommunityStatsToReturn = expected };
+            var queries = new LeaderboardQueries(store, new StubCurrentUser(null));
+
+            LeaderboardCommunityStatsDto result = await queries.GetCommunityStatsAsync(CancellationToken.None);
+
+            Assert.Same(expected, result);
+        }
+
         private sealed class StubLeaderboardReadStore : ILeaderboardReadStore
         {
+            public LeaderboardFilterOptions LastFilter { get; private set; }
             public int LastSkip { get; private set; }
             public int LastTake { get; private set; }
             public int? LastUserId { get; private set; }
             public UserRankSummaryDto UserRankToReturn { get; set; }
+            public LeaderboardCommunityStatsDto CommunityStatsToReturn { get; set; }
 
             public PagedResult<LeaderboardEntryDto> GetPage(int skip, int take)
             {
+                LastSkip = skip;
+                LastTake = take;
+                return new PagedResult<LeaderboardEntryDto>(Array.Empty<LeaderboardEntryDto>(), 0);
+            }
+
+            public PagedResult<LeaderboardEntryDto> GetPage(LeaderboardFilterOptions filter, int skip, int take)
+            {
+                LastFilter = filter;
                 LastSkip = skip;
                 LastTake = take;
                 return new PagedResult<LeaderboardEntryDto>(Array.Empty<LeaderboardEntryDto>(), 0);
@@ -82,6 +129,11 @@ namespace BRIK.Tests.Leaderboard
             {
                 LastUserId = userId;
                 return Task.FromResult(UserRankToReturn);
+            }
+
+            public Task<LeaderboardCommunityStatsDto> GetCommunityStatsAsync(CancellationToken cancellationToken)
+            {
+                return Task.FromResult(CommunityStatsToReturn ?? new LeaderboardCommunityStatsDto());
             }
         }
 

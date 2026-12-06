@@ -27,6 +27,11 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
         public PagedResult<LeaderboardEntryDto> GetPage(int skip, int take)
         {
+            return GetPage(null, skip, take);
+        }
+
+        public PagedResult<LeaderboardEntryDto> GetPage(LeaderboardFilterOptions filter, int skip, int take)
+        {
             List<LeaderboardUserSeed> users = BuildActiveUsersQuery().ToList();
 
             if (users.Count == 0)
@@ -36,13 +41,39 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
             List<LeaderboardAcceptedProblemSeed> accepted = BuildAcceptedQuery().ToList();
             IReadOnlyList<LeaderboardEntryDto> rankings = LeaderboardRanker.BuildRankings(users, accepted);
+            IReadOnlyList<LeaderboardEntryDto> filtered = LeaderboardRanker.FilterAndSort(rankings, filter);
 
-            List<LeaderboardEntryDto> pageItems = rankings
+            List<LeaderboardEntryDto> pageItems = filtered
                 .Skip(skip)
                 .Take(take)
                 .ToList();
 
-            return new PagedResult<LeaderboardEntryDto>(pageItems, rankings.Count);
+            return new PagedResult<LeaderboardEntryDto>(pageItems, filtered.Count);
+        }
+
+        public async Task<LeaderboardCommunityStatsDto> GetCommunityStatsAsync(CancellationToken cancellationToken)
+        {
+            int rankedUsers = await _db.Users
+                .AsNoTracking()
+                .CountAsync(u => !u.IsLocked && u.Role == Role.User, cancellationToken)
+                .ConfigureAwait(false);
+
+            int judgedSubmissions = await _db.Submissions
+                .AsNoTracking()
+                .CountAsync(s => s.Kind == SubmissionKind.Submit && s.Status == SubmissionStatus.Completed, cancellationToken)
+                .ConfigureAwait(false);
+
+            int publishedProblems = await _db.Problems
+                .AsNoTracking()
+                .CountAsync(p => p.Status == ProblemStatus.Published, cancellationToken)
+                .ConfigureAwait(false);
+
+            return new LeaderboardCommunityStatsDto
+            {
+                RankedUsers = rankedUsers,
+                JudgedSubmissions = judgedSubmissions,
+                PublishedProblems = publishedProblems
+            };
         }
 
         public async Task<UserRankSummaryDto> GetUserRankAsync(int userId, CancellationToken cancellationToken)

@@ -11,10 +11,12 @@ namespace BRIK
 {
     public partial class Leaderboard
     {
-        protected global::System.Web.UI.WebControls.Panel pnlMyRank;
-        protected global::System.Web.UI.WebControls.Literal litMyRank;
-        protected global::System.Web.UI.WebControls.Literal litMySummary;
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkJumpToMyRank;
+        protected global::System.Web.UI.WebControls.Panel pnlFilter;
+        protected global::System.Web.UI.WebControls.TextBox txtSearch;
+        protected global::System.Web.UI.WebControls.Button btnFilter;
+        protected global::System.Web.UI.WebControls.DropDownList ddlDifficulty;
+        protected global::System.Web.UI.WebControls.DropDownList ddlSort;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkMyRankQuick;
         protected global::System.Web.UI.WebControls.ListView lvLeaderboard;
         protected global::System.Web.UI.WebControls.PlaceHolder phPager;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divPager;
@@ -23,5 +25,17 @@ namespace BRIK
         protected global::System.Web.UI.WebControls.DropDownList ddlPageSize;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divPagerButtons;
         protected global::System.Web.UI.WebControls.DataPager pager;
+        protected global::System.Web.UI.WebControls.PlaceHolder phMyRankAuth;
+        protected global::System.Web.UI.WebControls.Literal litMyAvatarInitial;
+        protected global::System.Web.UI.WebControls.Literal litMyName;
+        protected global::System.Web.UI.WebControls.Literal litMyRole;
+        protected global::System.Web.UI.WebControls.Literal litMyRank;
+        protected global::System.Web.UI.WebControls.Literal litMyPoints;
+        protected global::System.Web.UI.WebControls.Literal litMySolved;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkMyRankCta;
+        protected global::System.Web.UI.WebControls.PlaceHolder phMyRankGuest;
+        protected global::System.Web.UI.WebControls.Literal litStatRankedUsers;
+        protected global::System.Web.UI.WebControls.Literal litStatSubmissions;
+        protected global::System.Web.UI.WebControls.Literal litStatTotalProblems;
     }
 }

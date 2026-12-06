@@ -28,10 +28,20 @@ namespace BRIK.Application.Leaderboard
 
         public PagedResult<LeaderboardEntryDto> GetPage(int skip, int take)
         {
-            int safeSkip = skip < 0 ? 0 : skip;
-            int safeTake = take <= 0 ? DefaultPageSize : Math.Min(take, MaxPageSize);
+            int safeSkip;
+            int safeTake;
+            NormalizePaging(skip, take, out safeSkip, out safeTake);
 
             return _readStore.GetPage(safeSkip, safeTake);
+        }
+
+        public PagedResult<LeaderboardEntryDto> GetPage(LeaderboardFilterOptions filter, int skip, int take)
+        {
+            int safeSkip;
+            int safeTake;
+            NormalizePaging(skip, take, out safeSkip, out safeTake);
+
+            return _readStore.GetPage(filter, safeSkip, safeTake);
         }
 
         public Task<UserRankSummaryDto> GetCurrentUserRankAsync(CancellationToken cancellationToken)
@@ -42,6 +52,17 @@ namespace BRIK.Application.Leaderboard
             }
 
             return _readStore.GetUserRankAsync(_currentUser.UserId.Value, cancellationToken);
+        }
+
+        public Task<LeaderboardCommunityStatsDto> GetCommunityStatsAsync(CancellationToken cancellationToken)
+        {
+            return _readStore.GetCommunityStatsAsync(cancellationToken);
+        }
+
+        private static void NormalizePaging(int skip, int take, out int safeSkip, out int safeTake)
+        {
+            safeSkip = skip < 0 ? 0 : skip;
+            safeTake = take <= 0 ? DefaultPageSize : Math.Min(take, MaxPageSize);
         }
     }
 }

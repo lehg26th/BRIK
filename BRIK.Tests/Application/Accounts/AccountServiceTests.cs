@@ -635,6 +635,11 @@ namespace BRIK.Tests.Application.Accounts
                 return Task.FromResult(exists);
             }
 
+            public Task<int> CountActiveAdminsAsync(DateTime nowUtc, CancellationToken cancellationToken)
+            {
+                return Task.FromResult(Items.Count(u => u.Role == Role.Admin && u.CanSignIn(nowUtc)));
+            }
+
             public void Add(User user)
             {
                 Items.Add(user);

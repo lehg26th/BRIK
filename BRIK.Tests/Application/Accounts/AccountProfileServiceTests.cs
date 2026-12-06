@@ -356,6 +356,10 @@ namespace BRIK.Tests.Application.Accounts
             }
             public Task<bool> ExistsByUserNameAsync(string userName, CancellationToken cancellationToken) { return Task.FromResult(false); }
             public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken) { return Task.FromResult(false); }
+            public Task<int> CountActiveAdminsAsync(DateTime nowUtc, CancellationToken cancellationToken)
+            {
+                return Task.FromResult(_byId.Values.Count(u => u.Role == Role.Admin && u.CanSignIn(nowUtc)));
+            }
             public void Add(User user) { _byId[_byId.Count + 1] = user; }
         }
     }
