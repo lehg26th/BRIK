@@ -34,6 +34,7 @@ namespace BRIK.Infrastructure
             services.AddScoped<ICommentRepository, CommentRepository>();
             services.AddScoped<IStatsReadStore, EfStatsReadStore>();
             services.AddScoped<IAccountProfileReadStore, EfAccountProfileReadStore>();
+            services.AddScoped<IAdminOverviewReadStore, EfAdminOverviewReadStore>();
             services.AddScoped<IAdminProblemReadStore, EfAdminProblemReadStore>();
             services.AddScoped<IAdminTestCaseReadStore, EfAdminTestCaseReadStore>();
             services.AddScoped<IAdminUserReadStore, EfAdminUserReadStore>();

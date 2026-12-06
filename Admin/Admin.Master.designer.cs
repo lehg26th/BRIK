@@ -12,6 +12,7 @@ namespace BRIK.Admin
     public partial class AdminMaster
     {
         protected global::System.Web.UI.WebControls.ContentPlaceHolder AdminHead;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavOverview;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavProblems;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavTestCases;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNavTags;

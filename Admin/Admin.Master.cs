@@ -66,14 +66,16 @@ namespace BRIK.Admin
         protected void Page_PreRender(object sender, EventArgs e)
         {
             string path = Request.AppRelativeCurrentExecutionFilePath ?? string.Empty;
+            bool isOverviewSection = path.Equals("~/Admin/", StringComparison.OrdinalIgnoreCase)
+                || path.Equals("~/Admin", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("~/Admin/Default", StringComparison.OrdinalIgnoreCase);
             bool isProblemsSection = path.StartsWith("~/Admin/Problems", StringComparison.OrdinalIgnoreCase)
-                || path.StartsWith("~/Admin/ProblemEdit", StringComparison.OrdinalIgnoreCase)
-                || path.Equals("~/Admin/", StringComparison.OrdinalIgnoreCase)
-                || path.Equals("~/Admin/Default.aspx", StringComparison.OrdinalIgnoreCase);
+                || path.StartsWith("~/Admin/ProblemEdit", StringComparison.OrdinalIgnoreCase);
             bool isTestCasesSection = path.StartsWith("~/Admin/TestCases", StringComparison.OrdinalIgnoreCase);
             bool isTagsSection = path.StartsWith("~/Admin/Tags", StringComparison.OrdinalIgnoreCase);
             bool isUsersSection = path.StartsWith("~/Admin/Users", StringComparison.OrdinalIgnoreCase);
 
+            MarkActive(lnkNavOverview, isOverviewSection);
             MarkActive(lnkNavProblems, isProblemsSection);
             MarkActive(lnkNavTestCases, isTestCasesSection);
             MarkActive(lnkNavTags, isTagsSection);
