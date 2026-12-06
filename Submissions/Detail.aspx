@@ -14,10 +14,13 @@
         <nav class="brik-breadcrumb" aria-label="Đường dẫn">
             <ol class="brik-breadcrumb__list">
                 <li><a href="~/" runat="server">Trang chủ</a></li>
+                <asp:PlaceHolder ID="phBreadcrumbAdmin" runat="server" Visible="false">
+                    <li><a href="~/Admin/" runat="server">Admin</a></li>
+                </asp:PlaceHolder>
                 <asp:PlaceHolder ID="phBreadcrumbProfile" runat="server" Visible="false">
                     <li><a href="~/Account/Profile.aspx" runat="server">Hồ sơ cá nhân</a></li>
                 </asp:PlaceHolder>
-                <li><a id="lnkBreadcrumbHistory" runat="server" href="~/Submissions/">Lịch sử nộp bài</a></li>
+                <li><a id="lnkBreadcrumbHistory" runat="server" href="~/Submissions/"><asp:Literal ID="litBreadcrumbHistory" runat="server" Mode="Encode" Text="Lịch sử nộp bài" /></a></li>
                 <li aria-current="page">Chi tiết bài nộp</li>
             </ol>
         </nav>

@@ -392,6 +392,221 @@ namespace BRIK.Tests.Application.Admin
             Assert.Equal(0, uow.SaveCount);
         }
 
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        public async Task PublishAsync_WhenNotAdminOrUnauthenticated_ReturnsForbiddenWithoutTouchingPersistence(
+            bool isAuthenticated,
+            bool isAdmin)
+        {
+            Problem draft = CreateDraftProblemWithTests(10, 1, 1);
+            var problems = new FakeProblemRepository { ForUpdateProblem = draft };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(CreateCurrentUser(isAuthenticated, isAdmin), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Forbidden, result.Error.Type);
+            Assert.Equal(ProblemStatus.Draft, draft.Status);
+            Assert.Equal(0, problems.GetForUpdateCalls);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task PublishAsync_NonPositiveId_ReturnsNotFoundWithoutTouchingPersistence(int invalidId)
+        {
+            var problems = new FakeProblemRepository { ForUpdateProblem = CreateDraftProblemWithTests(10, 1, 1) };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(invalidId, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.NotFound, result.Error.Type);
+            Assert.Equal("Problem.NotFound", result.Error.Code);
+            Assert.Equal(0, problems.GetForUpdateCalls);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Fact]
+        public async Task PublishAsync_MissingProblem_ReturnsNotFoundWithoutSaving()
+        {
+            var problems = new FakeProblemRepository { ForUpdateProblem = null };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(77, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.NotFound, result.Error.Type);
+            Assert.Equal("Problem.NotFound", result.Error.Code);
+            Assert.Equal(1, problems.GetForUpdateCalls);
+            Assert.Equal(77, problems.LastGetForUpdateId);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(1, 0)]
+        [InlineData(0, 1)]
+        public async Task PublishAsync_DraftMissingRequiredTests_ReturnsPublishRequiresTestsWithoutSaving(
+            int sampleCount,
+            int hiddenCount)
+        {
+            Problem problem = CreateDraftProblemWithTests(10, sampleCount, hiddenCount);
+            var problems = new FakeProblemRepository { ForUpdateProblem = problem };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Validation, result.Error.Type);
+            Assert.Equal(DomainErrorCodes.ProblemPublishRequiresTests, result.Error.Code);
+            Assert.Equal(DomainErrorMessages.GetMessage(DomainErrorCodes.ProblemPublishRequiresTests), result.Error.Message);
+            Assert.Equal(ProblemStatus.Draft, problem.Status);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(1, 1)]
+        [InlineData(2, 3)]
+        public async Task PublishAsync_DraftWithSampleAndHiddenTests_PublishesAndSaves(
+            int sampleCount,
+            int hiddenCount)
+        {
+            Problem problem = CreateDraftProblemWithTests(10, sampleCount, hiddenCount);
+            var problems = new FakeProblemRepository { ForUpdateProblem = problem };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, problems.GetForUpdateCalls);
+            Assert.Equal(10, problems.LastGetForUpdateId);
+            Assert.Equal(ProblemStatus.Published, problem.Status);
+            Assert.Equal(1, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(ProblemStatus.Published)]
+        [InlineData(ProblemStatus.Archived)]
+        public async Task PublishAsync_WhenAlreadyPublishedOrArchived_ReturnsInvalidTransitionWithoutSaving(
+            ProblemStatus initialStatus)
+        {
+            Problem problem = CreateProblemInStatus(10, initialStatus);
+            var problems = new FakeProblemRepository { ForUpdateProblem = problem };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.PublishAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Validation, result.Error.Type);
+            Assert.Equal(DomainErrorCodes.ProblemInvalidTransition, result.Error.Code);
+            Assert.Equal(DomainErrorMessages.GetMessage(DomainErrorCodes.ProblemInvalidTransition), result.Error.Message);
+            Assert.Equal(initialStatus, problem.Status);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        public async Task ArchiveAsync_WhenNotAdminOrUnauthenticated_ReturnsForbiddenWithoutTouchingPersistence(
+            bool isAuthenticated,
+            bool isAdmin)
+        {
+            Problem published = CreateProblemInStatus(10, ProblemStatus.Published);
+            var problems = new FakeProblemRepository { ForUpdateProblem = published };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(CreateCurrentUser(isAuthenticated, isAdmin), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.ArchiveAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Forbidden, result.Error.Type);
+            Assert.Equal(ProblemStatus.Published, published.Status);
+            Assert.Equal(0, problems.GetForUpdateCalls);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public async Task ArchiveAsync_NonPositiveId_ReturnsNotFoundWithoutTouchingPersistence(int invalidId)
+        {
+            var problems = new FakeProblemRepository { ForUpdateProblem = CreateProblemInStatus(10, ProblemStatus.Published) };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.ArchiveAsync(invalidId, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.NotFound, result.Error.Type);
+            Assert.Equal("Problem.NotFound", result.Error.Code);
+            Assert.Equal(0, problems.GetForUpdateCalls);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Fact]
+        public async Task ArchiveAsync_MissingProblem_ReturnsNotFoundWithoutSaving()
+        {
+            var problems = new FakeProblemRepository { ForUpdateProblem = null };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.ArchiveAsync(88, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.NotFound, result.Error.Type);
+            Assert.Equal("Problem.NotFound", result.Error.Code);
+            Assert.Equal(1, problems.GetForUpdateCalls);
+            Assert.Equal(88, problems.LastGetForUpdateId);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Theory]
+        [InlineData(ProblemStatus.Draft)]
+        [InlineData(ProblemStatus.Archived)]
+        public async Task ArchiveAsync_WhenDraftOrArchived_ReturnsInvalidTransitionWithoutSaving(
+            ProblemStatus initialStatus)
+        {
+            Problem problem = CreateProblemInStatus(10, initialStatus);
+            var problems = new FakeProblemRepository { ForUpdateProblem = problem };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.ArchiveAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorType.Validation, result.Error.Type);
+            Assert.Equal(DomainErrorCodes.ProblemInvalidTransition, result.Error.Code);
+            Assert.Equal(DomainErrorMessages.GetMessage(DomainErrorCodes.ProblemInvalidTransition), result.Error.Message);
+            Assert.Equal(initialStatus, problem.Status);
+            Assert.Equal(0, uow.SaveCount);
+        }
+
+        [Fact]
+        public async Task ArchiveAsync_WhenPublished_ArchivesAndSaves()
+        {
+            Problem problem = CreateProblemInStatus(10, ProblemStatus.Published);
+            var problems = new FakeProblemRepository { ForUpdateProblem = problem };
+            var uow = new FakeUnitOfWork();
+            var service = CreateService(AdminUser(), problems, new FakeTagRepository(), uow);
+
+            Result result = await service.ArchiveAsync(10, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(1, problems.GetForUpdateCalls);
+            Assert.Equal(10, problems.LastGetForUpdateId);
+            Assert.Equal(ProblemStatus.Archived, problem.Status);
+            Assert.Equal(1, uow.SaveCount);
+        }
+
         private static SaveAdminProblemRequest ValidRequest()
         {
             return new SaveAdminProblemRequest(
@@ -405,7 +620,7 @@ namespace BRIK.Tests.Application.Admin
                 null);
         }
 
-        private static Problem CreatePublishedProblemWithTwoSumTests(int id)
+        private static Problem CreateDraftProblemWithTests(int id, int sampleCount, int hiddenCount)
         {
             var problem = Problem.Create(
                 "Two Sum",
@@ -417,10 +632,39 @@ namespace BRIK.Tests.Application.Admin
                 256,
                 DomainTestHelper.Now).WithId(id);
 
-            problem.AddTestCase("[2,7,11,15]\n9", "[0,1]", false, 1, DomainTestHelper.Now);
-            problem.AddTestCase("[3,2,4]\n6", "[1,2]", true, 2, DomainTestHelper.Now);
-            problem.Publish();
+            int order = 1;
+            for (int i = 0; i < sampleCount; i++)
+            {
+                problem.AddTestCase("[2,7,11,15]\n9", "[0,1]", false, order++, DomainTestHelper.Now);
+            }
+
+            for (int i = 0; i < hiddenCount; i++)
+            {
+                problem.AddTestCase("[3,2,4]\n6", "[1,2]", true, order++, DomainTestHelper.Now);
+            }
+
             return problem;
+        }
+
+        private static Problem CreateProblemInStatus(int id, ProblemStatus status)
+        {
+            Problem problem = CreateDraftProblemWithTests(id, 1, 1);
+            if (status == ProblemStatus.Published || status == ProblemStatus.Archived)
+            {
+                problem.Publish();
+            }
+
+            if (status == ProblemStatus.Archived)
+            {
+                problem.Archive();
+            }
+
+            return problem;
+        }
+
+        private static Problem CreatePublishedProblemWithTwoSumTests(int id)
+        {
+            return CreateProblemInStatus(id, ProblemStatus.Published);
         }
 
         private static AdminProblemService CreateService(
@@ -449,6 +693,17 @@ namespace BRIK.Tests.Application.Admin
             return new StubCurrentUser { IsAuthenticated = true, UserId = 2, UserName = "alice", IsAdmin = false };
         }
 
+        private static ICurrentUser CreateCurrentUser(bool isAuthenticated, bool isAdmin)
+        {
+            return new StubCurrentUser
+            {
+                IsAuthenticated = isAuthenticated,
+                UserId = isAuthenticated ? (int?)2 : null,
+                UserName = isAuthenticated ? "alice" : null,
+                IsAdmin = isAdmin
+            };
+        }
+
         private sealed class StubCurrentUser : ICurrentUser
         {
             public bool IsAuthenticated { get; set; }
@@ -467,11 +722,15 @@ namespace BRIK.Tests.Application.Admin
             public int NextId { get; set; } = 1;
             public bool SlugExists { get; set; }
             public int? LastExcludeProblemIdChecked { get; private set; }
+            public int GetForUpdateCalls { get; private set; }
+            public int? LastGetForUpdateId { get; private set; }
             public Problem ForUpdateProblem { get; set; }
             public List<Problem> Added { get; } = new List<Problem>();
 
             public Task<Problem> GetForUpdateAsync(int id, CancellationToken cancellationToken)
             {
+                GetForUpdateCalls++;
+                LastGetForUpdateId = id;
                 return Task.FromResult(ForUpdateProblem);
             }
 
