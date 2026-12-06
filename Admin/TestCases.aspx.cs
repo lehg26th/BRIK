@@ -409,6 +409,7 @@ namespace BRIK.Admin
         {
             bool isEditing = EditingTestCaseId.HasValue;
             btnCancelEdit.Visible = isEditing;
+            icoSaveTest.Attributes["data-lucide"] = isEditing ? "save" : "plus";
             litSaveBtnText.Text = isEditing ? "Lưu cập nhật" : "Thêm Test Case";
             litFormTitle.Text = isEditing && EditingTestCaseOrder.HasValue
                 ? string.Format(CultureInfo.InvariantCulture, "Chỉnh sửa Test Case #{0}", EditingTestCaseOrder.Value)

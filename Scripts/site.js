@@ -1884,6 +1884,9 @@
         prefersReducedMotion: prefersReducedMotion,
         renderIcons: renderIcons,
         initSelects: initCustomSelects,
+        focusElement: focusElement,
+        trapModalTab: trapModalTab,
+        setModalInert: setModalInert,
         toast: toast,
         dismissToasts: dismissToasts
     };

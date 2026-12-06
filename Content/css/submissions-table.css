@@ -204,8 +204,9 @@
 }
 
 .sub-table .col-id {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--color-text-muted);
     width: 68px;
@@ -245,7 +246,8 @@
 }
 
 .sub-lang-pill {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
 }
 
 .sub-kind-pill--submit {
@@ -314,7 +316,7 @@
 .sub-runtime-val {
     display: inline-flex;
     align-items: baseline;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     font-size: 12.5px;
 }

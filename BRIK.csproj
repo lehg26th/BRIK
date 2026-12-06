@@ -212,6 +212,8 @@
     <Content Include="Admin\Problems.aspx" />
     <Content Include="Admin\ProblemEdit.aspx" />
     <Content Include="Admin\TestCases.aspx" />
+    <Content Include="Admin\Tags.aspx" />
+    <Content Include="Admin\Users.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
@@ -388,6 +390,20 @@
     </Compile>
     <Compile Include="Admin\TestCases.aspx.designer.cs">
       <DependentUpon>TestCases.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Tags.aspx.cs">
+      <DependentUpon>Tags.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Tags.aspx.designer.cs">
+      <DependentUpon>Tags.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.designer.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>

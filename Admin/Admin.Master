@@ -70,11 +70,10 @@
                             </a>
                         </li>
                         <li>
-                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Tags — Sẽ có ở bản sau">
+                            <a id="lnkNavTags" runat="server" class="adm-nav-link" href="~/Admin/Tags.aspx" title="Tags">
                                 <i data-lucide="tags" aria-hidden="true"></i>
                                 <span>Tags</span>
-                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
-                            </span>
+                            </a>
                         </li>
                     </ul>
                 </div>
@@ -83,11 +82,10 @@
                     <div class="adm-nav-group__title">Hệ thống</div>
                     <ul class="adm-nav-list">
                         <li>
-                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Người dùng — Sẽ có ở bản sau">
+                            <a id="lnkNavUsers" runat="server" class="adm-nav-link" href="~/Admin/Users.aspx" title="Người dùng">
                                 <i data-lucide="users" aria-hidden="true"></i>
                                 <span>Người dùng</span>
-                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
-                            </span>
+                            </a>
                         </li>
                         <li>
                             <span class="adm-nav-link is-disabled" aria-disabled="true" title="Toàn bộ bài nộp — Sẽ có ở bản sau">

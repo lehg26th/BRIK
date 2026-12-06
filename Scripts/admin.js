@@ -515,6 +515,32 @@
         });
     }
 
+    function initConfirmActions() {
+        var host = document.querySelector('.adm-content');
+        if (!host) {
+            return;
+        }
+
+        host.addEventListener('click', function (e) {
+            var confirmBtn = e.target && e.target.closest ? e.target.closest('[data-adm-confirm]') : null;
+            if (!confirmBtn) {
+                return;
+            }
+
+            if (confirmBtn.disabled || confirmBtn.getAttribute('aria-disabled') === 'true' || confirmBtn.classList.contains('disabled')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
+            var message = confirmBtn.getAttribute('data-adm-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+            if (!window.confirm(message)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    }
+
     function initTestCasesPage() {
         var pageHost = document.querySelector('[data-adm-page="test-cases"]');
         if (!pageHost) {
@@ -529,18 +555,342 @@
                 defaultPageSize: 10
             });
         }
+    }
 
-        pageHost.addEventListener('click', function (e) {
-            var confirmBtn = e.target && e.target.closest ? e.target.closest('[data-adm-confirm]') : null;
-            if (!confirmBtn) {
+    function initTempLockModal() {
+        var modal = document.getElementById('admTempLockModal');
+        var dialog = modal ? modal.querySelector('.brik-modal__dialog') : null;
+        if (!modal || !dialog) {
+            return;
+        }
+
+        var mainForm = document.getElementById('MainForm');
+        if (mainForm && modal.parentNode !== mainForm) {
+            mainForm.appendChild(modal);
+        }
+
+        var root = document.documentElement;
+        var inertTargets = mainForm && modal.parentNode === mainForm
+            ? document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top')
+            : document.querySelectorAll('.brik-skip, .adm-sidebar, .adm-topbar, .adm-form-page');
+        var userIdInput = modal.querySelector('input[type="hidden"][id$="hdnTempLockUserId"]');
+        var targetEl = document.getElementById('admTempLockTarget');
+        var confirmBtn = modal.querySelector('[id$="btnConfirmTempLock"]');
+        var radioInputs = Array.prototype.slice.call(modal.querySelectorAll('.adm-templock-options input[type="radio"]'));
+        var opened = false;
+        var hideTimer = 0;
+        var pressedOnBackdrop = false;
+        var returnFocus = null;
+
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+        }
+
+        function setInert(on) {
+            if (window.BRIK && typeof window.BRIK.setModalInert === 'function') {
+                window.BRIK.setModalInert(inertTargets, on);
                 return;
             }
-            var message = confirmBtn.getAttribute('data-adm-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
-            if (!window.confirm(message)) {
-                e.preventDefault();
-                e.stopPropagation();
+            Array.prototype.forEach.call(inertTargets, function (el) {
+                if (on) {
+                    el.setAttribute('inert', '');
+                    el.setAttribute('aria-hidden', 'true');
+                } else {
+                    el.removeAttribute('inert');
+                    el.removeAttribute('aria-hidden');
+                }
+            });
+        }
+
+        function focusTarget(el) {
+            if (window.BRIK && typeof window.BRIK.focusElement === 'function') {
+                window.BRIK.focusElement(el);
+                return;
+            }
+            if (el && el.focus) {
+                el.focus();
+            }
+        }
+
+        function findDefaultRadio() {
+            for (var i = 0; i < radioInputs.length; i++) {
+                if (radioInputs[i].value === '1440') {
+                    return radioInputs[i];
+                }
+            }
+            return radioInputs[0] || null;
+        }
+
+        function open(trigger) {
+            var userId = trigger.getAttribute('data-user-id') || '';
+            if (!userId) {
+                return;
+            }
+            var userName = trigger.getAttribute('data-user-name') || '';
+
+            window.clearTimeout(hideTimer);
+            returnFocus = trigger;
+
+            if (userIdInput) {
+                userIdInput.value = userId;
+            }
+            if (targetEl) {
+                targetEl.textContent = userName ? (userName + ' (#' + userId + ')') : ('#' + userId);
+            }
+
+            var defaultRadio = findDefaultRadio();
+            radioInputs.forEach(function (radio) {
+                radio.checked = radio === defaultRadio;
+            });
+
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('disabled');
+            }
+
+            if (!opened) {
+                opened = true;
+                modal.hidden = false;
+                root.classList.add('brik-modal-open');
+                setInert(true);
+                void modal.offsetWidth;
+                modal.classList.add('is-open');
+            }
+
+            focusTarget(defaultRadio || dialog);
+        }
+
+        function close(skipRestoreFocus) {
+            if (!opened) {
+                return;
+            }
+            opened = false;
+            modal.classList.remove('is-open');
+            root.classList.remove('brik-modal-open');
+            setInert(false);
+
+            if (userIdInput) {
+                userIdInput.value = '';
+            }
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+            }
+
+            var reducedMotion = window.BRIK && typeof window.BRIK.prefersReducedMotion === 'function'
+                ? window.BRIK.prefersReducedMotion()
+                : false;
+            if (reducedMotion) {
+                modal.hidden = true;
+            } else {
+                hideTimer = window.setTimeout(function () {
+                    if (!opened) {
+                        modal.hidden = true;
+                    }
+                }, 220);
+            }
+
+            var target = !skipRestoreFocus && returnFocus && document.body.contains(returnFocus)
+                ? returnFocus
+                : null;
+            returnFocus = null;
+            if (target) {
+                focusTarget(target);
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            var openBtn = e.target && e.target.closest ? e.target.closest('[data-adm-templock-open="true"]') : null;
+            if (!openBtn) {
+                return;
+            }
+            if (openBtn.disabled || openBtn.getAttribute('aria-disabled') === 'true' || openBtn.classList.contains('disabled')) {
+                return;
+            }
+            e.preventDefault();
+            open(openBtn);
+        });
+
+        modal.addEventListener('mousedown', function (e) {
+            pressedOnBackdrop = e.target === modal;
+        });
+
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                if (pressedOnBackdrop) {
+                    close(false);
+                }
+                pressedOnBackdrop = false;
+                return;
+            }
+            if (e.target && e.target.closest && e.target.closest('[data-adm-templock-close="true"]')) {
+                close(false);
             }
         });
+
+        modal.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && (e.target.type || '').toLowerCase() === 'radio') {
+                e.preventDefault();
+                if (confirmBtn && !confirmBtn.disabled) {
+                    confirmBtn.click();
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (!opened) {
+                return;
+            }
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                e.preventDefault();
+                close(false);
+            } else if (e.key === 'Tab' && window.BRIK && typeof window.BRIK.trapModalTab === 'function') {
+                window.BRIK.trapModalTab(dialog, e);
+            }
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) {
+                return;
+            }
+            if (opened) {
+                close(true);
+            }
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.classList.remove('disabled');
+            }
+        });
+    }
+
+    function initUsersPage() {
+        var pageHost = document.querySelector('[data-adm-page="users"]');
+        if (!pageHost) {
+            return;
+        }
+
+        initTempLockModal();
+
+        var searchEl = document.getElementById('txtSearchUsers');
+        var roleEl = document.getElementById('selUserRole');
+        var statusEl = document.getElementById('selUserStatus');
+
+        var pager = createPager({
+            tableId: 'tblUsers',
+            rowSelector: '.adm-user-row',
+            pagerId: 'userPager',
+            noMatchId: 'userNoMatch',
+            countBadgeId: 'userCountBadge',
+            defaultPageSize: 10,
+            matchFn: function (row) {
+                var search = searchEl ? searchEl.value.trim().toLowerCase() : '';
+                var role = roleEl ? roleEl.value : '';
+                var status = statusEl ? statusEl.value : '';
+
+                var rowId = (row.getAttribute('data-id') || '').toLowerCase();
+                var rowUsername = (row.getAttribute('data-username') || '').toLowerCase();
+                var rowEmail = (row.getAttribute('data-email') || '').toLowerCase();
+                var rowRole = row.getAttribute('data-role') || '';
+                var rowStatus = row.getAttribute('data-status') || '';
+
+                var matchSearch = !search
+                    || rowId.indexOf(search) !== -1
+                    || ('#' + rowId).indexOf(search) !== -1
+                    || rowUsername.indexOf(search) !== -1
+                    || rowEmail.indexOf(search) !== -1;
+                var matchRole = !role || rowRole.toLowerCase() === role.toLowerCase();
+                var matchStatus = !status || rowStatus.toLowerCase() === status.toLowerCase();
+                return matchSearch && matchRole && matchStatus;
+            }
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', function () { pager.refresh(true); });
+            searchEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                }
+            });
+        }
+        if (roleEl) {
+            roleEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+        if (statusEl) {
+            statusEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+    }
+
+    function initTagsPage() {
+        var pageHost = document.querySelector('[data-adm-page="tags"]');
+        if (!pageHost) {
+            return;
+        }
+
+        var searchEl = document.getElementById('txtSearchTags');
+
+        var pager = createPager({
+            tableId: 'tblTags',
+            rowSelector: '.adm-tag-row',
+            pagerId: 'tagPager',
+            noMatchId: 'tagNoMatch',
+            countBadgeId: 'tagCountBadge',
+            defaultPageSize: 10,
+            matchFn: function (row) {
+                var search = searchEl ? searchEl.value.trim().toLowerCase() : '';
+                var rowId = (row.getAttribute('data-id') || '').toLowerCase();
+                var rowName = (row.getAttribute('data-name') || '').toLowerCase();
+
+                return !search
+                    || rowId.indexOf(search) !== -1
+                    || ('#' + rowId).indexOf(search) !== -1
+                    || rowName.indexOf(search) !== -1;
+            }
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', function () { pager.refresh(true); });
+            searchEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                }
+            });
+        }
+    }
+
+    function initEditingFormFocus() {
+        var card = document.querySelector('.adm-form-card[data-adm-editing="true"]');
+        if (!card) {
+            return;
+        }
+
+        var reducedMotion = window.BRIK && typeof window.BRIK.prefersReducedMotion === 'function'
+            ? window.BRIK.prefersReducedMotion()
+            : false;
+
+        if (typeof card.scrollIntoView === 'function') {
+            try {
+                card.scrollIntoView({
+                    behavior: reducedMotion ? 'auto' : 'smooth',
+                    block: 'center'
+                });
+            } catch (e) {
+                card.scrollIntoView(true);
+            }
+        }
+
+        var textInput = card.querySelector('input[type="text"]:not(:disabled), input:not([type]):not(:disabled), textarea:not(:disabled)');
+        var focusTarget = textInput
+            || card.querySelector('.brik-select__trigger:not(:disabled)')
+            || card.querySelector('select:not(:disabled)');
+        if (focusTarget && typeof focusTarget.focus === 'function') {
+            try {
+                focusTarget.focus({ preventScroll: true });
+            } catch (e) {
+                focusTarget.focus();
+            }
+            if (textInput && typeof textInput.select === 'function') {
+                textInput.select();
+            }
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -548,9 +898,13 @@
         initSidebarToggle();
         initRefreshButtons();
         initAlertDismiss();
+        initConfirmActions();
         initProblemsPage();
         initProblemEditPage();
         initTestCasesPage();
+        initUsersPage();
+        initTagsPage();
+        initEditingFormFocus();
         initFormValidationToast();
     });
 

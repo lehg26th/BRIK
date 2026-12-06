@@ -36,6 +36,7 @@ namespace BRIK.Admin
         protected global::System.Web.UI.WebControls.Label lblExpectedError;
         protected global::System.Web.UI.WebControls.LinkButton btnCancelEdit;
         protected global::BRIK.Common.SubmitButton btnSaveTest;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl icoSaveTest;
         protected global::System.Web.UI.WebControls.Literal litSaveBtnText;
         protected global::System.Web.UI.WebControls.Repeater rptTestCases;
         protected global::System.Web.UI.WebControls.Panel pnlNoTests;

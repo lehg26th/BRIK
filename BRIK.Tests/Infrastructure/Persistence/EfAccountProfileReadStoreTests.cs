@@ -259,6 +259,58 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
+        [Fact]
+        public async Task GetActiveUserStateAsync_TreatsActiveTemporaryLockAsLockedUntilClockReachesExpiry()
+        {
+            int userId;
+            DateTime lockedUntil = Now.AddMinutes(30);
+            using (var db = _fx.CreateContext())
+            {
+                User bob = DatabaseFixture.NewUser();
+                bob.TemporaryLock(lockedUntil, Now);
+                db.Users.Add(bob);
+                db.SaveChanges();
+                userId = bob.Id;
+            }
+
+            var clock = new StubClock(Now.AddMinutes(15));
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            services.AddSingleton<IClock>(clock);
+
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }))
+            {
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto duringLock = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.NotNull(duringLock);
+                    Assert.True(duringLock.IsLocked);
+                    Assert.Null(duringLock.Streak);
+                }
+
+                // At exact boundary LockedUntil == UtcNow, temporary lock is no longer active.
+                clock.UtcNow = lockedUntil;
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto atExpiry = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.NotNull(atExpiry);
+                    Assert.False(atExpiry.IsLocked);
+                    Assert.NotNull(atExpiry.Streak);
+                }
+
+                clock.UtcNow = lockedUntil.AddMinutes(1);
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto afterExpiry = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.NotNull(afterExpiry);
+                    Assert.False(afterExpiry.IsLocked);
+                }
+            }
+        }
+
         private sealed class StubClock : IClock
         {
             public StubClock(DateTime utcNow)

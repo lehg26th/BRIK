@@ -188,7 +188,7 @@
                             CssClass="adm-btn-primary"
                             OnClick="BtnSave_Click"
                             data-brik-once="true">
-                            <i data-lucide="save" aria-hidden="true"></i>
+                            <i id="icoSaveTest" runat="server" data-lucide="plus" aria-hidden="true"></i>
                             <span><asp:Literal ID="litSaveBtnText" runat="server" Mode="Encode" Text="Thêm Test Case" /></span>
                         </brik:SubmitButton>
                         <asp:LinkButton

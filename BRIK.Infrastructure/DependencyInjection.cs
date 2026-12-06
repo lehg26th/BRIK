@@ -36,6 +36,8 @@ namespace BRIK.Infrastructure
             services.AddScoped<IAccountProfileReadStore, EfAccountProfileReadStore>();
             services.AddScoped<IAdminProblemReadStore, EfAdminProblemReadStore>();
             services.AddScoped<IAdminTestCaseReadStore, EfAdminTestCaseReadStore>();
+            services.AddScoped<IAdminUserReadStore, EfAdminUserReadStore>();
+            services.AddScoped<IAdminTagReadStore, EfAdminTagReadStore>();
             services.AddScoped<ISubmissionReadStore, EfSubmissionReadStore>();
 
             services.AddSingleton<IClock, SystemClock>();
