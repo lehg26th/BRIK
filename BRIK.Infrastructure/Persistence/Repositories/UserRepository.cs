@@ -3,7 +3,6 @@ using System.Data.Entity;
 using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
-using BRIK.Domain.Enums;
 using BRIK.Domain.Interfaces;
 
 namespace BRIK.Infrastructure.Persistence.Repositories
@@ -45,15 +44,6 @@ namespace BRIK.Infrastructure.Persistence.Repositories
 
             var normalized = email.Trim().ToLowerInvariant();   // same normalization as User.Email
             return _db.Users.AnyAsync(u => u.Email == normalized, cancellationToken);
-        }
-
-        public Task<int> CountActiveAdminsAsync(DateTime nowUtc, CancellationToken cancellationToken)
-        {
-            return _db.Users.CountAsync(
-                u => u.Role == Role.Admin
-                    && !u.IsLocked
-                    && (!u.LockedUntil.HasValue || u.LockedUntil.Value <= nowUtc),
-                cancellationToken);
         }
 
         public void Add(User user)

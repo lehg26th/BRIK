@@ -11,10 +11,8 @@ namespace BRIK.Submissions
 {
     public partial class Detail
     {
-        protected global::System.Web.UI.WebControls.PlaceHolder phBreadcrumbAdmin;
         protected global::System.Web.UI.WebControls.PlaceHolder phBreadcrumbProfile;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBreadcrumbHistory;
-        protected global::System.Web.UI.WebControls.Literal litBreadcrumbHistory;
         protected global::System.Web.UI.UpdatePanel upSubmission;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divBanner;
         protected global::System.Web.UI.WebControls.Literal litVerdictTitle;

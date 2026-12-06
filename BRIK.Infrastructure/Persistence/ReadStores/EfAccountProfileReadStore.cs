@@ -155,7 +155,6 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
         public async Task<ActiveUserStateDto> GetActiveUserStateAsync(int userId, CancellationToken cancellationToken)
         {
-            DateTime utcNow = _clock.UtcNow;
             ActiveUserStateDto state = await _db.Users
                 .AsNoTracking()
                 .Where(u => u.Id == userId)
@@ -164,7 +163,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                     UserId = u.Id,
                     UserName = u.UserName,
                     Role = u.Role,
-                    IsLocked = u.IsLocked || (u.LockedUntil.HasValue && u.LockedUntil.Value > utcNow)
+                    IsLocked = u.IsLocked
                 })
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);

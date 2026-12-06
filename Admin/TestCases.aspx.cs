@@ -344,10 +344,9 @@ namespace BRIK.Admin
             lnkEditProblem.HRef = ResolveUrl("~/Admin/ProblemEdit.aspx?id=" + dto.ProblemId.ToString(CultureInfo.InvariantCulture));
             spnProblemStatus.Attributes["class"] = "badge-status " + FormatStatusCssClass(dto.ProblemStatus);
             litProblemStatus.Text = FormatStatusLabel(dto.ProblemStatus);
-            litSampleCount.Text = dto.SampleCount.ToString(CultureInfo.InvariantCulture);
-            litHiddenCount.Text = dto.HiddenCount.ToString(CultureInfo.InvariantCulture);
+            litTestCounts.Text = string.Format(CultureInfo.InvariantCulture, "{0} mẫu · {1} ẩn", dto.SampleCount, dto.HiddenCount);
             pnlPublishWarning.Visible = dto.ProblemStatus == ProblemStatus.Draft && (dto.SampleCount < 1 || dto.HiddenCount < 1);
-            BindSignatureHint(dto.FunctionSignature);
+            litSignatureHint.Text = FormatSignatureHint(dto.FunctionSignature);
 
             bool hasTests = dto.TestCases != null && dto.TestCases.Count > 0;
             rptTestCases.Visible = hasTests;
@@ -365,26 +364,19 @@ namespace BRIK.Admin
             }
         }
 
-        private void BindSignatureHint(string rawSignature)
+        private string FormatSignatureHint(string rawSignature)
         {
             Result<FunctionSignature> parsed = _signatureParser.Parse(rawSignature);
             if (parsed.IsFailure)
             {
-                litSignatureInputHint.Text = "Chữ ký hàm không hợp lệ";
-                spnSignatureOutputHint.Visible = false;
-                litSignatureOutputHint.Text = string.Empty;
-                return;
+                return "Chữ ký hàm không hợp lệ";
             }
 
             FunctionSignature sig = parsed.Value;
-            litSignatureInputHint.Text = string.Format(
+            return string.Format(
                 CultureInfo.InvariantCulture,
-                "Input {0} dòng",
-                sig.Parameters.Count);
-            spnSignatureOutputHint.Visible = true;
-            litSignatureOutputHint.Text = string.Format(
-                CultureInfo.InvariantCulture,
-                "Output {0}",
+                "Input: {0} dòng · Output: {1}",
+                sig.Parameters.Count,
                 SignatureTypeNames.ToName(sig.ReturnType));
         }
 
@@ -417,7 +409,6 @@ namespace BRIK.Admin
         {
             bool isEditing = EditingTestCaseId.HasValue;
             btnCancelEdit.Visible = isEditing;
-            icoSaveTest.Attributes["data-lucide"] = isEditing ? "save" : "plus";
             litSaveBtnText.Text = isEditing ? "Lưu cập nhật" : "Thêm Test Case";
             litFormTitle.Text = isEditing && EditingTestCaseOrder.HasValue
                 ? string.Format(CultureInfo.InvariantCulture, "Chỉnh sửa Test Case #{0}", EditingTestCaseOrder.Value)

@@ -67,14 +67,9 @@
                     <h2 class="adm-form-card__title">
                         <asp:Literal ID="litFormTitle" runat="server" Mode="Encode" Text="Thêm Test Case Mới" />
                     </h2>
-                    <div class="adm-form-card__hints">
-                        <span class="adm-form-card__chip">
-                            <asp:Literal ID="litSignatureInputHint" runat="server" Mode="Encode" />
-                        </span>
-                        <span id="spnSignatureOutputHint" runat="server" class="adm-form-card__chip">
-                            <asp:Literal ID="litSignatureOutputHint" runat="server" Mode="Encode" />
-                        </span>
-                    </div>
+                    <span class="adm-form-card__hint">
+                        <asp:Literal ID="litSignatureHint" runat="server" Mode="Encode" />
+                    </span>
                 </div>
 
                 <div class="adm-tc-meta-row">
@@ -193,7 +188,7 @@
                             CssClass="adm-btn-primary"
                             OnClick="BtnSave_Click"
                             data-brik-once="true">
-                            <i id="icoSaveTest" runat="server" data-lucide="plus" aria-hidden="true"></i>
+                            <i data-lucide="save" aria-hidden="true"></i>
                             <span><asp:Literal ID="litSaveBtnText" runat="server" Mode="Encode" Text="Thêm Test Case" /></span>
                         </brik:SubmitButton>
                         <asp:LinkButton
@@ -214,10 +209,9 @@
             <div class="adm-table-wrap">
                 <div class="adm-tc-table-header">
                     <h2 class="adm-form-card__title">Danh sách Test Cases</h2>
-                    <div class="adm-form-card__hints">
-                        <span class="adm-form-card__chip"><asp:Literal ID="litSampleCount" runat="server" Mode="Encode" Text="0" /> mẫu</span>
-                        <span class="adm-form-card__chip"><asp:Literal ID="litHiddenCount" runat="server" Mode="Encode" Text="0" /> ẩn</span>
-                    </div>
+                    <span class="adm-count-badge">
+                        <asp:Literal ID="litTestCounts" runat="server" Mode="Encode" />
+                    </span>
                 </div>
 
                 <div class="adm-table-scroll">

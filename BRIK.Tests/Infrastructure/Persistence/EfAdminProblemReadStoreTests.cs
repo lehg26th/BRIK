@@ -7,13 +7,10 @@ using BRIK.Application;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Admin;
 using BRIK.Application.Common;
-using BRIK.Application.Problems;
-using BRIK.Domain.Common;
 using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.ValueObjects;
 using BRIK.Infrastructure;
-using BRIK.Infrastructure.Persistence.ReadStores;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -219,140 +216,12 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        [Fact]
-        public async Task AdminProblemService_PublishAndArchive_EndToEndWithDatabase_UpdatesPublicAndAdminVisibility()
-        {
-            string uniqueTitle = "Lifecycle " + DatabaseFixture.Unique("pub-");
-            string slug = DatabaseFixture.Unique("adm-life-");
-            int problemId;
-
-            using (ServiceProvider adminProvider = BuildProvider())
-            using (IServiceScope scope = adminProvider.CreateScope())
-            {
-                var problemService = scope.ServiceProvider.GetRequiredService<IAdminProblemService>();
-                var testCaseService = scope.ServiceProvider.GetRequiredService<IAdminTestCaseService>();
-
-                Result<int> createResult = await problemService.CreateAsync(
-                    new SaveAdminProblemRequest(
-                        uniqueTitle,
-                        slug,
-                        "Lifecycle statement",
-                        Difficulty.Easy,
-                        TwoSumSignature,
-                        2000,
-                        256,
-                        null),
-                    CancellationToken.None);
-                Assert.True(createResult.IsSuccess);
-                problemId = createResult.Value;
-
-                Result<int> sampleResult = await testCaseService.AddAsync(
-                    problemId,
-                    new SaveAdminTestCaseRequest(1, "[2,7,11,15]\n9", "[0,1]", isHidden: false),
-                    CancellationToken.None);
-                Assert.True(sampleResult.IsSuccess);
-
-                Result<int> hiddenResult = await testCaseService.AddAsync(
-                    problemId,
-                    new SaveAdminTestCaseRequest(2, "[3,2,4]\n6", "[1,2]", isHidden: true),
-                    CancellationToken.None);
-                Assert.True(hiddenResult.IsSuccess);
-            }
-
-            // Draft: hidden from public SearchAsync, visible in Admin GetProblemsAsync.
-            await AssertNotVisibleInPublicSearchAsync(uniqueTitle);
-            await AssertAdminListStatusAsync(problemId, ProblemStatus.Draft, expectedSamples: 1, expectedHidden: 1);
-
-            // Publish Draft -> Published.
-            using (ServiceProvider adminProvider = BuildProvider())
-            using (IServiceScope scope = adminProvider.CreateScope())
-            {
-                var problemService = scope.ServiceProvider.GetRequiredService<IAdminProblemService>();
-                Result publishResult = await problemService.PublishAsync(problemId, CancellationToken.None);
-                Assert.True(publishResult.IsSuccess);
-            }
-
-            // Published: appears in IProblemQueries.SearchAsync and IAdminProblemQueries.GetProblemsAsync.
-            await AssertVisibleInPublicSearchAsync(uniqueTitle, problemId, slug);
-            await AssertAdminListStatusAsync(problemId, ProblemStatus.Published, expectedSamples: 1, expectedHidden: 1);
-
-            // Archive Published -> Archived (terminal per Q-07).
-            using (ServiceProvider adminProvider = BuildProvider())
-            using (IServiceScope scope = adminProvider.CreateScope())
-            {
-                var problemService = scope.ServiceProvider.GetRequiredService<IAdminProblemService>();
-                Result archiveResult = await problemService.ArchiveAsync(problemId, CancellationToken.None);
-                Assert.True(archiveResult.IsSuccess);
-
-                Result republishResult = await problemService.PublishAsync(problemId, CancellationToken.None);
-                Assert.True(republishResult.IsFailure);
-                Assert.Equal(DomainErrorCodes.ProblemInvalidTransition, republishResult.Error.Code);
-            }
-
-            // Archived: removed from IProblemQueries.SearchAsync, still visible on IAdminProblemQueries.GetProblemsAsync.
-            await AssertNotVisibleInPublicSearchAsync(uniqueTitle);
-            await AssertAdminListStatusAsync(problemId, ProblemStatus.Archived, expectedSamples: 1, expectedHidden: 1);
-        }
-
-        private async Task AssertVisibleInPublicSearchAsync(string uniqueTitle, int expectedProblemId, string expectedSlug)
-        {
-            PagedResult<ProblemListItemDto> result = await SearchPublicByTitleAsync(uniqueTitle);
-
-            Assert.Equal(1, result.Total);
-            ProblemListItemDto item = Assert.Single(result.Items);
-            Assert.Equal(expectedProblemId, item.Id);
-            Assert.Equal(expectedSlug, item.Slug);
-            Assert.Equal(uniqueTitle, item.Title);
-        }
-
-        private async Task AssertNotVisibleInPublicSearchAsync(string uniqueTitle)
-        {
-            PagedResult<ProblemListItemDto> result = await SearchPublicByTitleAsync(uniqueTitle);
-
-            Assert.Equal(0, result.Total);
-            Assert.Empty(result.Items);
-        }
-
-        private async Task<PagedResult<ProblemListItemDto>> SearchPublicByTitleAsync(string uniqueTitle)
-        {
-            using (ServiceProvider publicProvider = BuildProvider(new GuestStubUser()))
-            using (IServiceScope scope = publicProvider.CreateScope())
-            {
-                var problemQueries = scope.ServiceProvider.GetRequiredService<IProblemQueries>();
-                return await problemQueries.SearchAsync(
-                    new ProblemFilter(null, null, uniqueTitle), 0, 10, CancellationToken.None);
-            }
-        }
-
-        private async Task AssertAdminListStatusAsync(
-            int problemId,
-            ProblemStatus expectedStatus,
-            int expectedSamples,
-            int expectedHidden)
-        {
-            using (ServiceProvider adminProvider = BuildProvider())
-            using (IServiceScope scope = adminProvider.CreateScope())
-            {
-                var adminQueries = scope.ServiceProvider.GetRequiredService<IAdminProblemQueries>();
-                Result<IReadOnlyList<AdminProblemListItemDto>> adminList =
-                    await adminQueries.GetProblemsAsync(CancellationToken.None);
-
-                Assert.True(adminList.IsSuccess);
-                AdminProblemListItemDto item = adminList.Value.Single(x => x.Id == problemId);
-                Assert.Equal(expectedStatus, item.Status);
-                Assert.Equal(expectedSamples, item.SampleTestCount);
-                Assert.Equal(expectedHidden, item.HiddenTestCount);
-            }
-        }
-
-        private ServiceProvider BuildProvider(ICurrentUser currentUser = null)
+        private ServiceProvider BuildProvider()
         {
             var services = new ServiceCollection();
             services.AddApplication();
             services.AddInfrastructure(_fx.Database.ConnectionString);
-            services.AddProblemReadStore();
-            services.AddProblemQueries();
-            services.AddScoped<ICurrentUser>(_ => currentUser ?? new AdminStubUser());
+            services.AddScoped<ICurrentUser, AdminStubUser>();
             return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         }
 
@@ -367,14 +236,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             public int? UserId { get { return 1; } }
             public string UserName { get { return "admin"; } }
             public bool IsAdmin { get { return true; } }
-        }
-
-        private sealed class GuestStubUser : ICurrentUser
-        {
-            public bool IsAuthenticated { get { return false; } }
-            public int? UserId { get { return null; } }
-            public string UserName { get { return null; } }
-            public bool IsAdmin { get { return false; } }
         }
     }
 }

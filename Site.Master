@@ -64,7 +64,7 @@
                                     <a
                                         id="lnkNavAdmin"
                                         class="brik-nav-link"
-                                        href="~/Admin/"
+                                        href="~/Admin/Problems.aspx"
                                         runat="server"><span>Quản trị</span></a>
                                 </li>
                             </asp:PlaceHolder>

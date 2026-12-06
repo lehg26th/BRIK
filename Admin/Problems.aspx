@@ -24,9 +24,6 @@
         <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="adm-alert adm-alert--danger" role="alert">
             <i data-lucide="circle-alert" class="adm-alert__icon" aria-hidden="true"></i>
             <span class="adm-alert__text"><asp:Literal ID="litError" runat="server" Mode="Encode" /></span>
-            <button type="button" class="adm-alert__close" data-adm-alert-close="true" aria-label="Đóng thông báo" title="Đóng thông báo">
-                <i data-lucide="x" aria-hidden="true"></i>
-            </button>
         </asp:Panel>
 
         <div class="adm-toolbar">
@@ -68,9 +65,9 @@
                 <asp:Repeater
                     ID="rptProblems"
                     runat="server"
+                    EnableViewState="false"
                     ItemType="BRIK.Application.Admin.AdminProblemListItemDto"
-                    OnItemDataBound="RptProblems_ItemDataBound"
-                    OnItemCommand="RptProblems_ItemCommand">
+                    OnItemDataBound="RptProblems_ItemDataBound">
                     <HeaderTemplate>
                         <table class="adm-table" id="tblProblems">
                             <thead>
@@ -139,16 +136,15 @@
                                         <i data-lucide="flask-conical" aria-hidden="true"></i>
                                         <span>Test cases</span>
                                     </a>
-                                    <asp:LinkButton
-                                        ID="btnTransitionStatus"
-                                        runat="server"
-                                        CausesValidation="false"
-                                        CommandName='<%#: Item.Status == ProblemStatus.Published ? CommandArchiveProblem : CommandPublishProblem %>'
-                                        CommandArgument='<%#: Item.Id %>'
-                                        CssClass='<%#: Item.Status == ProblemStatus.Published ? "adm-btn-chip adm-btn-chip--danger" : "adm-btn-chip adm-btn-chip--publish" %>'>
+                                    <button
+                                        type="button"
+                                        class="adm-btn-chip"
+                                        disabled="disabled"
+                                        aria-disabled="true"
+                                        title="Thay đổi trạng thái xuất bản (Sẽ có ở bản sau)">
                                         <i data-lucide="<%#: Item.Status == ProblemStatus.Published ? "archive" : "send" %>" aria-hidden="true"></i>
                                         <span><%#: Item.Status == ProblemStatus.Published ? "Lưu trữ" : "Xuất bản" %></span>
-                                    </asp:LinkButton>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
