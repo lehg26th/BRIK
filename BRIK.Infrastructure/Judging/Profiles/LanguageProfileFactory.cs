@@ -23,14 +23,11 @@ namespace BRIK.Infrastructure.Judging.Profiles
             }
         }
 
-        /// <exception cref="NotSupportedException">No toolchain for the language (C++ arrives in T35).</exception>
+        /// <exception cref="NotSupportedException">No toolchain is configured for the language.</exception>
         public ILanguageProfile Get(Language language)
         {
             ILanguageProfile profile;
             if (_profiles.TryGetValue(language, out profile)) return profile;
-
-            if (language == Language.Cpp)
-                throw new NotSupportedException("C++ judging is not supported yet (planned: MinGW-w64 toolchain, T35).");
 
             throw new NotSupportedException("No judge toolchain is configured for language '" + language + "'.");
         }

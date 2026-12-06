@@ -5,7 +5,7 @@ namespace BRIK.Application.Judging
 {
     /// <summary>
     /// Strategy: how to wrap the user's code with a judge driver for one <see cref="Domain.Enums.Language"/>.
-    /// Adding a language (e.g. C++ in T35) means adding one implementation and registering it in
+    /// Adding a language means adding one implementation and registering it in
     /// <see cref="JudgeProgramServiceCollectionExtensions.AddJudgePrograms"/>; nothing else changes.
     /// </summary>
     public interface IJudgeDriverStrategy

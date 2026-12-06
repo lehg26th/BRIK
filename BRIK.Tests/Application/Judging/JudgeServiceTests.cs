@@ -50,7 +50,12 @@ namespace BRIK.Tests.Application.Judging
                 {
                     var parser = new FunctionSignatureParser();
                     var builder = new JudgeProgramBuilder(parser,
-                        new IJudgeDriverStrategy[] { new PythonJudgeDriverStrategy(), new CSharpJudgeDriverStrategy() });
+                        new IJudgeDriverStrategy[]
+                        {
+                            new PythonJudgeDriverStrategy(),
+                            new CSharpJudgeDriverStrategy(),
+                            new CppJudgeDriverStrategy()
+                        });
                     return new JudgeService(Submissions, Problems, Runner, builder, parser, Uow, new FakeJudgeClock());
                 }
             }
@@ -387,11 +392,26 @@ namespace BRIK.Tests.Application.Judging
         }
 
         [Fact]
-        public async Task CppSubmission_NoDriver_InternalErrorWithoutStartingRunner()
+        public async Task CppSubmission_JudgesThroughDriverAndRunner()
         {
             var h = Arrange(SubmissionKind.Submit, Language.Cpp, IncSignature, T(1, false), T(2, true));
 
             await h.Service.JudgeAsync(11, CancellationToken.None);
+
+            Assert.Equal(Verdict.Accepted, h.Submission.Verdict);
+            Assert.Equal(Language.Cpp, h.Runner.LastLanguage);
+            Assert.Contains("Solution().inc(", h.Runner.LastSource);
+        }
+
+        [Fact]
+        public async Task UnsupportedLanguage_NoDriver_InternalErrorWithoutStartingRunner()
+        {
+            var h = Arrange(SubmissionKind.Submit, Language.Cpp, IncSignature, T(1, false), T(2, true));
+            var parser = new FunctionSignatureParser();
+            var builderWithoutCpp = new JudgeProgramBuilder(parser, new IJudgeDriverStrategy[0]);
+            var service = new JudgeService(h.Submissions, h.Problems, h.Runner, builderWithoutCpp, parser, h.Uow, new FakeJudgeClock());
+
+            await service.JudgeAsync(11, CancellationToken.None);
 
             AssertInternalError(h.Submission);
             Assert.Equal(0, h.Runner.StartCalls);

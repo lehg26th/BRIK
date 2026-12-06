@@ -21,13 +21,18 @@ namespace BRIK.Tests.Application.Judging
         {
             return new JudgeProgramBuilder(
                 new FunctionSignatureParser(),
-                new IJudgeDriverStrategy[] { new PythonJudgeDriverStrategy(), new CSharpJudgeDriverStrategy() });
+                new IJudgeDriverStrategy[]
+                {
+                    new PythonJudgeDriverStrategy(),
+                    new CSharpJudgeDriverStrategy(),
+                    new CppJudgeDriverStrategy()
+                });
         }
 
         [Fact]
-        public void Build_Cpp_FailsWithLanguageNotSupported()
+        public void Build_UnsupportedLanguage_FailsWithLanguageNotSupported()
         {
-            var r = NewBuilder().Build(TwoSumJson, "x", Language.Cpp);
+            var r = NewBuilder().Build(TwoSumJson, "x", (Language)99);
             Assert.True(r.IsFailure);
             Assert.Equal("Judge.LanguageNotSupported", r.Error.Code);
             Assert.Equal(JudgingErrorCodes.LanguageNotSupported, r.Error.Code);
@@ -87,6 +92,7 @@ namespace BRIK.Tests.Application.Judging
         [Theory]
         [InlineData(Language.Python)]
         [InlineData(Language.CSharp)]
+        [InlineData(Language.Cpp)]
         public void Build_StripsLeadingBom_KeepsUserCodeVerbatim(Language language)
         {
             const string user = "class Solution:\n    def twoSum(self, nums, target):\r\n        return [0, 1]  # é \"q\" \\ '";
@@ -133,14 +139,26 @@ namespace BRIK.Tests.Application.Judging
         }
 
         [Fact]
+        public void Build_Cpp_HasPrefixLineDirectivesAndEntryCall()
+        {
+            var r = NewBuilder().Build(TwoSumJson, "class Solution { };", Language.Cpp);
+
+            Assert.True(r.IsSuccess);
+            Assert.StartsWith(CppJudgeDriverStrategy.Prefix, r.Value);
+            Assert.Contains("#line 1\nclass Solution { };", r.Value);
+            Assert.Contains("Solution().twoSum(", r.Value);
+        }
+
+        [Fact]
         public void Build_SameInputTwice_IsDeterministic()
         {
             var b = NewBuilder();
             Assert.Equal(b.Build(TwoSumJson, "c", Language.CSharp).Value, b.Build(TwoSumJson, "c", Language.CSharp).Value);
+            Assert.Equal(b.Build(TwoSumJson, "c", Language.Cpp).Value, b.Build(TwoSumJson, "c", Language.Cpp).Value);
         }
 
         [Fact]
-        public void AddJudgePrograms_RegistersBuilderForPythonAndCSharp()
+        public void AddJudgePrograms_RegistersBuilderForPythonCSharpAndCpp()
         {
             var services = new ServiceCollection();
             services.AddJudgePrograms();
@@ -148,7 +166,8 @@ namespace BRIK.Tests.Application.Judging
 
             Assert.True(builder.Build(TwoSumJson, "x", Language.Python).IsSuccess);
             Assert.True(builder.Build(TwoSumJson, "x", Language.CSharp).IsSuccess);
-            Assert.Equal(JudgingErrorCodes.LanguageNotSupported, builder.Build(TwoSumJson, "x", Language.Cpp).Error.Code);
+            Assert.True(builder.Build(TwoSumJson, "x", Language.Cpp).IsSuccess);
+            Assert.Equal(JudgingErrorCodes.LanguageNotSupported, builder.Build(TwoSumJson, "x", (Language)99).Error.Code);
         }
 
         // ---- the driver's method name must be the one the starter code (T16) generates ----
@@ -169,6 +188,28 @@ namespace BRIK.Tests.Application.Judging
                 .Generate(sig, Language.CSharp).Value;
 
             Assert.Contains(" " + CSharpJudgeDriverStrategy.CSharpMethodName(sig.Name) + "(", template);
+        }
+
+        [Theory]
+        [InlineData("twoSum")]
+        [InlineData("isPalindrome")]
+        [InlineData("solve")]
+        [InlineData("a")]
+        [InlineData("maxProfit")]
+        [InlineData("lengthOfLongestSubstring")]
+        public void CppMethodName_MatchesStarterCodeTemplate(string functionName)
+        {
+            var json = "{\"name\":\"" + functionName + "\",\"params\":[{\"name\":\"x\",\"type\":\"int\"}],\"returns\":\"int\"}";
+            var sig = new FunctionSignatureParser().Parse(json).Value;
+            var services = new ServiceCollection();
+            services.AddCodeTemplates();
+            var provider = services.BuildServiceProvider();
+            var template = provider.GetRequiredService<ICodeTemplateGenerator>().Generate(sig, Language.Cpp).Value;
+            var program = new JudgeProgramBuilder(new FunctionSignatureParser(), new[] { new CppJudgeDriverStrategy() })
+                .Build(sig, template, Language.Cpp).Value;
+
+            Assert.Contains(" " + sig.Name + "(", template);
+            Assert.Contains("Solution()." + sig.Name + "(", program);
         }
     }
 

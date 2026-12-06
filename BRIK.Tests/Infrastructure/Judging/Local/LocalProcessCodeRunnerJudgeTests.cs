@@ -37,6 +37,11 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
         public CscFactAttribute() : base(@"C:\brik-judge\roslyn\csc.exe", @"C:\brik-judge\slots\0") { }
     }
 
+    public sealed class GppFactAttribute : JudgeToolFactAttribute
+    {
+        public GppFactAttribute() : base(@"C:\brik-judge\mingw\bin\g++.exe", @"C:\brik-judge\slots\0") { }
+    }
+
     /// <summary>Real compile/run through LocalProcessCodeRunner in DEMO MODE (Job Object, current user). Sequential in one class.</summary>
     [Trait("Category", "Judge")]
     [Collection("JudgeSlots")]
@@ -48,7 +53,12 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
 
         private LocalProcessCodeRunner NewRunner()
         {
-            var factory = new LanguageProfileFactory(new ILanguageProfile[] { new PythonProfile(), new CSharpProfile() });
+            var factory = new LanguageProfileFactory(new ILanguageProfile[]
+            {
+                new PythonProfile(),
+                new CSharpProfile(),
+                new CppProfile()
+            });
             return new LocalProcessCodeRunner(factory, new ProcessRunner(null), _pool, _options);
         }
 
@@ -122,11 +132,68 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             Assert.False(File.Exists(Path.Combine(@"C:\brik-judge\slots", "1", "main.py")));
         }
 
+        [GppFact]
+        public async Task Cpp_HelloWorld_CompilesAndRuns()
+        {
+            const string code = "#include <iostream>\n#include <string>\nint main() { std::string s; std::getline(std::cin, s); std::cout << \"Hello \" << s << std::endl; return 0; }";
+            using (var s = await NewRunner().StartAsync(Language.Cpp, code, _limits, CancellationToken.None))
+            {
+                var c = await s.CompileAsync(CancellationToken.None);
+                Assert.True(c.Success, c.Message);
+                var r = await s.RunAsync("world\n", CancellationToken.None);
+                Assert.Equal(0, r.ExitCode);
+                Assert.False(r.TimedOut);
+                Assert.Equal("Hello world", r.Stdout.Trim());
+            }
+        }
+
+        [GppFact]
+        public async Task Cpp_SyntaxError_FailsWithoutLeakingPaths()
+        {
+            using (var s = await NewRunner().StartAsync(Language.Cpp, "int main() { int x = ; }", _limits, CancellationToken.None))
+            {
+                var c = await s.CompileAsync(CancellationToken.None);
+                Assert.False(c.Success);
+                Assert.Contains("error:", c.Message);
+                Assert.DoesNotContain("brik-judge", c.Message, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain(@"slots\", c.Message, StringComparison.OrdinalIgnoreCase);
+                await Assert.ThrowsAsync<InvalidOperationException>(() => s.RunAsync("", CancellationToken.None));
+            }
+        }
+
+        [GppFact]
+        public async Task Cpp_InfiniteLoop_TimesOut()
+        {
+            var limits = new SandboxLimits(1000, 256, 1024);
+            using (var s = await NewRunner().StartAsync(Language.Cpp, "int main() { volatile int x = 0; while (true) x++; }", limits, CancellationToken.None))
+            {
+                var c = await s.CompileAsync(CancellationToken.None);
+                Assert.True(c.Success, c.Message);
+                var r = await s.RunAsync("", CancellationToken.None);
+                Assert.True(r.TimedOut);
+                Assert.True(r.TimeMs < 4000, "elapsed " + r.TimeMs);
+            }
+        }
+
+        [GppFact]
+        public async Task Cpp_SpawningChildProcess_IsBlockedByActiveProcessLimit()
+        {
+            const string code = "#include <cstdlib>\nint main() { int rc = std::system(\"cmd /c echo SPAWNED\"); return rc == 0 ? 0 : 1; }";
+            using (var s = await NewRunner().StartAsync(Language.Cpp, code, _limits, CancellationToken.None))
+            {
+                var c = await s.CompileAsync(CancellationToken.None);
+                Assert.True(c.Success, c.Message);
+                var r = await s.RunAsync("", CancellationToken.None);
+                Assert.NotEqual(0, r.ExitCode);
+                Assert.DoesNotContain("SPAWNED", r.Stdout);
+            }
+        }
+
         [PyFact]
-        public async Task Cpp_ThrowsNotSupported_WithoutTakingSlot()
+        public async Task UnsupportedLanguage_ThrowsNotSupported_WithoutTakingSlot()
         {
             await Assert.ThrowsAsync<NotSupportedException>(
-                () => NewRunner().StartAsync(Language.Cpp, "int main(){}", _limits, CancellationToken.None));
+                () => NewRunner().StartAsync((Language)99, "int main(){}", _limits, CancellationToken.None));
             Assert.Equal(2, _pool.AvailableCount);
         }
     }

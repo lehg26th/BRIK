@@ -262,18 +262,39 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
         }
 
         [Fact]
-        public void Factory_ReturnsProfileByLanguage()
+        public void Cpp_Compile_UsesMinGwGppWithCpp17AndStatic()
         {
-            var f = new LanguageProfileFactory(new ILanguageProfile[] { new PythonProfile(), new CSharpProfile() });
-            Assert.IsType<PythonProfile>(f.Get(Language.Python));
-            Assert.IsType<CSharpProfile>(f.Get(Language.CSharp));
+            var p = new CppProfile();
+            var cmd = p.Compile(Root, Slot);
+            Assert.Equal(@"C:\brik-judge\mingw\bin\g++.exe", cmd.Exe);
+            Assert.Equal(
+                new[] { "-O2", "-std=c++17", "-static", "-o", @"C:\brik-judge\slots\3\main.exe", @"C:\brik-judge\slots\3\main.cpp" },
+                cmd.Args.ToArray());
+            Assert.Equal("main.cpp", p.SourceFileName);
         }
 
         [Fact]
-        public void Factory_Cpp_ThrowsNotSupported()
+        public void Cpp_Run_ExecutesMainExeInSlot()
         {
-            var f = new LanguageProfileFactory(new ILanguageProfile[] { new PythonProfile(), new CSharpProfile() });
-            Assert.Throws<NotSupportedException>(() => f.Get(Language.Cpp));
+            var cmd = new CppProfile().Run(Root, Slot);
+            Assert.Equal(@"C:\brik-judge\slots\3\main.exe", cmd.Exe);
+            Assert.Empty(cmd.Args);
+        }
+
+        [Fact]
+        public void Factory_ReturnsProfileByLanguage()
+        {
+            var f = new LanguageProfileFactory(new ILanguageProfile[] { new PythonProfile(), new CSharpProfile(), new CppProfile() });
+            Assert.IsType<PythonProfile>(f.Get(Language.Python));
+            Assert.IsType<CSharpProfile>(f.Get(Language.CSharp));
+            Assert.IsType<CppProfile>(f.Get(Language.Cpp));
+        }
+
+        [Fact]
+        public void Factory_UnsupportedLanguage_ThrowsNotSupported()
+        {
+            var f = new LanguageProfileFactory(new ILanguageProfile[] { new PythonProfile(), new CSharpProfile(), new CppProfile() });
+            Assert.Throws<NotSupportedException>(() => f.Get((Language)99));
         }
 
         [Fact]
