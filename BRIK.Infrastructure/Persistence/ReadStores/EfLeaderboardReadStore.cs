@@ -27,16 +27,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
         public PagedResult<LeaderboardEntryDto> GetPage(int skip, int take)
         {
-            List<LeaderboardUserSeed> users = _db.Users
-                .AsNoTracking()
-                .Where(u => !u.IsLocked)
-                .Select(u => new LeaderboardUserSeed
-                {
-                    UserId = u.Id,
-                    UserName = u.UserName,
-                    CreatedAtUtc = u.CreatedAt
-                })
-                .ToList();
+            List<LeaderboardUserSeed> users = BuildActiveUsersQuery().ToList();
 
             if (users.Count == 0)
             {
@@ -56,15 +47,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
         public async Task<UserRankSummaryDto> GetUserRankAsync(int userId, CancellationToken cancellationToken)
         {
-            List<LeaderboardUserSeed> users = await _db.Users
-                .AsNoTracking()
-                .Where(u => !u.IsLocked)
-                .Select(u => new LeaderboardUserSeed
-                {
-                    UserId = u.Id,
-                    UserName = u.UserName,
-                    CreatedAtUtc = u.CreatedAt
-                })
+            List<LeaderboardUserSeed> users = await BuildActiveUsersQuery()
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
@@ -94,6 +77,19 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 HardCount = match.HardCount,
                 TotalPoints = match.TotalPoints
             };
+        }
+
+        private IQueryable<LeaderboardUserSeed> BuildActiveUsersQuery()
+        {
+            return _db.Users
+                .AsNoTracking()
+                .Where(u => !u.IsLocked && u.Role == Role.User)
+                .Select(u => new LeaderboardUserSeed
+                {
+                    UserId = u.Id,
+                    UserName = u.UserName,
+                    CreatedAtUtc = u.CreatedAt
+                });
         }
 
         private IQueryable<LeaderboardAcceptedProblemSeed> BuildAcceptedQuery()
