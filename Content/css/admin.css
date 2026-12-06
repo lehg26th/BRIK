@@ -639,6 +639,16 @@ a.adm-nav-link:not(.is-active):hover svg {
     white-space: nowrap;
 }
 
+.adm-sub-table .adm-btn-chip {
+    color: var(--adm-text-muted);
+    text-decoration: none;
+}
+
+.adm-sub-table .adm-btn-chip:hover,
+.adm-sub-table .adm-btn-chip:focus-visible {
+    color: var(--adm-text-primary);
+}
+
 .adm-sub-user {
     display: block;
     max-width: 148px;
