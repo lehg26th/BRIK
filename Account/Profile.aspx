@@ -144,7 +144,7 @@
                         <div class="profile-card">
                             <div class="profile-card-header">
                                 <h2 class="profile-card-title">Tiến độ giải bài toán</h2>
-                                <span class="profile-card-subtitle">
+                                <span class="profile-card-subtitle brik-meta-badge">
                                     Đã giải: <strong><asp:Literal ID="litSolvedCountCenter" runat="server" Mode="Encode" Text="0" /></strong> / <asp:Literal ID="litTotalProblems" runat="server" Mode="Encode" Text="0" /> bài
                                     (Tỉ lệ AC: <strong><asp:Literal ID="litAcceptanceRate" runat="server" Mode="Encode" Text="0%" /></strong>)
                                 </span>
@@ -201,7 +201,7 @@
                         <div class="profile-card">
                             <div class="profile-card-header">
                                 <h2 class="profile-card-title">Tổng quan bài nộp</h2>
-                                <span class="profile-card-subtitle">
+                                <span class="profile-card-subtitle brik-meta-badge">
                                     Chuỗi dài nhất: <strong><asp:Literal ID="litLongestStreak" runat="server" Mode="Encode" Text="0" /> ngày</strong>
                                 </span>
                             </div>

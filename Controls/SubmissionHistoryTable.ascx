@@ -13,7 +13,7 @@
                 <p class="sub-table-header-sub"><asp:Literal ID="litHeaderSubtitle" runat="server" Mode="Encode" /></p>
             </asp:PlaceHolder>
         </div>
-        <span class="sub-table-header-count" data-subs-count><%: SummaryText %></span>
+        <span class="sub-table-header-count brik-meta-badge" data-subs-count><%: SummaryText %></span>
     </div>
 
     <asp:Panel ID="pnlTableContent" runat="server">

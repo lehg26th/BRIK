@@ -32,9 +32,6 @@
 }
 
 .sub-table-header-count {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-text-muted);
     white-space: nowrap;
 }
 

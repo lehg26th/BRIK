@@ -298,6 +298,29 @@
     color: var(--color-medium-dark);
 }
 
+/* Neutral light-gray badge for card headers & table counters */
+.brik-meta-badge {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-neutral-100);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.brik-meta-badge:empty {
+    display: none;
+}
+
+.brik-meta-badge strong {
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
 /* Auth pages (Register / Login) */
 .brik-auth-page {
     display: flex;
