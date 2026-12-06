@@ -7,6 +7,7 @@ using BRIK.Application.Problems;
 using BRIK.Infrastructure;
 using BRIK.Infrastructure.Persistence;
 using BRIK.Infrastructure.Persistence.ReadStores;
+using BRIK.Infrastructure.Text;
 using BRIK.Security;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +36,7 @@ namespace BRIK
             services.AddInfrastructure(GetConnectionString());
             services.AddProblemReadStore();   // IProblemReadStore (AsNoTracking projections, T19)
             services.AddProblemQueries();     // IProblemQueries + IProblemWorkspaceQueries + code templates (T19, T22)
+            services.AddMarkdownRendering();  // IMarkdownRenderer: Markdig + HtmlSanitizer, singleton
             services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
             // ValidateScopes: resolving a scoped service (DbContext...) outside a request scope fails fast.

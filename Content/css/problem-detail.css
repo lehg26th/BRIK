@@ -163,11 +163,135 @@
     overflow-y: auto;
 }
 
-/* T22: statement shown as encoded plain text until Markdown rendering lands */
+/* Problem statement: sanitized HTML rendered from Markdown (IMarkdownRenderer).
+   Only colours/fonts from tokens.css, so it follows the active theme. */
 .problem-statement {
-    white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.6;
+    color: var(--color-text-primary);
+}
+
+.problem-statement > :first-child {
+    margin-top: 0;
+}
+
+.problem-statement > :last-child {
+    margin-bottom: 0;
+}
+
+.problem-statement h1,
+.problem-statement h2,
+.problem-statement h3,
+.problem-statement h4,
+.problem-statement h5,
+.problem-statement h6 {
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-text-primary);
+}
+
+.problem-statement h1 { font-size: 1.35rem; }
+.problem-statement h2 { font-size: 1.2rem; }
+.problem-statement h3 { font-size: 1.05rem; }
+.problem-statement h4,
+.problem-statement h5,
+.problem-statement h6 { font-size: 0.95rem; }
+
+.problem-statement p {
+    margin-bottom: 0.75rem;
+}
+
+.problem-statement ul,
+.problem-statement ol {
+    padding-left: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.problem-statement li + li {
+    margin-top: 0.25rem;
+}
+
+.problem-statement a {
+    color: var(--color-action-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.problem-statement a:hover {
+    color: var(--color-action-primary-hover);
+}
+
+.problem-statement code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.1em 0.35em;
+    border-radius: 0.25rem;
+    background-color: var(--color-neutral-100);
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.problem-statement pre {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background-color: var(--color-bg-page);
+    border: 1px solid var(--color-border-default);
+    border-left: 3px solid var(--color-action-primary);
+    border-radius: 0.25rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.problem-statement pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+    overflow-wrap: normal;
+}
+
+.problem-statement blockquote {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid var(--color-border-input);
+    color: var(--color-text-secondary);
+    background-color: var(--color-bg-page);
+}
+
+.problem-statement blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.problem-statement hr {
+    margin: 1rem 0;
+    border-color: var(--color-border-default);
+    opacity: 1;
+}
+
+.problem-statement table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+}
+
+.problem-statement th,
+.problem-statement td {
+    border: 1px solid var(--color-border-default);
+    padding: 0.35rem 0.65rem;
+    vertical-align: top;
+}
+
+.problem-statement th {
+    font-weight: 600;
+    background-color: var(--color-neutral-100);
 }
 
 .brik-sample-box__label {
