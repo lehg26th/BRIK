@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Web;
 using BRIK.Application;
 using BRIK.Application.Abstractions;
+using BRIK.Application.Leaderboard;
 using BRIK.Application.Problems;
 using BRIK.Infrastructure;
 using BRIK.Infrastructure.Persistence;
@@ -36,6 +37,8 @@ namespace BRIK
             services.AddInfrastructure(GetConnectionString());
             services.AddProblemReadStore();   // IProblemReadStore (AsNoTracking projections, T19)
             services.AddProblemQueries();     // IProblemQueries + IProblemWorkspaceQueries + code templates (T19, T22)
+            services.AddLeaderboardReadStore(); // ILeaderboardReadStore (F-34, GĐ-13)
+            services.AddLeaderboardQueries();   // ILeaderboardQueries (F-34)
             services.AddMarkdownRendering();  // IMarkdownRenderer: Markdig + HtmlSanitizer, singleton
             services.AddScoped<ICurrentUser, HttpCurrentUser>();
 

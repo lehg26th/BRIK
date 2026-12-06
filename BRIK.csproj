@@ -198,6 +198,8 @@
   <ItemGroup>
     <Content Include="Site.Master" />
     <Content Include="Default.aspx" />
+    <Content Include="Leaderboard.aspx" />
+    <Content Include="Content\css\leaderboard.css" />
     <Content Include="Controls\StreakBadge.ascx" />
     <Content Include="Controls\UserMenu.ascx" />
     <Content Include="Content\css\tokens.css" />
@@ -396,6 +398,13 @@
     <Compile Include="Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Leaderboard.aspx.cs">
+      <DependentUpon>Leaderboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Leaderboard.aspx.designer.cs">
+      <DependentUpon>Leaderboard.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Controls\StreakBadge.ascx.cs">
       <DependentUpon>StreakBadge.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -476,6 +485,7 @@
     <Content Include="Content\bootstrap-grid.css.map" />
     <Content Include="ConnectionStrings.config" />
     <None Include=".editorconfig" />
+    <Content Include="AppSettings.secrets.config" />
     <None Include="packages.config" />
     <!-- Connection strings: the template is committed; the real file is gitignored.
          Both are None, so neither is ever published (the server gets its own ConnectionStrings.config).
