@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web;
+using System.Web.Caching;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using BRIK.Application.Common;
@@ -20,6 +23,10 @@ namespace BRIK
     public partial class _Default : Page
     {
         private const int FeaturedPerTier = 3;
+        private const string HomeCacheKey = "BRIK:Home:Snapshot";
+
+        private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(60);
+        private static readonly SemaphoreSlim CacheRefreshLock = new SemaphoreSlim(1, 1);
 
         private static readonly IReadOnlyList<Difficulty> TierOrder =
             Array.AsReadOnly(new[] { Difficulty.Easy, Difficulty.Medium, Difficulty.Hard });
@@ -89,7 +96,52 @@ namespace BRIK
 
         private async Task LoadAsync(CancellationToken cancellationToken)
         {
-            SiteStatsDto stats = await _stats.GetSiteStatsAsync(cancellationToken);
+            HomeSnapshot snapshot = await GetOrRefreshSnapshotAsync(cancellationToken);
+
+            rptStats.DataSource = BuildStats(snapshot.Stats);
+            rptStats.DataBind();
+
+            rptTiers.DataSource = snapshot.Tiers;
+            rptTiers.DataBind();
+        }
+
+        private async Task<HomeSnapshot> GetOrRefreshSnapshotAsync(CancellationToken cancellationToken)
+        {
+            Cache cache = HttpRuntime.Cache;
+            HomeSnapshot cached = cache[HomeCacheKey] as HomeSnapshot;
+            if (cached != null)
+            {
+                return cached;
+            }
+
+            // Serialize cold/expired refreshes so concurrent requests do not stampede the database.
+            await CacheRefreshLock.WaitAsync(cancellationToken);
+            try
+            {
+                cached = cache[HomeCacheKey] as HomeSnapshot;
+                if (cached != null)
+                {
+                    return cached;
+                }
+
+                HomeSnapshot fresh = await FetchHomeSnapshotAsync(cancellationToken);
+                cache.Insert(
+                    HomeCacheKey,
+                    fresh,
+                    null,
+                    DateTime.UtcNow.Add(CacheDuration),
+                    Cache.NoSlidingExpiration);
+                return fresh;
+            }
+            finally
+            {
+                CacheRefreshLock.Release();
+            }
+        }
+
+        private async Task<HomeSnapshot> FetchHomeSnapshotAsync(CancellationToken cancellationToken)
+        {
+            SiteStatsDto stats = ClonePublicStats(await _stats.GetSiteStatsAsync(cancellationToken));
 
             var tiers = new List<TierItem>(TierOrder.Count);
             foreach (Difficulty difficulty in TierOrder)
@@ -100,6 +152,12 @@ namespace BRIK
                     FeaturedPerTier,
                     cancellationToken);
 
+                IReadOnlyList<ProblemListItemDto> items = result != null ? result.Items : null;
+                ProblemListItemDto[] publicProblems = (items ?? Array.Empty<ProblemListItemDto>())
+                    .Where(item => item != null)
+                    .Select(ToPublicProblemSummary)
+                    .ToArray();
+
                 tiers.Add(new TierItem
                 {
                     Difficulty = difficulty,
@@ -108,15 +166,59 @@ namespace BRIK
                     Points = (int)difficulty,
                     ProblemCount = CountFor(stats, difficulty),
                     Summary = GetTierSummary(difficulty),
-                    Problems = result.Items
+                    Problems = Array.AsReadOnly(publicProblems)
                 });
             }
 
-            rptStats.DataSource = BuildStats(stats);
-            rptStats.DataBind();
+            return new HomeSnapshot(stats, tiers.AsReadOnly());
+        }
 
-            rptTiers.DataSource = tiers;
-            rptTiers.DataBind();
+        private static SiteStatsDto ClonePublicStats(SiteStatsDto stats)
+        {
+            if (stats == null)
+            {
+                return new SiteStatsDto { Languages = Array.Empty<string>() };
+            }
+
+            IReadOnlyList<string> languages = stats.Languages ?? Array.Empty<string>();
+            return new SiteStatsDto
+            {
+                TotalProblems = stats.TotalProblems,
+                EasyProblems = stats.EasyProblems,
+                MediumProblems = stats.MediumProblems,
+                HardProblems = stats.HardProblems,
+                Languages = Array.AsReadOnly(languages.ToArray()),
+                JudgedSubmissions = stats.JudgedSubmissions,
+                RankedUsers = stats.RankedUsers
+            };
+        }
+
+        private static ProblemListItemDto ToPublicProblemSummary(ProblemListItemDto item)
+        {
+            // Strip per-user solve status so one visitor's flags never enter the shared cache.
+            IReadOnlyList<string> tags = item.Tags ?? Array.Empty<string>();
+            return new ProblemListItemDto
+            {
+                Id = item.Id,
+                Title = item.Title,
+                Slug = item.Slug,
+                Difficulty = item.Difficulty,
+                Tags = Array.AsReadOnly(tags.ToArray()),
+                AcceptanceRate = item.AcceptanceRate
+            };
+        }
+
+        private sealed class HomeSnapshot
+        {
+            public HomeSnapshot(SiteStatsDto stats, IReadOnlyList<TierItem> tiers)
+            {
+                Stats = stats;
+                Tiers = tiers;
+            }
+
+            public SiteStatsDto Stats { get; }
+
+            public IReadOnlyList<TierItem> Tiers { get; }
         }
 
         private static int CountFor(SiteStatsDto stats, Difficulty difficulty)

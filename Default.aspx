@@ -9,7 +9,7 @@
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero__bg" aria-hidden="true">
             <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-playback-rate="2">
-                <source src="<%: ResolveUrl("~/Content/images/code-screen2.mp4") %>" type="video/mp4" />
+                <source src="<%: Asset.Url("~/Content/images/code-screen2.mp4") %>" type="video/mp4" />
             </video>
             <div class="hero__scrim"></div>
         </div>
@@ -38,7 +38,7 @@
                         </span>
                         <span class="hero__lang-sep" aria-hidden="true">·</span>
                         <span class="hero__lang-item">
-                            <img class="hero__lang-img" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" alt="" width="14" height="14" aria-hidden="true" />
+                            <img class="hero__lang-img" src="<%: Asset.Url("~/Content/images/lang/python.svg") %>" alt="" width="14" height="14" aria-hidden="true" />
                             <span>Python</span>
                         </span>
                         <span class="hero__lang-sep" aria-hidden="true">·</span>

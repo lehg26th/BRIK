@@ -11,8 +11,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <asp:PlaceHolder runat="server">
             <script src="<%: Asset.Url("~/Scripts/theme-init.js") %>"></script>
-            <link rel="icon" type="image/png" href="<%: ResolveUrl("~/Content/images/favicon-32.png") %>" />
-            <link rel="stylesheet" href="<%: ResolveUrl("~/Content/bootstrap.min.css") %>" />
+            <link rel="icon" type="image/png" href="<%: Asset.Url("~/Content/images/favicon-32.png") %>" />
+            <link rel="stylesheet" href="<%: Asset.Url("~/Content/bootstrap.min.css") %>" />
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/fonts.css") %>" />
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/tokens.css") %>" />
             <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/bootstrap-bridge.css") %>" />
@@ -33,13 +33,13 @@
                     <a class="app-logo" href="~/" runat="server" aria-label="BRIK - Trang chủ">
                         <img
                             class="app-logo__img app-logo__img--light"
-                            src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                            src="<%: Asset.Url("~/Content/images/brik-logo.png") %>"
                             width="83"
                             height="28"
                             alt="BRIK" />
                         <img
                             class="app-logo__img app-logo__img--dark"
-                            src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                            src="<%: Asset.Url("~/Content/images/brik-logo-white.png") %>"
                             width="82"
                             height="28"
                             alt="BRIK" />
@@ -125,13 +125,13 @@
                                 <a href="~/" runat="server" class="app-footer__logo-link" aria-label="BRIK - Trang chủ">
                                     <img
                                         class="app-logo__img app-logo__img--light app-footer__logo"
-                                        src="<%: ResolveUrl("~/Content/images/brik-logo.png") %>"
+                                        src="<%: Asset.Url("~/Content/images/brik-logo.png") %>"
                                         width="94"
                                         height="32"
                                         alt="BRIK" />
                                     <img
                                         class="app-logo__img app-logo__img--dark app-footer__logo"
-                                        src="<%: ResolveUrl("~/Content/images/brik-logo-white.png") %>"
+                                        src="<%: Asset.Url("~/Content/images/brik-logo-white.png") %>"
                                         width="94"
                                         height="32"
                                         alt="BRIK" />
@@ -207,8 +207,8 @@
 
             <uc:AuthModal ID="ucAuthModal" runat="server" />
         </form>
-        <script src="<%: ResolveUrl("~/Scripts/bootstrap.bundle.min.js") %>"></script>
-        <script src="<%: ResolveUrl("~/Scripts/lib/lucide/lucide.min.js") %>"></script>
+        <script src="<%: Asset.Url("~/Scripts/bootstrap.bundle.min.js") %>"></script>
+        <script src="<%: Asset.Url("~/Scripts/lib/lucide/lucide.min.js") %>"></script>
         <script src="<%: Asset.Url("~/Scripts/site.js") %>"></script>
         <asp:ContentPlaceHolder ID="ScriptsContent" runat="server" />
     </body>
