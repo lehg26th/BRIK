@@ -244,37 +244,6 @@ namespace BRIK.Tests.Domain
         }
 
         [Fact]
-        public void TemporaryLock_FutureTimestamp_SetsLockedUntilAndKeepsIsLockedFalse()
-        {
-            var u = NewUser();
-            DateTime until = T0.AddMinutes(30);
-
-            u.TemporaryLock(until, T0);
-
-            Assert.Equal(until, u.LockedUntil);
-            Assert.False(u.IsLocked);
-            Assert.True(u.IsTemporarilyLocked(T0));
-            Assert.False(u.CanSignIn(T0));
-            Assert.False(u.IsTemporarilyLocked(until));
-            Assert.True(u.CanSignIn(until));
-        }
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-1)]
-        [InlineData(-3600)]
-        public void TemporaryLock_AtOrBeforeNow_ThrowsInvalidValueWithoutChangingLockedUntil(int offsetSeconds)
-        {
-            var u = NewUser();
-            DateTime invalidUntil = T0.AddSeconds(offsetSeconds);
-
-            DomainTestHelper.AssertCode(DomainErrorCodes.InvalidValue, () => u.TemporaryLock(invalidUntil, T0));
-
-            Assert.Null(u.LockedUntil);
-            Assert.False(u.IsLocked);
-        }
-
-        [Fact]
         public void Unlock_ClearsAdminLockAndTemporaryLock()
         {
             var u = NewUser();

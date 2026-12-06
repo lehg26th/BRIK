@@ -43,11 +43,7 @@
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
                     <h2 class="adm-form-card__title">1. Thông tin chung</h2>
-                    <div class="adm-form-card__hints">
-                        <span class="adm-form-card__chip">Định danh bài toán</span>
-                        <span class="adm-form-card__chip">Giới hạn tài nguyên</span>
-                        <span class="adm-form-card__chip">Chủ đề</span>
-                    </div>
+                    <span class="adm-form-card__hint">Định danh bài toán, tài nguyên CPU/RAM và chủ đề</span>
                 </div>
 
                 <div class="adm-form-row">
@@ -214,10 +210,7 @@
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
                     <h2 class="adm-form-card__title">2. Mô tả đề bài</h2>
-                    <div class="adm-form-card__hints">
-                        <span class="adm-form-card__chip">Markdown</span>
-                        <span class="adm-form-card__chip">Ví dụ và ràng buộc</span>
-                    </div>
+                    <span class="adm-form-card__hint">Định dạng Markdown · Yêu cầu, ví dụ và ràng buộc</span>
                 </div>
 
                 <div class="adm-toolbar-chips">
@@ -262,10 +255,7 @@
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
                     <h2 class="adm-form-card__title">3. Chữ ký hàm chấm</h2>
-                    <div class="adm-form-card__hints">
-                        <span class="adm-form-card__chip">JSON</span>
-                        <span class="adm-form-card__chip">Sinh mã khung và test</span>
-                    </div>
+                    <span class="adm-form-card__hint">Định dạng JSON · Sinh mã khung và test case</span>
                 </div>
 
                 <div class="adm-toolbar-chips">

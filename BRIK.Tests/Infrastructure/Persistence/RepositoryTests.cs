@@ -298,67 +298,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        [Fact]
-        public async Task UserRepository_CountActiveAdminsAsync_CountsOnlyUnlockedAdmins()
-        {
-            int before;
-            using (var provider = BuildProvider())
-            using (var scope = provider.CreateScope())
-            {
-                before = await scope.ServiceProvider.GetRequiredService<IUserRepository>().CountActiveAdminsAsync(Now, Ct);
-            }
-
-            User regularUser = DatabaseFixture.NewUser();
-            User lockedAdmin = DatabaseFixture.NewUser();
-            lockedAdmin.ChangeRole(Role.Admin);
-            lockedAdmin.Lock();
-            User tempLockedAdmin = DatabaseFixture.NewUser();
-            tempLockedAdmin.ChangeRole(Role.Admin);
-            tempLockedAdmin.TemporaryLock(Now.AddMinutes(10), Now);
-            User activeAdmin = DatabaseFixture.NewUser();
-            activeAdmin.ChangeRole(Role.Admin);
-
-            _fx.SaveUser(regularUser);
-            _fx.SaveUser(lockedAdmin);
-            _fx.SaveUser(tempLockedAdmin);
-
-            using (var provider = BuildProvider())
-            using (var scope = provider.CreateScope())
-            {
-                var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                // LockedUntil > now is excluded; LockedUntil <= now is counted.
-                Assert.Equal(before, await repo.CountActiveAdminsAsync(Now, Ct));
-                Assert.Equal(before + 1, await repo.CountActiveAdminsAsync(Now.AddMinutes(10), Ct));
-            }
-
-            _fx.SaveUser(activeAdmin);
-
-            using (var provider = BuildProvider())
-            using (var scope = provider.CreateScope())
-            {
-                var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-                Assert.Equal(before + 1, await repo.CountActiveAdminsAsync(Now, Ct));
-                Assert.Equal(before + 2, await repo.CountActiveAdminsAsync(Now.AddMinutes(10), Ct));
-
-                User loadedActive = await repo.GetByIdAsync(activeAdmin.Id, Ct);
-                loadedActive.Lock();
-                await uow.SaveChangesAsync(Ct);
-                Assert.Equal(before, await repo.CountActiveAdminsAsync(Now, Ct));
-                Assert.Equal(before + 1, await repo.CountActiveAdminsAsync(Now.AddMinutes(10), Ct));
-
-                User loadedLocked = await repo.GetByIdAsync(lockedAdmin.Id, Ct);
-                loadedLocked.Unlock();
-                await uow.SaveChangesAsync(Ct);
-                Assert.Equal(before + 1, await repo.CountActiveAdminsAsync(Now, Ct));
-
-                loadedLocked.ChangeRole(Role.User);
-                await uow.SaveChangesAsync(Ct);
-                Assert.Equal(before, await repo.CountActiveAdminsAsync(Now, Ct));
-            }
-        }
-
         // ---------- SubmissionRepository ----------
 
         private int NewPublishableProblemId()

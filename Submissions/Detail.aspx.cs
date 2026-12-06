@@ -28,30 +28,11 @@ namespace BRIK.Submissions
         {
             if (!IsPostBack)
             {
-                string from = Request.QueryString["from"];
-                bool isAdmin = Context != null
-                    && Context.User != null
-                    && Context.User.Identity != null
-                    && Context.User.Identity.IsAuthenticated
-                    && Context.User.IsInRole(nameof(Role.Admin));
-                bool fromAdmin = isAdmin && string.Equals(from, "admin", StringComparison.OrdinalIgnoreCase);
-                bool fromProfile = !fromAdmin && string.Equals(from, "profile", StringComparison.OrdinalIgnoreCase);
-
-                phBreadcrumbAdmin.Visible = fromAdmin;
+                bool fromProfile = string.Equals(Request.QueryString["from"], "profile", StringComparison.OrdinalIgnoreCase);
                 phBreadcrumbProfile.Visible = fromProfile;
-
-                if (fromAdmin)
-                {
-                    lnkBreadcrumbHistory.HRef = ResolveUrl("~/Admin/Submissions.aspx");
-                    litBreadcrumbHistory.Text = "Toàn bộ bài nộp";
-                }
-                else
-                {
-                    lnkBreadcrumbHistory.HRef = fromProfile
-                        ? ResolveUrl("~/Account/Profile.aspx#submissions")
-                        : ResolveUrl("~/Submissions/");
-                    litBreadcrumbHistory.Text = "Lịch sử nộp bài";
-                }
+                lnkBreadcrumbHistory.HRef = fromProfile
+                    ? ResolveUrl("~/Account/Profile.aspx#submissions")
+                    : ResolveUrl("~/Submissions/");
 
                 RegisterAsyncTask(new PageAsyncTask(LoadSubmissionAsync));
             }

@@ -115,19 +115,6 @@ namespace BRIK.Domain.Entities
             IsLocked = true;
         }
 
-        /// <summary>Admin temporary lock until <paramref name="lockedUntilUtc"/> (F-42).</summary>
-        public void TemporaryLock(DateTime lockedUntilUtc, DateTime now)
-        {
-            if (lockedUntilUtc <= now)
-            {
-                throw new DomainException(
-                    DomainErrorCodes.InvalidValue,
-                    "Thời điểm kết thúc tạm khóa phải sau thời điểm hiện tại.");
-            }
-
-            LockedUntil = lockedUntilUtc;
-        }
-
         /// <summary>Removes the admin lock and any temporary lockout.</summary>
         public void Unlock()
         {

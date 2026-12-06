@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Domain.Entities;
@@ -23,9 +22,6 @@ namespace BRIK.Domain.Interfaces
 
         /// <summary>BR-02 pre-check; <paramref name="email"/> is trimmed and lower-cased like User.Email.</summary>
         Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken);
-
-        /// <summary>Counts active Admin accounts (Role == Admin &amp;&amp; !IsLocked &amp;&amp; not temporarily locked) for F-42 / GĐ-18 guard.</summary>
-        Task<int> CountActiveAdminsAsync(DateTime nowUtc, CancellationToken cancellationToken);
 
         void Add(User user);
     }

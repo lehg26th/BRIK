@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -17,13 +16,12 @@ using BRIK.Domain.ValueObjects;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Creates, updates, publishes, and archives problems for Admin (F-17, F-18, UC-10, UC-11), enforcing Admin authorization,
-    /// BR-24 signature rules, BR-01 slug uniqueness, BR-17 lifecycle rules, and Q-31 test compatibility when updating signatures.
+    /// Creates and updates problems for Admin (F-17, UC-10), enforcing Admin authorization,
+    /// BR-24 signature rules, BR-01 slug uniqueness, and Q-31 test compatibility when updating signatures.
     /// </summary>
     public sealed class AdminProblemService : IAdminProblemService
     {
         private const string SlugDuplicateMessage = "Slug đã tồn tại.";
-        private const string ProblemNotFoundMessage = "Không tìm thấy bài toán.";
 
         private readonly ICurrentUser _currentUser;
         private readonly IProblemRepository _problems;
@@ -163,67 +161,6 @@ namespace BRIK.Application.Admin
             }
 
             return await SaveWithSlugConflictAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        public Task<Result> PublishAsync(int id, CancellationToken cancellationToken)
-        {
-            return TransitionStatusAsync(id, p => p.Publish(), "PublishProblem", cancellationToken);
-        }
-
-        public Task<Result> ArchiveAsync(int id, CancellationToken cancellationToken)
-        {
-            return TransitionStatusAsync(id, p => p.Archive(), "ArchiveProblem", cancellationToken);
-        }
-
-        private async Task<Result> TransitionStatusAsync(
-            int id,
-            Action<Problem> transition,
-            string traceAction,
-            CancellationToken cancellationToken)
-        {
-            Result auth = AdminAuthorization.RequireAdmin(_currentUser);
-            if (auth.IsFailure)
-            {
-                return auth;
-            }
-
-            if (id <= 0)
-            {
-                return ProblemNotFoundFailure();
-            }
-
-            Problem problem = await _problems.GetForUpdateAsync(id, cancellationToken).ConfigureAwait(false);
-            if (problem == null)
-            {
-                return ProblemNotFoundFailure();
-            }
-
-            try
-            {
-                transition(problem);
-            }
-            catch (DomainException ex)
-            {
-                return Result.Failure(DomainErrorMessages.ToError(ex));
-            }
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            Trace.TraceInformation(
-                "Admin action: actorUserId={0}, action={1}, problemId={2}",
-                GetActorUserId(),
-                traceAction,
-                problem.Id);
-            return Result.Success();
-        }
-
-        private int GetActorUserId()
-        {
-            return _currentUser.UserId.HasValue ? _currentUser.UserId.Value : 0;
-        }
-
-        private static Result ProblemNotFoundFailure()
-        {
-            return Result.Failure(new Error(ErrorType.NotFound, "Problem.NotFound", ProblemNotFoundMessage));
         }
 
         private async Task<Result<PreparedInput>> ValidateAndPrepareAsync(

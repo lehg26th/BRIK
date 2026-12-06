@@ -211,13 +211,9 @@
     <Content Include="Content\css\landing.css" />
     <Content Include="Content\css\admin.css" />
     <Content Include="Admin\Admin.Master" />
-    <Content Include="Admin\Default.aspx" />
     <Content Include="Admin\Problems.aspx" />
     <Content Include="Admin\ProblemEdit.aspx" />
     <Content Include="Admin\TestCases.aspx" />
-    <Content Include="Admin\Tags.aspx" />
-    <Content Include="Admin\Users.aspx" />
-    <Content Include="Admin\Submissions.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
@@ -374,13 +370,6 @@
     <Compile Include="Admin\Admin.Master.designer.cs">
       <DependentUpon>Admin.Master</DependentUpon>
     </Compile>
-    <Compile Include="Admin\Default.aspx.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin\Default.aspx.designer.cs">
-      <DependentUpon>Default.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Admin\Problems.aspx.cs">
       <DependentUpon>Problems.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -401,27 +390,6 @@
     </Compile>
     <Compile Include="Admin\TestCases.aspx.designer.cs">
       <DependentUpon>TestCases.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Admin\Tags.aspx.cs">
-      <DependentUpon>Tags.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin\Tags.aspx.designer.cs">
-      <DependentUpon>Tags.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Admin\Users.aspx.cs">
-      <DependentUpon>Users.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin\Users.aspx.designer.cs">
-      <DependentUpon>Users.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Admin\Submissions.aspx.cs">
-      <DependentUpon>Submissions.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin\Submissions.aspx.designer.cs">
-      <DependentUpon>Submissions.aspx</DependentUpon>
     </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
