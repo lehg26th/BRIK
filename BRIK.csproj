@@ -241,7 +241,6 @@
     <Content Include="Content\fonts\jetbrains-mono-vietnamese-wght-normal.woff2" />
     <Content Include="Content\images\brik-logo.png" />
     <Content Include="Content\images\brik-logo-white.png" />
-    <Content Include="Content\images\code-screen.mp4" />
     <Content Include="Content\images\code-screen2.mp4" />
     <Content Include="Content\images\favicon-32.png" />
     <Content Include="Content\images\lang\cpp.svg" />
