@@ -11,6 +11,10 @@ namespace BRIK.Application.Leaderboard
     {
         PagedResult<LeaderboardEntryDto> GetPage(int skip, int take);
 
+        PagedResult<LeaderboardEntryDto> GetPage(LeaderboardFilterOptions filter, int skip, int take);
+
         Task<UserRankSummaryDto> GetUserRankAsync(int userId, CancellationToken cancellationToken);
+
+        Task<LeaderboardCommunityStatsDto> GetCommunityStatsAsync(CancellationToken cancellationToken);
     }
 }

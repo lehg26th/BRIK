@@ -105,5 +105,45 @@ namespace BRIK.Tests.Leaderboard
             Assert.Equal("charlie", rankings[2].UserName);
             Assert.Equal(0, rankings[2].TotalPoints);
         }
+
+        [Fact]
+        public void FilterAndSort_FiltersSearchAndDifficulty_AndPreservesGlobalRank()
+        {
+            var rankings = new List<LeaderboardEntryDto>
+            {
+                new LeaderboardEntryDto { Rank = 1, UserId = 1, UserName = "alice_pro", EasyCount = 1, MediumCount = 0, HardCount = 3, TotalPoints = 10 },
+                new LeaderboardEntryDto { Rank = 2, UserId = 2, UserName = "bob_dev", EasyCount = 5, MediumCount = 2, HardCount = 0, TotalPoints = 9 },
+                new LeaderboardEntryDto { Rank = 3, UserId = 3, UserName = "alice_jr", EasyCount = 2, MediumCount = 1, HardCount = 1, TotalPoints = 7 }
+            };
+
+            IReadOnlyList<LeaderboardEntryDto> searchResult = LeaderboardRanker.FilterAndSort(
+                rankings,
+                new LeaderboardFilterOptions { Search = "ALICE" });
+            Assert.Equal(2, searchResult.Count);
+            Assert.Equal(1, searchResult[0].Rank);
+            Assert.Equal(3, searchResult[1].Rank);
+
+            IReadOnlyList<LeaderboardEntryDto> hardFiltered = LeaderboardRanker.FilterAndSort(
+                rankings,
+                new LeaderboardFilterOptions { DifficultyFilter = Difficulty.Hard });
+            Assert.Equal(2, hardFiltered.Count);
+            Assert.Equal("alice_pro", hardFiltered[0].UserName);
+            Assert.Equal("alice_jr", hardFiltered[1].UserName);
+
+            IReadOnlyList<LeaderboardEntryDto> solvedSorted = LeaderboardRanker.FilterAndSort(
+                rankings,
+                new LeaderboardFilterOptions { Sort = LeaderboardSort.SolvedDesc });
+            Assert.Equal("bob_dev", solvedSorted[0].UserName);
+            Assert.Equal(2, solvedSorted[0].Rank);
+            Assert.Equal("alice_pro", solvedSorted[1].UserName);
+            Assert.Equal("alice_jr", solvedSorted[2].UserName);
+
+            IReadOnlyList<LeaderboardEntryDto> hardSorted = LeaderboardRanker.FilterAndSort(
+                rankings,
+                new LeaderboardFilterOptions { Sort = LeaderboardSort.HardDesc });
+            Assert.Equal("alice_pro", hardSorted[0].UserName);
+            Assert.Equal("alice_jr", hardSorted[1].UserName);
+            Assert.Equal("bob_dev", hardSorted[2].UserName);
+        }
     }
 }

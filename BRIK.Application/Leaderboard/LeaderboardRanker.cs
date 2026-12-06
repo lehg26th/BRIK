@@ -139,6 +139,67 @@ namespace BRIK.Application.Leaderboard
             return result;
         }
 
+        /// <summary>
+        /// Filters and re-orders already-ranked leaderboard entries while keeping each user's global Rank intact.
+        /// </summary>
+        public static IReadOnlyList<LeaderboardEntryDto> FilterAndSort(
+            IReadOnlyList<LeaderboardEntryDto> rankings,
+            LeaderboardFilterOptions filter)
+        {
+            if (rankings == null) throw new ArgumentNullException("rankings");
+
+            IEnumerable<LeaderboardEntryDto> query = rankings.Where(r => r != null);
+
+            if (filter != null)
+            {
+                if (!string.IsNullOrWhiteSpace(filter.Search))
+                {
+                    string needle = filter.Search.Trim();
+                    query = query.Where(r =>
+                        r.UserName != null &&
+                        r.UserName.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0);
+                }
+
+                if (filter.DifficultyFilter.HasValue)
+                {
+                    switch (filter.DifficultyFilter.Value)
+                    {
+                        case Difficulty.Easy:
+                            query = query.Where(r => r.EasyCount > 0);
+                            break;
+                        case Difficulty.Medium:
+                            query = query.Where(r => r.MediumCount > 0);
+                            break;
+                        case Difficulty.Hard:
+                            query = query.Where(r => r.HardCount > 0);
+                            break;
+                    }
+                }
+
+                switch (filter.Sort)
+                {
+                    case LeaderboardSort.PointsDesc:
+                        query = query.OrderByDescending(r => r.TotalPoints).ThenBy(r => r.Rank);
+                        break;
+                    case LeaderboardSort.SolvedDesc:
+                        query = query.OrderByDescending(r => r.EasyCount + r.MediumCount + r.HardCount).ThenBy(r => r.Rank);
+                        break;
+                    case LeaderboardSort.HardDesc:
+                        query = query.OrderByDescending(r => r.HardCount).ThenBy(r => r.Rank);
+                        break;
+                    default:
+                        query = query.OrderBy(r => r.Rank);
+                        break;
+                }
+            }
+            else
+            {
+                query = query.OrderBy(r => r.Rank);
+            }
+
+            return query.ToList();
+        }
+
         private sealed class UserScoreAggregate
         {
             public int EasyCount;
