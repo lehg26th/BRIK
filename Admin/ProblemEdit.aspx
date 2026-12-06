@@ -14,15 +14,10 @@
             </div>
             <div class="adm-page-actions">
                 <asp:PlaceHolder ID="phEditActions" runat="server" Visible="false">
-                    <button
-                        type="button"
-                        class="adm-btn-secondary"
-                        disabled="disabled"
-                        aria-disabled="true"
-                        title="Quản lý Test cases (Sẽ có ở bản sau)">
+                    <a id="lnkTestCases" runat="server" class="adm-btn-secondary" title="Quản lý Test cases">
                         <i data-lucide="flask-conical" aria-hidden="true"></i>
                         <span>Test cases</span>
-                    </button>
+                    </a>
                     <a id="lnkPreviewProblem" runat="server" target="_blank" rel="noopener noreferrer" class="adm-btn-secondary">
                         <i data-lucide="external-link" aria-hidden="true"></i>
                         <span>Xem bài toán</span>
@@ -47,7 +42,7 @@
             <!-- Card 1: General info, execution limits & tags -->
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
-                    <h2 class="adm-form-card__title">1. Thông tin chung &amp; Giới hạn thực thi</h2>
+                    <h2 class="adm-form-card__title">1. Thông tin chung</h2>
                     <span class="adm-form-card__hint">Định danh bài toán, tài nguyên CPU/RAM và chủ đề</span>
                 </div>
 
@@ -260,7 +255,7 @@
             <div class="adm-form-card">
                 <div class="adm-form-card__header">
                     <h2 class="adm-form-card__title">3. Chữ ký hàm chấm</h2>
-                    <span class="adm-form-card__hint">Định dạng JSON BR-24 · Sinh mã khung và test case</span>
+                    <span class="adm-form-card__hint">Định dạng JSON · Sinh mã khung và test case</span>
                 </div>
 
                 <div class="adm-toolbar-chips">
@@ -293,9 +288,10 @@
                     <div class="adm-code-hint">
                         <i data-lucide="lightbulb" class="adm-code-hint__icon" aria-hidden="true"></i>
                         <span class="adm-code-hint__text">
-                            <strong>Gợi ý cú pháp BR-24:</strong>
-                            {"name":"fn_name","params":[{"name":"param1","type":"int[]"}],"returns":"int[]"}
-                            — Kiểu hỗ trợ: int, long, double, bool, string, int[], string[]
+                            <strong>Gợi ý cú pháp:</strong>
+                            <code>{"name":"fn_name","params":[{"name":"param1","type":"int[]"}],"returns":"int[]"}</code>
+                            - Kiểu hỗ trợ:
+                            <code>int</code>, <code>long</code>, <code>double</code>, <code>bool</code>, <code>string</code>, <code>int[]</code>, <code>string[]</code>
                         </span>
                     </div>
                 </div>

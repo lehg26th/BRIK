@@ -14,6 +14,7 @@ namespace BRIK.Admin
         protected global::System.Web.UI.WebControls.Literal litFormTitle;
         protected global::System.Web.UI.WebControls.Literal litFormSubtitle;
         protected global::System.Web.UI.WebControls.PlaceHolder phEditActions;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTestCases;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkPreviewProblem;
         protected global::System.Web.UI.WebControls.Panel pnlError;
         protected global::System.Web.UI.WebControls.Literal litError;

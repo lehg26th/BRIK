@@ -20,6 +20,16 @@
                     <div class="brik-user-menu__name"><%: UserName %></div>
                     <div class="brik-user-menu__role"><%: RoleText %></div>
                 </div>
+                <asp:LinkButton
+                    ID="lnkSwitchAccount"
+                    runat="server"
+                    CssClass="brik-user-menu__switch-btn brik-user-menu__switch"
+                    CausesValidation="false"
+                    OnClick="lnkSwitchAccount_Click"
+                    ToolTip="Chuyển tài khoản"
+                    aria-label="Chuyển tài khoản">
+                    <i data-lucide="arrow-left-right" aria-hidden="true"></i>
+                </asp:LinkButton>
             </div>
         </li>
         <li><hr class="dropdown-divider" /></li>

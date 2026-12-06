@@ -8,8 +8,8 @@
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero__bg" aria-hidden="true">
-            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1">
-                <source src="<%: ResolveUrl("~/Content/images/code-screen.mp4") %>" type="video/mp4" />
+            <video class="hero__video" autoplay muted loop playsinline preload="metadata" tabindex="-1" data-playback-rate="2">
+                <source src="<%: ResolveUrl("~/Content/images/code-screen2.mp4") %>" type="video/mp4" />
             </video>
             <div class="hero__scrim"></div>
         </div>
@@ -20,8 +20,8 @@
                     <span class="hero__title-accent">Chấm code tức thì.</span>
                 </h1>
                 <p class="hero__lead">
-                    Viết lời giải bằng C#, Python 3 hoặc C++. Hệ thống chạy code trong sandbox Job Object cách ly,
-                    chấm trên test công khai và test ẩn, trả về verdict cùng thời gian chạy.
+                    Giải bài tập trực tiếp trên trình duyệt, chạy thử với ví dụ rồi nộp bài chấm trên bộ test công khai
+                    và test ẩn. Nhận kết quả kèm thời gian chạy ngay lập tức.
                 </p>
                 <div class="hero__actions">
                     <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
@@ -39,15 +39,15 @@
                         <span class="hero__lang-sep" aria-hidden="true">·</span>
                         <span class="hero__lang-item">
                             <img class="hero__lang-img" src="<%: ResolveUrl("~/Content/images/lang/python.svg") %>" alt="" width="14" height="14" aria-hidden="true" />
-                            <span>Python 3</span>
+                            <span>Python</span>
                         </span>
                         <span class="hero__lang-sep" aria-hidden="true">·</span>
                         <span class="hero__lang-item">
                             <span class="hero__lang-icon hero__lang-icon--cpp" aria-hidden="true"></span>
-                            <span>C++17</span>
+                            <span>C++</span>
                         </span>
                     </li>
-                    <li>Test mẫu và test ẩn</li>
+                    <li>Chấm bài tự động</li>
                     <li>Job Object sandbox</li>
                 </ul>
             </div>
@@ -59,23 +59,22 @@
                         <span class="editor__title">1. Two Sum</span>
                         <span class="editor__badge">Easy</span>
                         <div class="editor__langs" role="group" aria-label="Chọn ngôn ngữ">
-                            <button type="button" class="editor__lang is-active" data-lang="cpp" aria-pressed="true">C++17</button>
+                            <button type="button" class="editor__lang" data-lang="cpp" aria-pressed="false">C++17</button>
                             <button type="button" class="editor__lang" data-lang="python" aria-pressed="false">Python 3</button>
-                            <button type="button" class="editor__lang" data-lang="csharp" aria-pressed="false">C#</button>
+                            <button type="button" class="editor__lang is-active" data-lang="csharp" aria-pressed="true">C#</button>
                         </div>
                     </div>
-                    <pre class="editor__code"><code data-role="code"><span class="tok-kw">class</span> <span class="tok-type">Solution</span> {
-<span class="tok-kw">public</span><span class="tok-op">:</span>
-    <span class="tok-type">vector</span><span class="tok-op">&lt;</span><span class="tok-type">int</span><span class="tok-op">&gt;</span> <span class="tok-fn">twoSum</span>(<span class="tok-type">vector</span><span class="tok-op">&lt;</span><span class="tok-type">int</span><span class="tok-op">&gt;&amp;</span> <span class="tok-param">nums</span>, <span class="tok-type">int</span> <span class="tok-param">target</span>) {
-        <span class="tok-type">unordered_map</span><span class="tok-op">&lt;</span><span class="tok-type">int</span>, <span class="tok-type">int</span><span class="tok-op">&gt;</span> <span class="tok-param">seen</span>;
-        <span class="tok-kw">for</span> (<span class="tok-type">int</span> <span class="tok-param">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-param">i</span> <span class="tok-op">&lt;</span> (<span class="tok-type">int</span>)<span class="tok-param">nums</span>.<span class="tok-fn">size</span>(); <span class="tok-param">i</span><span class="tok-op">++</span>) {
-            <span class="tok-kw">auto</span> <span class="tok-param">it</span> <span class="tok-op">=</span> <span class="tok-param">seen</span>.<span class="tok-fn">find</span>(<span class="tok-param">target</span> <span class="tok-op">-</span> <span class="tok-param">nums</span>[<span class="tok-param">i</span>]);
-            <span class="tok-kw">if</span> (<span class="tok-param">it</span> <span class="tok-op">!=</span> <span class="tok-param">seen</span>.<span class="tok-fn">end</span>()) <span class="tok-kw">return</span> {<span class="tok-param">it</span><span class="tok-op">-&gt;</span><span class="tok-param">second</span>, <span class="tok-param">i</span>};
+                    <pre class="editor__code"><code data-role="code"><span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-type">Solution</span> {
+    <span class="tok-kw">public</span> <span class="tok-type">int</span>[] <span class="tok-fn">TwoSum</span>(<span class="tok-type">int</span>[] <span class="tok-param">nums</span>, <span class="tok-type">int</span> <span class="tok-param">target</span>) {
+        <span class="tok-kw">var</span> <span class="tok-param">seen</span> <span class="tok-op">=</span> <span class="tok-kw">new</span> <span class="tok-type">Dictionary</span><span class="tok-op">&lt;</span><span class="tok-type">int</span>, <span class="tok-type">int</span><span class="tok-op">&gt;</span>();
+        <span class="tok-kw">for</span> (<span class="tok-type">int</span> <span class="tok-param">i</span> <span class="tok-op">=</span> <span class="tok-num">0</span>; <span class="tok-param">i</span> <span class="tok-op">&lt;</span> <span class="tok-param">nums</span>.<span class="tok-param">Length</span>; <span class="tok-param">i</span><span class="tok-op">++</span>) {
+            <span class="tok-kw">if</span> (<span class="tok-param">seen</span>.<span class="tok-fn">TryGetValue</span>(<span class="tok-param">target</span> <span class="tok-op">-</span> <span class="tok-param">nums</span>[<span class="tok-param">i</span>], <span class="tok-kw">out</span> <span class="tok-type">int</span> <span class="tok-param">j</span>))
+                <span class="tok-kw">return</span> <span class="tok-kw">new</span>[] { <span class="tok-param">j</span>, <span class="tok-param">i</span> };
             <span class="tok-param">seen</span>[<span class="tok-param">nums</span>[<span class="tok-param">i</span>]] <span class="tok-op">=</span> <span class="tok-param">i</span>;
         }
-        <span class="tok-kw">return</span> {};
+        <span class="tok-kw">return</span> <span class="tok-kw">new</span> <span class="tok-type">int</span>[<span class="tok-num">0</span>];
     }
-};</code><span class="editor__cursor" aria-hidden="true"></span></pre>
+}</code><span class="editor__cursor" aria-hidden="true"></span></pre>
                     <div class="editor__status" data-state="done" role="status" aria-live="polite">
                         <div class="editor__state editor__state--typing">Đang viết lời giải…</div>
                         <div class="editor__state editor__state--pending">
@@ -87,7 +86,7 @@
                                 <span>
                                     <b>Running</b> · test <span aria-hidden="true"><span data-role="test-count">0</span> / 25</span>
                                 </span>
-                                <span data-role="lang-name">C++17</span>
+                                <span data-role="lang-name">C#</span>
                             </div>
                             <div class="editor__progress" aria-hidden="true">
                                 <span class="editor__progress-fill" data-role="progress"></span>
@@ -99,8 +98,8 @@
                                 Accepted
                             </span>
                             <span class="editor__metric">25 / 25 test</span>
-                            <span class="editor__metric" data-role="runtime">38 ms</span>
-                            <span class="editor__metric" data-role="percentile">nhanh hơn 82,5%</span>
+                            <span class="editor__metric" data-role="runtime">61 ms</span>
+                            <span class="editor__metric" data-role="percentile">nhanh hơn 58,7%</span>
                             <button type="button" class="editor__replay" data-role="replay">
                                 <i data-lucide="rotate-ccw" class="editor__replay-icon" aria-hidden="true"></i>
                                 <span>Xem lại</span>
@@ -235,15 +234,13 @@
     <section class="cta lp-grid" aria-labelledby="cta-title">
         <div class="lp-container">
             <h2 id="cta-title" class="cta__title">Bắt đầu giải bài toán đầu tiên</h2>
-            <p class="cta__lead">Không cần cài đặt môi trường. Mở trình duyệt, chọn bài và bắt đầu viết code ngay.</p>
+            <p class="cta__lead">Không cần cài đặt trình biên dịch hay cấu hình máy. Chọn một bài toán và nộp lời giải đầu tiên chỉ trong vài phút.</p>
             <div class="cta__actions">
                 <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
                     Xem danh sách bài
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
                 </a>
-                <asp:PlaceHolder ID="phCtaRegister" runat="server">
-                    <a class="lp-btn lp-btn--outline" href="~/Account/Register.aspx" runat="server" data-auth-modal="register">Tạo tài khoản</a>
-                </asp:PlaceHolder>
+                <a class="lp-btn lp-btn--outline" href="~/Problems/Detail.aspx?slug=two-sum" runat="server">Thử ngay bài Two Sum</a>
             </div>
         </div>
     </section>

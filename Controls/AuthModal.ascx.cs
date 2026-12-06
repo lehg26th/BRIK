@@ -1,6 +1,5 @@
 using System;
 using System.Web.UI;
-using BRIK.Common;
 
 namespace BRIK.Controls
 {
@@ -18,7 +17,6 @@ namespace BRIK.Controls
     {
         private const string LoginTab = "login";
         private const string RegisterTab = "register";
-        private const string AccountFolder = "~/Account/";
 
         private bool _openLoginAfterRegister;
 
@@ -66,20 +64,12 @@ namespace BRIK.Controls
 
         private bool ShouldRender()
         {
-            if (!Page.IsAsync)
-            {
-                return false;
-            }
-
             if (Context.User != null && Context.User.Identity != null && Context.User.Identity.IsAuthenticated)
             {
                 return false;
             }
 
-            string path = Request.AppRelativeCurrentExecutionFilePath ?? string.Empty;
-            return !path.StartsWith(AccountFolder, StringComparison.OrdinalIgnoreCase)
-                && !path.Equals(ErrorPages.ErrorPath, StringComparison.OrdinalIgnoreCase)
-                && !path.Equals(ErrorPages.NotFoundPath, StringComparison.OrdinalIgnoreCase);
+            return AuthModalSignal.CanHostPublicAuthModal(Page, Request);
         }
     }
 }

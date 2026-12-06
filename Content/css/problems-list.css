@@ -27,14 +27,17 @@
 .brik-breadcrumb__list a {
     color: var(--color-text-muted);
     text-decoration: none;
+    transition: color 150ms ease;
 }
 
-.brik-breadcrumb__list a:hover {
-    color: var(--color-text-primary);
+.brik-breadcrumb__list a:hover,
+.brik-breadcrumb__list a:focus-visible {
+    color: var(--color-action-primary);
 }
 
 .brik-breadcrumb__list [aria-current="page"] {
-    color: var(--color-text-primary);
+    color: var(--color-text-secondary);
+    font-weight: 500;
 }
 
 .pl-header {

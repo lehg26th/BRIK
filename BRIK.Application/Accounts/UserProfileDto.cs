@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Accounts
@@ -75,41 +74,7 @@ namespace BRIK.Application.Accounts
         /// </summary>
         public static int CalculateBestStreakDays(IEnumerable<DateTime> activeDates)
         {
-            if (activeDates == null)
-            {
-                return 0;
-            }
-
-            List<DateTime> sortedDays = activeDates
-                .Select(d => d.Date)
-                .Distinct()
-                .OrderBy(d => d)
-                .ToList();
-
-            if (sortedDays.Count == 0)
-            {
-                return 0;
-            }
-
-            int best = 1;
-            int current = 1;
-            for (int i = 1; i < sortedDays.Count; i++)
-            {
-                if (sortedDays[i] == sortedDays[i - 1].AddDays(1))
-                {
-                    current++;
-                    if (current > best)
-                    {
-                        best = current;
-                    }
-                }
-                else
-                {
-                    current = 1;
-                }
-            }
-
-            return best;
+            return StreakCalculator.CalculateBestStreakDays(activeDates);
         }
     }
 }

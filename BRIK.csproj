@@ -136,6 +136,7 @@
     <Content Include="Content\css\problem-detail.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
     <Content Include="Content\lib\codemirror\theme\dracula.css" />
+    <Content Include="Content\lib\codemirror\theme\monokai.css" />
     <Content Include="Scripts\editor.js" />
     <Content Include="Scripts\lib\codemirror\codemirror.js" />
     <Content Include="Scripts\lib\codemirror\mode\clike\clike.js" />
@@ -170,6 +171,7 @@
   <ItemGroup>
     <Content Include="Site.Master" />
     <Content Include="Default.aspx" />
+    <Content Include="Controls\StreakBadge.ascx" />
     <Content Include="Controls\UserMenu.ascx" />
     <Content Include="Content\css\tokens.css" />
     <Content Include="Content\css\bootstrap-bridge.css" />
@@ -182,6 +184,7 @@
     <Content Include="Admin\Admin.Master" />
     <Content Include="Admin\Problems.aspx" />
     <Content Include="Admin\ProblemEdit.aspx" />
+    <Content Include="Admin\TestCases.aspx" />
     <Content Include="Error.aspx" />
     <Content Include="NotFound.aspx" />
     <Content Include="Account\Register.aspx" />
@@ -206,6 +209,7 @@
     <Content Include="Content\images\brik-logo.png" />
     <Content Include="Content\images\brik-logo-white.png" />
     <Content Include="Content\images\code-screen.mp4" />
+    <Content Include="Content\images\code-screen2.mp4" />
     <Content Include="Content\images\favicon-32.png" />
     <Content Include="Content\images\lang\cpp.svg" />
     <Content Include="Content\images\lang\csharp.svg" />
@@ -280,6 +284,7 @@
       <DependentUpon>ChangePassword.aspx</DependentUpon>
     </Compile>
     <Compile Include="Security\FormsAuthHelper.cs" />
+    <Compile Include="Security\StreakContext.cs" />
     <Compile Include="Controls\FlashMessage.ascx.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -350,12 +355,26 @@
     <Compile Include="Admin\ProblemEdit.aspx.designer.cs">
       <DependentUpon>ProblemEdit.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Admin\TestCases.aspx.cs">
+      <DependentUpon>TestCases.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\TestCases.aspx.designer.cs">
+      <DependentUpon>TestCases.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\StreakBadge.ascx.cs">
+      <DependentUpon>StreakBadge.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\StreakBadge.ascx.designer.cs">
+      <DependentUpon>StreakBadge.ascx</DependentUpon>
     </Compile>
     <Compile Include="Controls\UserMenu.ascx.cs">
       <DependentUpon>UserMenu.ascx</DependentUpon>

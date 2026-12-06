@@ -77,6 +77,7 @@ namespace BRIK.Security
             if (context == null) return;
 
             FormsAuthentication.SignOut();
+            StreakContext.Clear(context);
 
             if (context.Session != null)
             {
@@ -129,10 +130,12 @@ namespace BRIK.Security
 
             if (state == null || state.IsLocked)
             {
+                StreakContext.Clear(context);
                 ClearPrincipal(context);
                 return;
             }
 
+            StreakContext.Set(context, state.Streak);
             SetPrincipal(context, formsIdentity, state.UserId, state.Role.ToString());
         }
 

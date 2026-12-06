@@ -12,6 +12,7 @@ namespace BRIK.Controls
     public partial class UserMenu : UserControl
     {
         private const string SignedOutMessage = "Bạn đã đăng xuất.";
+        private const string SwitchAccountMessage = "Đã đăng xuất. Vui lòng đăng nhập tài khoản khác.";
 
         /// <summary>User name to display. Rendered HTML-encoded.</summary>
         public string UserName { get; set; }
@@ -58,12 +59,35 @@ namespace BRIK.Controls
             base.OnPreRender(e);
         }
 
+        protected void lnkSwitchAccount_Click(object sender, EventArgs e)
+        {
+            SignOutAndRedirect(SwitchAccountMessage, openLoginModal: true);
+        }
+
         protected void lnkLogout_Click(object sender, EventArgs e)
         {
+            SignOutAndRedirect(SignedOutMessage, openLoginModal: false);
+        }
+
+        private void SignOutAndRedirect(string message, bool openLoginModal)
+        {
             FormsAuthHelper.SignOut(Context);
-            Flash.Set(Context, FlashType.Info, SignedOutMessage);
-            Response.Redirect("~/", false);
+            Flash.Set(Context, FlashType.Info, message);
+            if (openLoginModal)
+            {
+                AuthModalSignal.RequestLoginTab(Context);
+            }
+
+            string target = openLoginModal ? ResolveSwitchTargetUrl() : ResolveUrl("~/");
+            Response.Redirect(target, false);
             Context.ApplicationInstance.CompleteRequest();
+        }
+
+        private string ResolveSwitchTargetUrl()
+        {
+            return AuthModalSignal.CanHostPublicAuthModal(Page, Request)
+                ? FormsAuthHelper.SafeReturnUrl(Request.RawUrl)
+                : ResolveUrl("~/");
         }
     }
 }

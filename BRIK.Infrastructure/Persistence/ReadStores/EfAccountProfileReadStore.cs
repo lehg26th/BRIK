@@ -17,11 +17,14 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
     internal sealed class EfAccountProfileReadStore : IAccountProfileReadStore
     {
         private readonly AppDbContext _db;
+        private readonly IClock _clock;
 
-        public EfAccountProfileReadStore(AppDbContext db)
+        public EfAccountProfileReadStore(AppDbContext db, IClock clock)
         {
             if (db == null) throw new ArgumentNullException("db");
+            if (clock == null) throw new ArgumentNullException("clock");
             _db = db;
+            _clock = clock;
         }
 
         public async Task<UserProfileDto> GetProfileAsync(int userId, CancellationToken cancellationToken)
@@ -101,18 +104,10 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            // Distinct UTC dates of completed Submit attempts for best streak (excludes Run & InternalError).
-            List<DateTime?> activeDates = await _db.Submissions
-                .AsNoTracking()
-                .Where(s => s.UserId == userId
-                    && s.Kind == SubmissionKind.Submit
-                    && s.Status == SubmissionStatus.Completed
-                    && s.Verdict.HasValue
-                    && s.Verdict != Verdict.InternalError)
-                .Select(s => DbFunctions.TruncateTime(s.CreatedAt))
-                .Distinct()
-                .ToListAsync(cancellationToken)
+            // Completed Submit UTC timestamps for best streak in Vietnam time (excludes Run & InternalError).
+            List<DateTime> submitTimestamps = await LoadCompletedSubmitTimestampsAsync(userId, cancellationToken)
                 .ConfigureAwait(false);
+            StreakSummaryDto streak = StreakCalculator.CalculateFromUtcTimestamps(submitTimestamps, _clock.UtcNow);
 
             int easySolved = solvedDifficulties.Count(d => d == Difficulty.Easy);
             int mediumSolved = solvedDifficulties.Count(d => d == Difficulty.Medium);
@@ -154,14 +149,13 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 WrongAnswerSubmissions = waSubmissions,
                 TimeLimitSubmissions = tleSubmissions,
                 OtherFailedSubmissions = otherFailed,
-                BestStreakDays = UserProfileDto.CalculateBestStreakDays(
-                    activeDates.Where(d => d.HasValue).Select(d => d.Value))
+                BestStreakDays = streak.BestStreakDays
             };
         }
 
-        public Task<ActiveUserStateDto> GetActiveUserStateAsync(int userId, CancellationToken cancellationToken)
+        public async Task<ActiveUserStateDto> GetActiveUserStateAsync(int userId, CancellationToken cancellationToken)
         {
-            return _db.Users
+            ActiveUserStateDto state = await _db.Users
                 .AsNoTracking()
                 .Where(u => u.Id == userId)
                 .Select(u => new ActiveUserStateDto
@@ -171,7 +165,31 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                     Role = u.Role,
                     IsLocked = u.IsLocked
                 })
-                .FirstOrDefaultAsync(cancellationToken);
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (state == null || state.IsLocked)
+            {
+                return state;
+            }
+
+            List<DateTime> submitTimestamps = await LoadCompletedSubmitTimestampsAsync(userId, cancellationToken)
+                .ConfigureAwait(false);
+            state.Streak = StreakCalculator.CalculateFromUtcTimestamps(submitTimestamps, _clock.UtcNow);
+            return state;
+        }
+
+        private Task<List<DateTime>> LoadCompletedSubmitTimestampsAsync(int userId, CancellationToken cancellationToken)
+        {
+            return _db.Submissions
+                .AsNoTracking()
+                .Where(s => s.UserId == userId
+                    && s.Kind == SubmissionKind.Submit
+                    && s.Status == SubmissionStatus.Completed
+                    && s.Verdict.HasValue
+                    && s.Verdict != Verdict.InternalError)
+                .Select(s => s.CreatedAt)
+                .ToListAsync(cancellationToken);
         }
     }
 }

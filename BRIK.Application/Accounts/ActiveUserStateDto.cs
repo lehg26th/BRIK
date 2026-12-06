@@ -15,5 +15,7 @@ namespace BRIK.Application.Accounts
         public Role Role { get; set; }
 
         public bool IsLocked { get; set; }
+
+        public StreakSummaryDto Streak { get; set; }
     }
 }

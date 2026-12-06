@@ -94,7 +94,26 @@
         return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
+    function initHeroVideo() {
+        var video = document.querySelector('.hero__video[data-playback-rate]');
+        if (!video) {
+            return;
+        }
+        var rate = parseFloat(video.getAttribute('data-playback-rate'));
+        if (!rate || rate <= 0) {
+            return;
+        }
+        function applyRate() {
+            video.defaultPlaybackRate = rate;
+            video.playbackRate = rate;
+        }
+        applyRate();
+        video.addEventListener('loadedmetadata', applyRate);
+        video.addEventListener('play', applyRate);
+    }
+
     function init() {
+        initHeroVideo();
         var root = document.getElementById('editorDemo');
         if (!root) {
             return;
@@ -111,7 +130,7 @@
         var replay = root.querySelector('[data-role="replay"]');
         var langButtons = root.querySelectorAll('.editor__lang');
 
-        var currentLang = 'python';
+        var currentLang = 'csharp';
         var timers = [];
 
         function clearTimers() {

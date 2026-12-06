@@ -72,7 +72,7 @@
                         <table class="adm-table" id="tblProblems">
                             <thead>
                                 <tr>
-                                    <th style="width: 72px;">#ID</th>
+                                    <th class="adm-col-center" style="width: 72px;">#ID</th>
                                     <th>Tiêu đề &amp; Slug</th>
                                     <th style="width: 116px;">Độ khó</th>
                                     <th style="width: 156px;">Test Cases</th>
@@ -129,15 +129,13 @@
                                         <i data-lucide="edit-3" aria-hidden="true"></i>
                                         <span>Sửa</span>
                                     </a>
-                                    <button
-                                        type="button"
+                                    <a
+                                        href="<%#: ResolveUrl("~/Admin/TestCases.aspx?problemId=" + Item.Id) %>"
                                         class="adm-btn-chip"
-                                        disabled="disabled"
-                                        aria-disabled="true"
-                                        title="Quản lý Test cases (Sẽ có ở bản sau)">
+                                        title="Quản lý Test cases">
                                         <i data-lucide="flask-conical" aria-hidden="true"></i>
                                         <span>Test cases</span>
-                                    </button>
+                                    </a>
                                     <button
                                         type="button"
                                         class="adm-btn-chip"

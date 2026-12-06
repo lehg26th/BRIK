@@ -14,6 +14,9 @@ namespace BRIK.Controls
         /// <summary>phAdmin control.</summary>
         protected global::System.Web.UI.WebControls.PlaceHolder phAdmin;
 
+        /// <summary>lnkSwitchAccount control.</summary>
+        protected global::System.Web.UI.WebControls.LinkButton lnkSwitchAccount;
+
         /// <summary>lnkLogout control.</summary>
         protected global::System.Web.UI.WebControls.LinkButton lnkLogout;
     }

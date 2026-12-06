@@ -178,6 +178,7 @@ namespace BRIK.Admin
             Page.Title = HttpUtility.HtmlEncode(editHeading);
             litFormTitle.Text = editHeading;
             phEditActions.Visible = true;
+            lnkTestCases.HRef = ResolveUrl("~/Admin/TestCases.aspx?problemId=" + problem.Id.ToString(CultureInfo.InvariantCulture));
             lnkPreviewProblem.HRef = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(problem.Slug ?? string.Empty));
 
             txtTitle.Text = problem.Title;

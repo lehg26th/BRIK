@@ -64,11 +64,10 @@
                             </a>
                         </li>
                         <li>
-                            <span class="adm-nav-link is-disabled" aria-disabled="true" title="Test cases — Sẽ có ở bản sau">
+                            <a id="lnkNavTestCases" runat="server" class="adm-nav-link" href="~/Admin/TestCases.aspx" title="Test cases">
                                 <i data-lucide="flask-conical" aria-hidden="true"></i>
                                 <span>Test cases</span>
-                                <span class="adm-nav-soon">Sẽ có ở bản sau</span>
-                            </span>
+                            </a>
                         </li>
                         <li>
                             <span class="adm-nav-link is-disabled" aria-disabled="true" title="Tags — Sẽ có ở bản sau">

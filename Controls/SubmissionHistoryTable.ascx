@@ -21,7 +21,7 @@
             <label class="sub-search">
                 <i data-lucide="search" class="sub-search__icon" aria-hidden="true"></i>
                 <span class="sr-only">Tìm theo tên bài</span>
-                <input type="search" class="sub-search__input" data-subs-search maxlength="100" placeholder="Tìm theo tên bài" aria-label="Tìm theo tên bài" />
+                <input type="text" class="sub-search__input" data-subs-search maxlength="100" placeholder="Tìm theo tên bài" aria-label="Tìm theo tên bài" />
             </label>
 
             <div class="sub-filter-controls">

@@ -11,9 +11,6 @@ namespace BRIK
 {
     public partial class _Default
     {
-        /// <summary>phCtaRegister control.</summary>
-        protected global::System.Web.UI.WebControls.PlaceHolder phCtaRegister;
-
         /// <summary>rptStats control.</summary>
         protected global::System.Web.UI.WebControls.Repeater rptStats;
 

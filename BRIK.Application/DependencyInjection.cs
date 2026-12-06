@@ -23,6 +23,8 @@ namespace BRIK.Application
             services.AddScoped<IAdminAccessService, AdminAccessService>();
             services.AddScoped<IAdminProblemQueries, AdminProblemQueries>();
             services.AddScoped<IAdminProblemService, AdminProblemService>();
+            services.AddScoped<IAdminTestCaseQueries, AdminTestCaseQueries>();
+            services.AddScoped<IAdminTestCaseService, AdminTestCaseService>();
             services.AddScoped<IStatsService, StatsService>();
             services.AddScoped<ISubmissionService, SubmissionService>();
             services.AddScoped<SubmissionDetailQueries>();

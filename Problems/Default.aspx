@@ -44,7 +44,7 @@
                 <label class="pl-search">
                     <i data-lucide="search" class="pl-search__icon" aria-hidden="true"></i>
                     <span class="sr-only">Tìm theo tiêu đề</span>
-                    <asp:TextBox ID="txtSearch" runat="server" TextMode="Search" CssClass="pl-search__input" MaxLength="100" ValidateRequestMode="Disabled" placeholder="Tìm theo tiêu đề" />
+                    <asp:TextBox ID="txtSearch" runat="server" CssClass="pl-search__input" MaxLength="100" ValidateRequestMode="Disabled" placeholder="Tìm theo tiêu đề" />
                 </label>
                 <asp:Button ID="btnFilter" runat="server" Text="Lọc" CssClass="sr-only" OnClick="Filter_Click" />
 
@@ -132,7 +132,7 @@
             </div>
 
             <asp:PlaceHolder ID="phPager" runat="server">
-                <div class="pl-pager">
+                <div id="divPager" runat="server" class="pl-pager">
                     <nav aria-label="Phân trang" class="pg">
                         <span class="pg__summary" aria-live="polite">
                             Hiển thị <b><asp:Literal ID="litPagerRange" runat="server" Mode="Encode" /></b> trên <b><asp:Literal ID="litPagerTotal" runat="server" Mode="Encode" /></b> bài tập
@@ -281,6 +281,133 @@
                 try {
                     window.sessionStorage.setItem(KEY, String(Date.now()));
                 } catch (e) {
+                }
+            });
+        })();
+
+        (function () {
+            var input = document.getElementById('<%: txtSearch.ClientID %>');
+            if (!input || typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') return;
+
+            var DEBOUNCE_MS = 280;
+            var timerId = null;
+            var isComposing = false;
+            var activeController = null;
+            var requestSeq = 0;
+            var lastQuery = (input.value || '').trim();
+
+            function buildSearchUrl(query) {
+                var params = new window.URLSearchParams(window.location.search);
+                if (query) {
+                    params.set('q', query);
+                } else {
+                    params.delete('q');
+                }
+                params.delete('page');
+                var qs = params.toString();
+                return window.location.pathname + (qs ? '?' + qs : '');
+            }
+
+            function swapNode(cur, next) {
+                if (cur && next && cur.parentNode) {
+                    cur.parentNode.replaceChild(document.importNode(next, true), cur);
+                }
+            }
+
+            function syncPager(mainEl, nextDoc) {
+                var curPager = mainEl ? mainEl.querySelector('.pl-pager') : null;
+                var nextPager = nextDoc.querySelector('.pl-pager');
+                if (!curPager) return;
+
+                var visible = Boolean(nextPager && !nextPager.hasAttribute('hidden'));
+                curPager.hidden = !visible;
+                if (visible) {
+                    swapNode(curPager.querySelector('.pg__summary'), nextPager.querySelector('.pg__summary'));
+                    swapNode(curPager.querySelector('.pg__buttons'), nextPager.querySelector('.pg__buttons'));
+                }
+            }
+
+            function runSearch(query) {
+                if (query === lastQuery) return;
+                if (activeController) {
+                    activeController.abort();
+                }
+
+                var mySeq = ++requestSeq;
+                var controller = typeof window.AbortController === 'function' ? new window.AbortController() : null;
+                activeController = controller;
+                var targetUrl = buildSearchUrl(query);
+                var tableWrap = document.querySelector('.pl-table-wrap');
+                if (tableWrap) tableWrap.setAttribute('aria-busy', 'true');
+
+                window.fetch(targetUrl, {
+                    credentials: 'same-origin',
+                    signal: controller ? controller.signal : undefined
+                }).then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                }).then(function (html) {
+                    if (mySeq !== requestSeq) return;
+                    var doc = new window.DOMParser().parseFromString(html, 'text/html');
+                    var nextTableWrap = doc.querySelector('.pl-table-wrap');
+                    if (!nextTableWrap) return;
+
+                    lastQuery = query;
+                    var mainEl = document.querySelector('.pl-main');
+                    swapNode(document.querySelector('.pl-summary'), doc.querySelector('.pl-summary'));
+                    swapNode(document.querySelector('.pl-tag-bar'), doc.querySelector('.pl-tag-bar'));
+                    swapNode(tableWrap, nextTableWrap);
+                    syncPager(mainEl, doc);
+                    swapNode(document.querySelector('.pl-aside [aria-labelledby="topics-title"]'), doc.querySelector('.pl-aside [aria-labelledby="topics-title"]'));
+
+                    if (window.history && typeof window.history.replaceState === 'function') {
+                        window.history.replaceState(null, '', targetUrl);
+                    }
+                    var form = document.getElementById('MainForm');
+                    if (form) form.action = targetUrl;
+
+                    if (window.BRIK && typeof window.BRIK.renderIcons === 'function') {
+                        window.BRIK.renderIcons();
+                    }
+                }).catch(function (err) {
+                    if (err && err.name === 'AbortError') return;
+                }).finally(function () {
+                    if (mySeq === requestSeq) {
+                        activeController = null;
+                        var curWrap = document.querySelector('.pl-table-wrap');
+                        if (curWrap) curWrap.removeAttribute('aria-busy');
+                    }
+                });
+            }
+
+            function scheduleSearch() {
+                if (timerId) window.clearTimeout(timerId);
+                timerId = window.setTimeout(function () {
+                    timerId = null;
+                    runSearch((input.value || '').trim());
+                }, DEBOUNCE_MS);
+            }
+
+            input.addEventListener('compositionstart', function () {
+                isComposing = true;
+            });
+            input.addEventListener('compositionend', function () {
+                isComposing = false;
+                scheduleSearch();
+            });
+            input.addEventListener('input', function () {
+                if (!isComposing) {
+                    scheduleSearch();
+                }
+            });
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.keyCode === 13) {
+                    event.preventDefault();
+                    if (timerId) {
+                        window.clearTimeout(timerId);
+                        timerId = null;
+                    }
+                    runSearch((input.value || '').trim());
                 }
             });
         })();
