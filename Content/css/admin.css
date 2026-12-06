@@ -218,6 +218,12 @@ html.brik-admin-shell .back-to-top {
     display: none;
 }
 
+.adm-sidebar__mobile-close,
+.adm-sidebar-backdrop,
+.adm-topbar__menu-btn {
+    display: none;
+}
+
 .adm-nav-container {
     padding: 16px 18px;
     display: flex;
@@ -385,6 +391,14 @@ a.adm-nav-link:not(.is-active):hover svg {
     flex-shrink: 0;
 }
 
+.adm-topbar__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
 .adm-breadcrumb {
     display: flex;
     align-items: center;
@@ -413,6 +427,9 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 .adm-breadcrumb__current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--adm-text-primary);
     font-weight: 600;
 }
@@ -1983,24 +2000,122 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 @media (max-width: 768px) {
+    html.adm-mobile-nav-open,
+    html.adm-mobile-nav-open body {
+        overflow: hidden;
+    }
+
     .adm-layout {
         flex-direction: column;
     }
 
     .adm-sidebar {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 1px solid var(--adm-border);
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1050;
+        width: min(280px, 84vw);
+        height: 100vh;
+        height: 100dvh;
+        border-right: 1px solid var(--adm-border);
+        border-bottom: none;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
+        transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
+    }
+
+    .adm-layout.is-mobile-sidebar-open .adm-sidebar {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    }
+
+    .adm-sidebar__brand {
+        padding: 14px 16px 14px 20px;
     }
 
     .adm-sidebar__toggle {
         display: none;
     }
 
+    .adm-sidebar__mobile-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        padding: 0;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--adm-text-muted);
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .adm-sidebar__mobile-close:hover {
+        background-color: var(--adm-bg-chip);
+        color: var(--adm-text-primary);
+    }
+
+    .adm-sidebar__mobile-close:focus-visible {
+        outline: 2px solid var(--adm-primary);
+        outline-offset: 2px;
+    }
+
+    .adm-sidebar__mobile-close svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .adm-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(10, 12, 18, 0.48);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .adm-layout.is-mobile-sidebar-open .adm-sidebar-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.2s ease, visibility 0s;
+    }
+
     .adm-topbar {
-        padding: 0 16px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        padding: 0 14px;
+        gap: 10px;
+    }
+
+    .adm-topbar__menu-btn {
+        display: inline-flex;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        color: var(--adm-text-secondary);
+    }
+
+    .adm-topbar__menu-btn:hover {
+        background-color: var(--adm-bg-chip);
+        color: var(--adm-text-primary);
+    }
+
+    .adm-topbar__menu-btn:focus-visible {
+        outline: 2px solid var(--adm-primary);
+        outline-offset: 2px;
     }
 
     .adm-content {
@@ -2753,6 +2868,9 @@ a.adm-nav-link:not(.is-active):hover svg {
 
 @media (prefers-reduced-motion: reduce) {
     .adm-sidebar,
+    .adm-sidebar-backdrop,
+    .adm-sidebar__mobile-close,
+    .adm-topbar__menu-btn,
     .adm-nav-link,
     .adm-sidebar__home-link,
     .adm-alert__close,

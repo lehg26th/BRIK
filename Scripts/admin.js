@@ -13,6 +13,17 @@
         }
     }
 
+    function focusElement(el) {
+        if (!el || typeof el.focus !== 'function') {
+            return;
+        }
+        try {
+            el.focus({ preventScroll: true });
+        } catch (e) {
+            el.focus();
+        }
+    }
+
     function initSidebarToggle() {
         var layout = document.getElementById('admLayout');
         var btn = document.getElementById('admSidebarToggle');
@@ -50,6 +61,93 @@
         });
 
         sync();
+    }
+
+    function initMobileSidebar() {
+        var layout = document.getElementById('admLayout');
+        var sidebar = document.getElementById('admSidebar');
+        var openBtn = document.getElementById('admSidebarMobileOpen');
+        var closeBtn = document.getElementById('admSidebarMobileClose');
+        var backdrop = document.getElementById('admSidebarBackdrop');
+        if (!layout || !sidebar || !openBtn || !closeBtn || !backdrop) {
+            return;
+        }
+
+        var root = document.documentElement;
+        var mq = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+
+        function isMobile() {
+            return mq ? mq.matches : window.innerWidth <= 768;
+        }
+
+        function syncAccessibility(isOpen) {
+            openBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (isMobile()) {
+                sidebar.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            } else {
+                sidebar.removeAttribute('aria-hidden');
+            }
+        }
+
+        function setOpen(open, restoreFocus) {
+            var next = Boolean(open) && isMobile();
+            layout.classList.toggle('is-mobile-sidebar-open', next);
+            root.classList.toggle('adm-mobile-nav-open', next);
+            syncAccessibility(next);
+
+            if (next) {
+                focusElement(closeBtn);
+            } else if (restoreFocus) {
+                focusElement(openBtn);
+            }
+        }
+
+        openBtn.addEventListener('click', function () {
+            setOpen(true, false);
+        });
+
+        closeBtn.addEventListener('click', function () {
+            setOpen(false, true);
+        });
+
+        backdrop.addEventListener('click', function () {
+            setOpen(false, false);
+        });
+
+        sidebar.addEventListener('click', function (e) {
+            var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (link && isMobile()) {
+                setOpen(false, false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && layout.classList.contains('is-mobile-sidebar-open')) {
+                e.preventDefault();
+                setOpen(false, true);
+            }
+        });
+
+        window.addEventListener('pageshow', function () {
+            setOpen(false, false);
+        });
+
+        if (mq) {
+            var onViewportChange = function () {
+                if (!mq.matches) {
+                    setOpen(false, false);
+                } else {
+                    syncAccessibility(layout.classList.contains('is-mobile-sidebar-open'));
+                }
+            };
+            if (typeof mq.addEventListener === 'function') {
+                mq.addEventListener('change', onViewportChange);
+            } else if (typeof mq.addListener === 'function') {
+                mq.addListener(onViewportChange);
+            }
+        }
+
+        syncAccessibility(false);
     }
 
     var REFRESH_TOAST_KEY = 'brik-adm-refresh-toast';
@@ -1086,11 +1184,7 @@
             || card.querySelector('.brik-select__trigger:not(:disabled)')
             || card.querySelector('select:not(:disabled)');
         if (focusTarget && typeof focusTarget.focus === 'function') {
-            try {
-                focusTarget.focus({ preventScroll: true });
-            } catch (e) {
-                focusTarget.focus();
-            }
+            focusElement(focusTarget);
             if (textInput && typeof textInput.select === 'function') {
                 textInput.select();
             }
@@ -1100,6 +1194,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         createLucideIcons();
         initSidebarToggle();
+        initMobileSidebar();
         initRefreshButtons();
         initAlertDismiss();
         initConfirmActions();

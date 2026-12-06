@@ -38,6 +38,15 @@
                     <i data-lucide="panel-left-close" class="adm-sidebar__toggle-icon adm-sidebar__toggle-icon--close" aria-hidden="true"></i>
                     <i data-lucide="panel-left-open" class="adm-sidebar__toggle-icon adm-sidebar__toggle-icon--open" aria-hidden="true"></i>
                 </button>
+                <button
+                    type="button"
+                    id="admSidebarMobileClose"
+                    class="adm-sidebar__mobile-close"
+                    aria-controls="admSidebar"
+                    aria-label="Đóng menu quản trị"
+                    title="Đóng menu">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                </button>
             </div>
 
             <nav class="adm-nav-container" aria-label="Điều hướng quản trị">
@@ -103,18 +112,33 @@
                 </a>
             </div>
         </aside>
+        <div id="admSidebarBackdrop" class="adm-sidebar-backdrop" aria-hidden="true"></div>
 
         <div class="adm-body">
             <header class="adm-topbar">
-                <nav class="adm-breadcrumb" aria-label="Đường dẫn vị trí">
-                    <a href="<%: ResolveUrl("~/Admin/") %>">Admin</a>
-                    <span class="adm-breadcrumb__sep" aria-hidden="true">/</span>
-                    <asp:PlaceHolder ID="phBreadcrumbParent" runat="server" Visible="false">
-                        <a id="lnkBreadcrumbParent" runat="server"></a>
+                <div class="adm-topbar__left">
+                    <button
+                        type="button"
+                        id="admSidebarMobileOpen"
+                        class="nav-toggle adm-topbar__menu-btn"
+                        aria-controls="admSidebar"
+                        aria-expanded="false"
+                        aria-label="Mở menu quản trị"
+                        title="Mở menu quản trị">
+                        <span class="nav-toggle__bar" aria-hidden="true"></span>
+                        <span class="nav-toggle__bar" aria-hidden="true"></span>
+                        <span class="nav-toggle__bar" aria-hidden="true"></span>
+                    </button>
+                    <nav class="adm-breadcrumb" aria-label="Đường dẫn vị trí">
+                        <a href="<%: ResolveUrl("~/Admin/") %>">Admin</a>
                         <span class="adm-breadcrumb__sep" aria-hidden="true">/</span>
-                    </asp:PlaceHolder>
-                    <span class="adm-breadcrumb__current"><asp:Literal ID="litBreadcrumbCurrent" runat="server" Mode="Encode" /></span>
-                </nav>
+                        <asp:PlaceHolder ID="phBreadcrumbParent" runat="server" Visible="false">
+                            <a id="lnkBreadcrumbParent" runat="server"></a>
+                            <span class="adm-breadcrumb__sep" aria-hidden="true">/</span>
+                        </asp:PlaceHolder>
+                        <span class="adm-breadcrumb__current"><asp:Literal ID="litBreadcrumbCurrent" runat="server" Mode="Encode" /></span>
+                    </nav>
+                </div>
 
                 <div class="adm-topbar__right">
                     <button
