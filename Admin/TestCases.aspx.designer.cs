@@ -16,13 +16,16 @@ namespace BRIK.Admin
         protected global::System.Web.UI.WebControls.DropDownList ddlProblems;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl spnProblemStatus;
         protected global::System.Web.UI.WebControls.Literal litProblemStatus;
-        protected global::System.Web.UI.WebControls.Literal litTestCounts;
+        protected global::System.Web.UI.WebControls.Literal litSampleCount;
+        protected global::System.Web.UI.WebControls.Literal litHiddenCount;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkEditProblem;
         protected global::System.Web.UI.WebControls.Panel pnlPublishWarning;
         protected global::System.Web.UI.WebControls.Panel pnlError;
         protected global::System.Web.UI.WebControls.Literal litError;
         protected global::System.Web.UI.WebControls.Literal litFormTitle;
-        protected global::System.Web.UI.WebControls.Literal litSignatureHint;
+        protected global::System.Web.UI.WebControls.Literal litSignatureInputHint;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl spnSignatureOutputHint;
+        protected global::System.Web.UI.WebControls.Literal litSignatureOutputHint;
         protected global::System.Web.UI.WebControls.TextBox txtOrder;
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvOrder;
         protected global::System.Web.UI.WebControls.RangeValidator rvOrder;

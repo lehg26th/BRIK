@@ -35,7 +35,10 @@
                 <h2 class="adm-form-card__title">
                     <asp:Literal ID="litFormTitle" runat="server" Mode="Encode" Text="Thêm Tag Mới" />
                 </h2>
-                <span class="adm-form-card__hint">Tối đa <%: Tag.MaxNameLength %> ký tự · Tên tag là duy nhất</span>
+                <div class="adm-form-card__hints">
+                    <span class="adm-form-card__chip">Tối đa <%: Tag.MaxNameLength %> ký tự</span>
+                    <span class="adm-form-card__chip">Tên duy nhất</span>
+                </div>
             </div>
 
             <div class="adm-tag-form-row">
