@@ -25,7 +25,7 @@ namespace BRIK.Controls
 
         protected string AreaLinkUrl
         {
-            get { return ResolveUrl(IsAdminArea ? "~/" : "~/Admin/Problems.aspx"); }
+            get { return ResolveUrl(IsAdminArea ? "~/" : "~/Admin/"); }
         }
 
         protected string AreaLinkIcon
