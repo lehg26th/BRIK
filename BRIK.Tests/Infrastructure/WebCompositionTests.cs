@@ -84,6 +84,8 @@ namespace BRIK.Tests.Infrastructure
                 Assert.NotNull(sp.GetRequiredService<IAdminProblemReadStore>());
                 Assert.NotNull(sp.GetRequiredService<IAdminProblemQueries>());
                 Assert.NotNull(sp.GetRequiredService<IAdminProblemService>());
+                Assert.NotNull(sp.GetRequiredService<IAdminSubmissionReadStore>());
+                Assert.NotNull(sp.GetRequiredService<IAdminSubmissionQueries>());
                 Assert.NotNull(sp.GetRequiredService<IAdminTestCaseReadStore>());
                 Assert.NotNull(sp.GetRequiredService<IAdminTestCaseQueries>());
                 Assert.NotNull(sp.GetRequiredService<IAdminTestCaseService>());
