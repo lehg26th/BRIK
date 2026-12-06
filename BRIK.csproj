@@ -171,6 +171,7 @@
   <ItemGroup>
     <Content Include="Site.Master" />
     <Content Include="Default.aspx" />
+    <Content Include="Controls\StreakBadge.ascx" />
     <Content Include="Controls\UserMenu.ascx" />
     <Content Include="Content\css\tokens.css" />
     <Content Include="Content\css\bootstrap-bridge.css" />
@@ -283,6 +284,7 @@
       <DependentUpon>ChangePassword.aspx</DependentUpon>
     </Compile>
     <Compile Include="Security\FormsAuthHelper.cs" />
+    <Compile Include="Security\StreakContext.cs" />
     <Compile Include="Controls\FlashMessage.ascx.cs">
       <DependentUpon>FlashMessage.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -366,6 +368,13 @@
     </Compile>
     <Compile Include="Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\StreakBadge.ascx.cs">
+      <DependentUpon>StreakBadge.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\StreakBadge.ascx.designer.cs">
+      <DependentUpon>StreakBadge.ascx</DependentUpon>
     </Compile>
     <Compile Include="Controls\UserMenu.ascx.cs">
       <DependentUpon>UserMenu.ascx</DependentUpon>

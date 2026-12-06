@@ -4,6 +4,7 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using BRIK.Common;
 using BRIK.Domain.Enums;
+using BRIK.Security;
 
 namespace BRIK
 {
@@ -128,6 +129,7 @@ namespace BRIK
 
             if (signedIn)
             {
+                ucStreakBadge.Streak = StreakContext.Get(Context);
                 ucUserMenu.UserName = Context.User.Identity.Name;
                 ucUserMenu.IsAdmin = isAdmin;
             }

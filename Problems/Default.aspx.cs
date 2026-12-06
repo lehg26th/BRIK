@@ -26,6 +26,10 @@ namespace BRIK.Problems
         private const string PickOnePickingMessage = "Đang chọn ngẫu nhiên một bài…";
         private const string PickOneEmptyMessage = "Không có bài nào khớp bộ lọc để chọn.";
         private const string PickOneSuccessPrefix = "Đã chọn ngẫu nhiên: ";
+        private const string PickOneQueryValue = "1";
+
+        private static readonly Random PickRandom = new Random();
+        private static readonly object PickRandomLock = new object();
 
         private readonly IProblemQueries _problems;
         private readonly ICurrentUser _currentUser;
@@ -102,12 +106,22 @@ namespace BRIK.Problems
                 SelectedDifficulty = parsedDifficulty.HasValue ? parsedDifficulty.Value.ToString() : string.Empty;
                 txtSearch.Text = Request.QueryString["q"] ?? string.Empty;
 
+                if (string.Equals(Request.QueryString["pick"], PickOneQueryValue, StringComparison.Ordinal))
+                {
+                    RegisterAsyncTask(new PageAsyncTask(PickFromEntryAsync));
+                    return;
+                }
+
                 RegisterAsyncTask(new PageAsyncTask(LoadSidebarAsync));
             }
         }
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
+            if (Response.IsRequestBeingRedirected)
+            {
+                return;
+            }
             var pills = new Dictionary<string, LinkButton>
             {
                 { string.Empty, btnDiffAll },
@@ -350,6 +364,14 @@ namespace BRIK.Problems
             return BuildFilterUrl(SelectedDifficulty, ActiveTag, ActiveSearch, ActiveStatus, ActivePageSize, pageNumber);
         }
 
+        private async Task PickFromEntryAsync(CancellationToken cancellationToken)
+        {
+            if (!await TryPickAndRedirectAsync(new ProblemFilter(), cancellationToken))
+            {
+                await LoadSidebarAsync(cancellationToken);
+            }
+        }
+
         private async Task PickOneAsync(CancellationToken cancellationToken)
         {
             var filter = new ProblemFilter(
@@ -358,20 +380,30 @@ namespace BRIK.Problems
                 txtSearch.Text,
                 ProblemFilter.ParseProgress(ddlStatus.SelectedValue));
 
+            await TryPickAndRedirectAsync(filter, cancellationToken);
+        }
+
+        private async Task<bool> TryPickAndRedirectAsync(ProblemFilter filter, CancellationToken cancellationToken)
+        {
             var result = await _problems.SearchAsync(filter, 0, ProblemQueries.MaxPageSize, cancellationToken);
             if (result.Items.Count > 0)
             {
-                var random = new Random();
-                ProblemListItemDto picked = result.Items[random.Next(result.Items.Count)];
+                ProblemListItemDto picked;
+                lock (PickRandomLock)
+                {
+                    picked = result.Items[PickRandom.Next(result.Items.Count)];
+                }
+
                 string url = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(picked.Slug ?? string.Empty));
                 string name = string.IsNullOrWhiteSpace(picked.Title) ? picked.Slug : picked.Title;
                 Flash.Set(Context, FlashType.Success, PickOneSuccessPrefix + name);
                 Response.Redirect(url, false);
                 Context.ApplicationInstance.CompleteRequest();
-                return;
+                return true;
             }
 
             Flash.Set(Context, FlashType.Warning, PickOneEmptyMessage);
+            return false;
         }
 
         private string BuildPagerHtml(int currentPage, int totalPages)

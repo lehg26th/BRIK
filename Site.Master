@@ -1,6 +1,7 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="BRIK.SiteMaster" %>
 <%@ Import Namespace="BRIK.Common" %>
 <%@ Register Src="~/Controls/UserMenu.ascx" TagPrefix="uc" TagName="UserMenu" %>
+<%@ Register Src="~/Controls/StreakBadge.ascx" TagPrefix="uc" TagName="StreakBadge" %>
 <%@ Register Src="~/Controls/FlashMessage.ascx" TagPrefix="uc" TagName="FlashMessage" %>
 <%@ Register Src="~/Controls/AuthModal.ascx" TagPrefix="uc" TagName="AuthModal" %>
 <!DOCTYPE html>
@@ -91,6 +92,7 @@
                             </div>
                         </asp:PlaceHolder>
                         <asp:PlaceHolder ID="phUser" runat="server" Visible="false">
+                            <uc:StreakBadge ID="ucStreakBadge" runat="server" />
                             <uc:UserMenu ID="ucUserMenu" runat="server" />
                         </asp:PlaceHolder>
                         <button
@@ -135,8 +137,8 @@
                                         alt="BRIK" />
                                 </a>
                                 <p class="app-footer__desc">
-                                    Nền tảng luyện thuật toán thu nhỏ trên ASP.NET Web Forms &amp; .NET Framework 4.7.2.
-                                    Chấm code tự động với C++, Python 3 và C#.
+                                    Nền tảng luyện thuật toán trực tuyến với hệ thống chấm bài tự động,
+                                    hỗ trợ viết và kiểm thử code C#, Python, C++ ngay trên trình duyệt.
                                 </p>
                             </div>
                             <div class="app-footer__col">
@@ -153,7 +155,7 @@
                                 <ul class="app-footer__list">
                                     <li><a href="~/Leaderboard.aspx" runat="server">Bảng xếp hạng</a></li>
                                     <asp:PlaceHolder ID="phFooterMember" runat="server" Visible="false">
-                                        <li><a href="~/Submissions/" runat="server">Lịch sử nộp bài</a></li>
+                                        <li><a href="~/Account/Profile.aspx#submissions" runat="server">Lịch sử nộp bài</a></li>
                                     </asp:PlaceHolder>
                                     <li><button type="button" class="app-footer__link-btn" title="Tính năng đang phát triển">Sitemap</button></li>
                                 </ul>
@@ -200,7 +202,7 @@
             </asp:PlaceHolder>
 
             <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
-                <i data-lucide="arrow-up" aria-hidden="true"></i>
+                <i data-lucide="arrow-up-to-line" aria-hidden="true"></i>
             </button>
 
             <uc:AuthModal ID="ucAuthModal" runat="server" />

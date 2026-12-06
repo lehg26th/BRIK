@@ -150,6 +150,15 @@ namespace BRIK
         protected global::System.Web.UI.WebControls.PlaceHolder phAppFooter;
 
         /// <summary>
+        /// ucStreakBadge control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::BRIK.Controls.StreakBadge ucStreakBadge;
+
+        /// <summary>
         /// ucUserMenu control.
         /// </summary>
         /// <remarks>

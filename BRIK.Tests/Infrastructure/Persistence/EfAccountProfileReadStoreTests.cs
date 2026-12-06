@@ -122,10 +122,10 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.InternalError, gapDay));
                 db.Submissions.Add(Submission.Create(userId, problem.Id, Language.Python, SubmissionKind.Submit, "code", gapDay));
 
-                // 3-day streak (Dec 1, Dec 2, Dec 3) across month boundary
+                // 3-day streak in Vietnam time UTC+7 (Dec 1, Dec 2, Dec 3; 16:59 UTC == 23:59 +07 on Dec 3)
                 db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.WrongAnswer, new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc)));
                 db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.TimeLimitExceeded, new DateTime(2026, 12, 2, 15, 0, 0, DateTimeKind.Utc)));
-                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 12, 3, 23, 59, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 12, 3, 16, 59, 0, DateTimeKind.Utc)));
 
                 db.SaveChanges();
             }
@@ -189,6 +189,84 @@ namespace BRIK.Tests.Infrastructure.Persistence
                     Assert.Equal(Role.Admin, updated.Role);
                 }
             }
+        }
+
+        [Fact]
+        public async Task GetActiveUserStateAsync_PopulatesStreakSummaryAcrossActiveGraceAndBrokenStates()
+        {
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User alice = DatabaseFixture.NewUser();
+                db.Users.Add(alice);
+
+                Problem problem = CreateProblem("Header Streak", DatabaseFixture.Unique("prof-hs-"), Difficulty.Easy, ProblemStatus.Published);
+                db.Problems.Add(problem);
+                db.SaveChanges();
+                userId = alice.Id;
+
+                // Dec 4 10:00 +07 and Dec 5 23:59 +07 (16:59 UTC)
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.WrongAnswer, new DateTime(2026, 12, 4, 3, 0, 0, DateTimeKind.Utc)));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted, new DateTime(2026, 12, 5, 16, 59, 0, DateTimeKind.Utc)));
+
+                // Non-counting attempts on Dec 6 08:00 +07 (Run, InternalError, Pending)
+                var dec6Vn = new DateTime(2026, 12, 6, 1, 0, 0, DateTimeKind.Utc);
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Run, Verdict.Accepted, dec6Vn));
+                db.Submissions.Add(CompletedSubmissionAt(userId, problem.Id, SubmissionKind.Submit, Verdict.InternalError, dec6Vn));
+                db.Submissions.Add(Submission.Create(userId, problem.Id, Language.CSharp, SubmissionKind.Submit, "code", dec6Vn));
+
+                db.SaveChanges();
+            }
+
+            var clock = new StubClock(new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc)); // Dec 5 17:00 +07 -> Active (2)
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            services.AddSingleton<IClock>(clock);
+
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }))
+            {
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto activeState = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.NotNull(activeState.Streak);
+                    Assert.Equal(2, activeState.Streak.CurrentStreakDays);
+                    Assert.Equal(2, activeState.Streak.BestStreakDays);
+                    Assert.Equal(StreakStatus.Active, activeState.Streak.Status);
+                }
+
+                // Dec 6 10:00 +07 -> only Run/IE/Pending today, so still GracePeriod (2)
+                clock.UtcNow = new DateTime(2026, 12, 6, 3, 0, 0, DateTimeKind.Utc);
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto graceState = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.Equal(2, graceState.Streak.CurrentStreakDays);
+                    Assert.Equal(2, graceState.Streak.BestStreakDays);
+                    Assert.Equal(StreakStatus.GracePeriod, graceState.Streak.Status);
+                }
+
+                // Dec 7 00:05 +07 (Dec 6 17:05 UTC) -> missed Dec 6, streak broken -> 0 (best stays 2)
+                clock.UtcNow = new DateTime(2026, 12, 6, 17, 5, 0, DateTimeKind.Utc);
+                using (var scope = provider.CreateScope())
+                {
+                    var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                    ActiveUserStateDto brokenState = await store.GetActiveUserStateAsync(userId, CancellationToken.None);
+                    Assert.Equal(0, brokenState.Streak.CurrentStreakDays);
+                    Assert.Equal(2, brokenState.Streak.BestStreakDays);
+                    Assert.Equal(StreakStatus.Broken, brokenState.Streak.Status);
+                }
+            }
+        }
+
+        private sealed class StubClock : IClock
+        {
+            public StubClock(DateTime utcNow)
+            {
+                UtcNow = utcNow;
+            }
+
+            public DateTime UtcNow { get; set; }
         }
 
         private static Submission CompletedSubmission(int userId, int problemId, SubmissionKind kind, Verdict verdict)

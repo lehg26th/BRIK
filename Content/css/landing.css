@@ -115,6 +115,59 @@ html.brik-landing body {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
+.brik-landing .brik-streak + .brik-user {
+    margin-left: -2px;
+}
+
+.brik-landing .brik-streak-btn--active {
+    color: #FB923C;
+}
+
+.brik-landing .brik-streak-btn--active .brik-streak-icon {
+    stroke: #EF4444;
+    fill: #FB923C;
+}
+
+.brik-landing .brik-streak-btn--grace,
+.brik-landing .brik-streak-btn--broken {
+    background: transparent;
+    color: var(--color-dark-text-soft);
+}
+
+.brik-landing .brik-streak-btn--grace:hover,
+.brik-landing .brik-streak-btn--grace:active,
+.brik-landing .brik-streak-btn--grace[aria-expanded="true"],
+.brik-landing .brik-streak-btn--broken:hover,
+.brik-landing .brik-streak-btn--broken:active,
+.brik-landing .brik-streak-btn--broken[aria-expanded="true"],
+.brik-landing .brik-streak-btn--active:hover,
+.brik-landing .brik-streak-btn--active:active,
+.brik-landing .brik-streak-btn--active[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.brik-landing .brik-streak-btn--active:hover,
+.brik-landing .brik-streak-btn--active:active,
+.brik-landing .brik-streak-btn--active[aria-expanded="true"] {
+    color: #FDBA74;
+}
+
+.brik-landing .brik-streak-btn--active:hover .brik-streak-icon,
+.brik-landing .brik-streak-btn--active:active .brik-streak-icon,
+.brik-landing .brik-streak-btn--active[aria-expanded="true"] .brik-streak-icon {
+    stroke: #EF4444;
+    fill: #FDBA74;
+}
+
+.brik-landing .brik-streak-btn--grace:hover,
+.brik-landing .brik-streak-btn--grace:active,
+.brik-landing .brik-streak-btn--grace[aria-expanded="true"],
+.brik-landing .brik-streak-btn--broken:hover,
+.brik-landing .brik-streak-btn--broken:active,
+.brik-landing .brik-streak-btn--broken[aria-expanded="true"] {
+    color: var(--color-white);
+}
+
 .brik-landing .nav-toggle {
     color: var(--color-dark-text-soft);
 }
