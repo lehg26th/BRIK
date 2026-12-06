@@ -813,6 +813,19 @@ a.adm-nav-link:not(.is-active):hover svg {
     color: var(--adm-text-primary);
 }
 
+.adm-actions-cell .adm-btn-chip--publish {
+    color: var(--adm-emerald-fg);
+    background: var(--adm-emerald-soft);
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.adm-actions-cell .adm-btn-chip--publish:not(:disabled):not([aria-disabled="true"]):not(.disabled):not(.aspNetDisabled):hover {
+    background: var(--adm-emerald-soft-hover);
+    border-color: transparent;
+    color: var(--adm-emerald-fg-strong);
+}
+
 .adm-actions-cell .adm-btn-chip--danger {
     color: var(--adm-rose-fg);
     background: var(--adm-rose-soft);

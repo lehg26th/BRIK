@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
@@ -7,27 +8,35 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using BRIK.Application.Admin;
 using BRIK.Application.Common;
+using BRIK.Common;
 using BRIK.Controls;
 using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
     /// <summary>
-    /// Admin problem management list page (/Admin/Problems.aspx, F-16).
-    /// Thin UI code-behind delegating reads and authorization checks to <see cref="IAdminProblemQueries"/>.
+    /// Admin problem management list page (/Admin/Problems.aspx, F-16, F-18, UC-11).
+    /// Thin UI code-behind delegating reads, status transitions, and authorization checks to Application services.
     /// </summary>
     public partial class Problems : Page
     {
+        protected const string CommandPublishProblem = "PublishProblem";
+        protected const string CommandArchiveProblem = "ArchiveProblem";
+
         private readonly IAdminProblemQueries _queries;
+        private readonly IAdminProblemService _service;
 
         protected Problems()
         {
         }
 
-        public Problems(IAdminProblemQueries queries)
+        public Problems(IAdminProblemQueries queries, IAdminProblemService service)
         {
             if (queries == null) throw new ArgumentNullException("queries");
+            if (service == null) throw new ArgumentNullException("service");
+
             _queries = queries;
+            _service = service;
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -38,7 +47,10 @@ namespace BRIK.Admin
                 adminMaster.SetBreadcrumb("Danh sách bài toán", "Quản lý bài toán", "~/Admin/Problems.aspx");
             }
 
-            RegisterAsyncTask(new PageAsyncTask(LoadProblemsAsync));
+            if (!IsPostBack)
+            {
+                RegisterAsyncTask(new PageAsyncTask(ct => LoadProblemsAsync(ct, preserveError: false)));
+            }
         }
 
         protected void RptProblems_ItemDataBound(object sender, RepeaterItemEventArgs e)
@@ -59,6 +71,30 @@ namespace BRIK.Admin
             {
                 badge.Difficulty = item.Difficulty;
             }
+
+            LinkButton btnTransitionStatus = e.Item.FindControl("btnTransitionStatus") as LinkButton;
+            if (btnTransitionStatus != null)
+            {
+                ConfigureTransitionButton(btnTransitionStatus, item);
+            }
+        }
+
+        protected void RptProblems_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            ClearError();
+
+            int problemId;
+            if (e == null
+                || !int.TryParse(Convert.ToString(e.CommandArgument, CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out problemId)
+                || problemId <= 0)
+            {
+                ShowError("Thao tác không hợp lệ.");
+                RegisterAsyncTask(new PageAsyncTask(ct => LoadProblemsAsync(ct, preserveError: true)));
+                return;
+            }
+
+            string commandName = e.CommandName ?? string.Empty;
+            RegisterAsyncTask(new PageAsyncTask(ct => ExecuteStatusTransitionAsync(problemId, commandName, ct)));
         }
 
         protected static string GetStatusCssClass(ProblemStatus status)
@@ -106,7 +142,43 @@ namespace BRIK.Admin
             }
         }
 
-        private async Task LoadProblemsAsync(CancellationToken cancellationToken)
+        private static void ConfigureTransitionButton(LinkButton button, AdminProblemListItemDto item)
+        {
+            if (item.Status == ProblemStatus.Draft)
+            {
+                button.Visible = true;
+                button.ToolTip = "Xuất bản bài toán";
+                if (item.SampleTestCount >= 1 && item.HiddenTestCount >= 1)
+                {
+                    button.Attributes["data-adm-confirm"] = string.Format(
+                        CultureInfo.InvariantCulture,
+                        "Bạn có chắc chắn muốn xuất bản bài toán \"{0}\"? Sau khi xuất bản, người dùng có thể xem và nộp bài.",
+                        item.Title);
+                }
+                else
+                {
+                    button.Attributes.Remove("data-adm-confirm");
+                }
+
+                return;
+            }
+
+            if (item.Status == ProblemStatus.Published)
+            {
+                button.Visible = true;
+                button.ToolTip = "Lưu trữ bài toán";
+                button.Attributes["data-adm-confirm"] = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "Lưu trữ là trạng thái cuối và không thể xuất bản lại. Bạn có chắc chắn muốn lưu trữ bài toán \"{0}\"?",
+                    item.Title);
+                return;
+            }
+
+            button.Visible = false;
+            button.Attributes.Remove("data-adm-confirm");
+        }
+
+        private async Task LoadProblemsAsync(CancellationToken cancellationToken, bool preserveError)
         {
             if (_queries == null)
             {
@@ -123,17 +195,23 @@ namespace BRIK.Admin
                     throw new HttpException(404, "Page not found.");
                 }
 
-                pnlError.Visible = true;
-                litError.Text = result.Error.Message;
+                ShowError(result.Error.Message);
                 rptProblems.Visible = false;
                 pnlNoProblems.Visible = false;
                 return;
             }
 
-            IReadOnlyList<AdminProblemListItemDto> problems = result.Value;
-            pnlError.Visible = false;
+            if (!preserveError)
+            {
+                ClearError();
+            }
 
-            if (problems.Count == 0)
+            BindProblems(result.Value);
+        }
+
+        private void BindProblems(IReadOnlyList<AdminProblemListItemDto> problems)
+        {
+            if (problems == null || problems.Count == 0)
             {
                 rptProblems.Visible = false;
                 pnlNoProblems.Visible = true;
@@ -144,6 +222,61 @@ namespace BRIK.Admin
             rptProblems.Visible = true;
             rptProblems.DataSource = problems;
             rptProblems.DataBind();
+        }
+
+        private async Task ExecuteStatusTransitionAsync(int problemId, string commandName, CancellationToken cancellationToken)
+        {
+            if (_service == null)
+            {
+                throw new InvalidOperationException("IAdminProblemService dependency was not injected.");
+            }
+
+            Result actionResult;
+            string successMessage;
+
+            switch (commandName)
+            {
+                case CommandPublishProblem:
+                    actionResult = await _service.PublishAsync(problemId, cancellationToken);
+                    successMessage = string.Format(CultureInfo.InvariantCulture, "Đã xuất bản bài toán #{0}.", problemId);
+                    break;
+                case CommandArchiveProblem:
+                    actionResult = await _service.ArchiveAsync(problemId, cancellationToken);
+                    successMessage = string.Format(CultureInfo.InvariantCulture, "Đã lưu trữ bài toán #{0}.", problemId);
+                    break;
+                default:
+                    ShowError("Thao tác không hợp lệ.");
+                    await LoadProblemsAsync(cancellationToken, preserveError: true);
+                    return;
+            }
+
+            if (actionResult.IsFailure)
+            {
+                if (actionResult.Error.Type == ErrorType.Forbidden)
+                {
+                    throw new HttpException(404, "Page not found.");
+                }
+
+                ShowError(actionResult.Error.Message);
+                await LoadProblemsAsync(cancellationToken, preserveError: true);
+                return;
+            }
+
+            Flash.Set(Context, FlashType.Success, successMessage);
+            Response.Redirect(ResolveUrl("~/Admin/Problems.aspx"), false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        private void ClearError()
+        {
+            pnlError.Visible = false;
+            litError.Text = string.Empty;
+        }
+
+        private void ShowError(string message)
+        {
+            pnlError.Visible = true;
+            litError.Text = message ?? "Không thể xử lý yêu cầu.";
         }
     }
 }
