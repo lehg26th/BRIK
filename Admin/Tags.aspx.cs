@@ -6,10 +6,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using BRIK.Application.Admin;
 using BRIK.Application.Common;
 using BRIK.Common;
+using Newtonsoft.Json;
 
 namespace BRIK.Admin
 {
@@ -20,7 +22,7 @@ namespace BRIK.Admin
     public partial class Tags : Page
     {
         private const string CommandEditTag = "EditTag";
-        private const string CommandDeleteTag = "DeleteTag";
+        private const int MaxDeletePreviewProblems = 3;
 
         private readonly IAdminTagQueries _queries;
         private readonly IAdminTagService _service;
@@ -106,6 +108,24 @@ namespace BRIK.Admin
             RegisterAsyncTask(new PageAsyncTask(ct => LoadTagsAsync(ct, preserveErrors: false)));
         }
 
+        protected void BtnConfirmDeleteTag_Click(object sender, EventArgs e)
+        {
+            ClearErrors();
+
+            int tagId;
+            if (!int.TryParse((hdnDeleteTagId.Value ?? string.Empty).Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out tagId)
+                || tagId <= 0)
+            {
+                hdnDeleteTagId.Value = string.Empty;
+                ShowError("Vui lòng chọn tag cần xóa.");
+                RegisterAsyncTask(new PageAsyncTask(ct => LoadTagsAsync(ct, preserveErrors: true)));
+                return;
+            }
+
+            hdnDeleteTagId.Value = string.Empty;
+            RegisterAsyncTask(new PageAsyncTask(ct => DeleteTagAsync(tagId, ct)));
+        }
+
         protected void RptTags_ItemDataBound(object sender, RepeaterItemEventArgs e)
         {
             if (e.Item.ItemType != ListItemType.Item && e.Item.ItemType != ListItemType.AlternatingItem)
@@ -119,19 +139,14 @@ namespace BRIK.Admin
                 return;
             }
 
-            LinkButton btnDeleteTag = e.Item.FindControl("btnDeleteTag") as LinkButton;
-            if (btnDeleteTag != null)
+            HtmlButton btnOpenDeleteTag = e.Item.FindControl("btnOpenDeleteTag") as HtmlButton;
+            if (btnOpenDeleteTag != null)
             {
-                btnDeleteTag.Attributes["data-adm-confirm"] = item.ProblemCount > 0
-                    ? string.Format(
-                        CultureInfo.InvariantCulture,
-                        "Tag \"{0}\" đang gắn cho {1} bài toán. Xóa tag này sẽ gỡ nó khỏi tất cả các bài đó. Bạn có chắc chắn muốn xóa?",
-                        item.Name,
-                        item.ProblemCount)
-                    : string.Format(
-                        CultureInfo.InvariantCulture,
-                        "Bạn có chắc chắn muốn xóa tag \"{0}\"?",
-                        item.Name);
+                btnOpenDeleteTag.Attributes["data-adm-deletetag-open"] = "true";
+                btnOpenDeleteTag.Attributes["data-tag-id"] = item.Id.ToString(CultureInfo.InvariantCulture);
+                btnOpenDeleteTag.Attributes["data-tag-name"] = item.Name ?? string.Empty;
+                btnOpenDeleteTag.Attributes["data-tag-problem-count"] = item.ProblemCount.ToString(CultureInfo.InvariantCulture);
+                btnOpenDeleteTag.Attributes["data-tag-problems"] = SerializeProblemPreview(item.ProblemTitles);
             }
         }
 
@@ -149,10 +164,6 @@ namespace BRIK.Admin
             if (string.Equals(e.CommandName, CommandEditTag, StringComparison.OrdinalIgnoreCase))
             {
                 RegisterAsyncTask(new PageAsyncTask(ct => BeginEditAsync(tagId, ct)));
-            }
-            else if (string.Equals(e.CommandName, CommandDeleteTag, StringComparison.OrdinalIgnoreCase))
-            {
-                RegisterAsyncTask(new PageAsyncTask(ct => DeleteTagAsync(tagId, ct)));
             }
         }
 
@@ -289,6 +300,16 @@ namespace BRIK.Admin
                 FlashType.Success,
                 string.Format(CultureInfo.InvariantCulture, "Đã xóa tag \"{0}\".", deleteResult.Value));
             RedirectToSelf();
+        }
+
+        private static string SerializeProblemPreview(IReadOnlyList<string> titles)
+        {
+            if (titles == null || titles.Count == 0)
+            {
+                return "[]";
+            }
+
+            return JsonConvert.SerializeObject(titles.Take(MaxDeletePreviewProblems));
         }
 
         private void BindTags(IReadOnlyList<AdminTagListItemDto> tags)

@@ -159,17 +159,15 @@
                                         <i data-lucide="edit-3" aria-hidden="true"></i>
                                         <span>Sửa tên</span>
                                     </asp:LinkButton>
-                                    <asp:LinkButton
-                                        ID="btnDeleteTag"
+                                    <button
+                                        type="button"
+                                        id="btnOpenDeleteTag"
                                         runat="server"
-                                        CausesValidation="false"
-                                        CommandName="DeleteTag"
-                                        CommandArgument='<%#: Item.Id %>'
-                                        CssClass="adm-btn-chip adm-btn-chip--danger"
-                                        ToolTip="Xóa tag">
+                                        class="adm-btn-chip adm-btn-chip--danger"
+                                        title="Xóa tag">
                                         <i data-lucide="trash-2" aria-hidden="true"></i>
                                         <span>Xóa</span>
-                                    </asp:LinkButton>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -194,6 +192,55 @@
             </div>
 
             <div id="tagPager" class="adm-pager" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div id="admDeleteTagModal" class="brik-modal" hidden>
+        <div
+            class="brik-modal__dialog adm-deletetag-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admDeleteTagTitle"
+            aria-describedby="admDeleteTagDesc"
+            tabindex="-1">
+            <asp:HiddenField ID="hdnDeleteTagId" runat="server" />
+            <button
+                type="button"
+                class="brik-modal__close"
+                data-adm-deletetag-close="true"
+                aria-label="Đóng"
+                title="Đóng">
+                <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+
+            <div class="adm-templock-modal__header">
+                <h2 id="admDeleteTagTitle" class="adm-templock-modal__title">Xác nhận xóa tag</h2>
+                <p id="admDeleteTagDesc" class="adm-templock-modal__sub">
+                    Bạn có chắc chắn muốn xóa tag <strong id="admDeleteTagTarget"></strong>?
+                </p>
+            </div>
+
+            <div id="admDeleteTagWarning" class="adm-deletetag-warning" hidden>
+                <div class="adm-deletetag-warning__head">
+                    <i data-lucide="alert-triangle" aria-hidden="true"></i>
+                    <span id="admDeleteTagWarningText"></span>
+                </div>
+                <ul id="admDeleteTagProblemList" class="adm-deletetag-warning__list"></ul>
+            </div>
+
+            <div class="adm-templock-modal__actions">
+                <button type="button" class="adm-btn-secondary" data-adm-deletetag-close="true">Hủy</button>
+                <brik:SubmitButton
+                    ID="btnConfirmDeleteTag"
+                    runat="server"
+                    CausesValidation="false"
+                    CssClass="adm-btn-danger"
+                    OnClick="BtnConfirmDeleteTag_Click"
+                    data-brik-once="true">
+                    <i data-lucide="trash-2" aria-hidden="true"></i>
+                    <span>Xóa tag</span>
+                </brik:SubmitButton>
+            </div>
         </div>
     </div>
 </asp:Content>

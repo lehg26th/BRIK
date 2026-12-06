@@ -24,20 +24,48 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
 
         public async Task<IReadOnlyList<AdminTagListItemDto>> GetTagsAsync(CancellationToken cancellationToken)
         {
-            List<AdminTagListItemDto> tags = await _db.Tags
+            List<TagRow> rows = await _db.Tags
                 .AsNoTracking()
                 .OrderBy(t => t.Name)
-                .Select(t => new AdminTagListItemDto
+                .Select(t => new TagRow
                 {
                     Id = t.Id,
                     Name = t.Name,
-                    ProblemCount = _db.Problems.Count(p => p.TagSet.Any(pt => pt.Id == t.Id)),
+                    ProblemTitles = _db.Problems
+                        .Where(p => p.TagSet.Any(pt => pt.Id == t.Id))
+                        .OrderBy(p => p.Id)
+                        .Select(p => p.Title),
                     CreatedAt = t.CreatedAt
                 })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
+            List<AdminTagListItemDto> tags = rows
+                .Select(r =>
+                {
+                    List<string> titles = r.ProblemTitles != null
+                        ? r.ProblemTitles.ToList()
+                        : new List<string>();
+                    return new AdminTagListItemDto
+                    {
+                        Id = r.Id,
+                        Name = r.Name,
+                        ProblemCount = titles.Count,
+                        ProblemTitles = titles.AsReadOnly(),
+                        CreatedAt = r.CreatedAt
+                    };
+                })
+                .ToList();
+
             return tags.AsReadOnly();
+        }
+
+        private sealed class TagRow
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public IEnumerable<string> ProblemTitles { get; set; }
+            public DateTime CreatedAt { get; set; }
         }
     }
 }

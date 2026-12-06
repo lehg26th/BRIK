@@ -24,5 +24,7 @@ namespace BRIK.Admin
         protected global::System.Web.UI.WebControls.LinkButton btnCancelEdit;
         protected global::System.Web.UI.WebControls.Repeater rptTags;
         protected global::System.Web.UI.WebControls.Panel pnlNoTags;
+        protected global::System.Web.UI.WebControls.HiddenField hdnDeleteTagId;
+        protected global::BRIK.Common.SubmitButton btnConfirmDeleteTag;
     }
 }

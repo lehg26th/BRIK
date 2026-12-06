@@ -34,6 +34,8 @@ namespace BRIK.Tests.Infrastructure.Persistence
             Tag tagZeta;
             Tag tagAlpha;
             Tag tagMid;
+            string publishedTitle;
+            string draftTitle;
 
             using (var db = _fx.CreateContext())
             {
@@ -59,6 +61,9 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 db.Problems.Add(publishedProblem);
                 db.Problems.Add(draftProblem);
                 db.SaveChanges();
+
+                publishedTitle = publishedProblem.Title;
+                draftTitle = draftProblem.Title;
             }
 
             using (ServiceProvider provider = BuildProvider())
@@ -77,10 +82,13 @@ namespace BRIK.Tests.Infrastructure.Persistence
 
                 Assert.Equal(tagAlpha.Name, items[alphaIndex].Name);
                 Assert.Equal(2, items[alphaIndex].ProblemCount);
+                Assert.Equal(new[] { publishedTitle, draftTitle }, items[alphaIndex].ProblemTitles);
                 Assert.Equal(Now, items[alphaIndex].CreatedAt);
 
                 Assert.Equal(1, items[midIndex].ProblemCount);
+                Assert.Equal(new[] { publishedTitle }, items[midIndex].ProblemTitles);
                 Assert.Equal(0, items[zetaIndex].ProblemCount);
+                Assert.Empty(items[zetaIndex].ProblemTitles);
             }
         }
 

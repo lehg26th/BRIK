@@ -557,8 +557,8 @@
         }
     }
 
-    function initTempLockModal() {
-        var modal = document.getElementById('admTempLockModal');
+    function createAdminModal(cfg) {
+        var modal = document.getElementById(cfg.modalId);
         var dialog = modal ? modal.querySelector('.brik-modal__dialog') : null;
         if (!modal || !dialog) {
             return;
@@ -573,10 +573,9 @@
         var inertTargets = mainForm && modal.parentNode === mainForm
             ? document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top')
             : document.querySelectorAll('.brik-skip, .adm-sidebar, .adm-topbar, .adm-form-page');
-        var userIdInput = modal.querySelector('input[type="hidden"][id$="hdnTempLockUserId"]');
-        var targetEl = document.getElementById('admTempLockTarget');
-        var confirmBtn = modal.querySelector('[id$="btnConfirmTempLock"]');
-        var radioInputs = Array.prototype.slice.call(modal.querySelectorAll('.adm-templock-options input[type="radio"]'));
+        var confirmBtn = cfg.confirmBtnSuffix
+            ? modal.querySelector('[id$="' + cfg.confirmBtnSuffix + '"]')
+            : null;
         var opened = false;
         var hideTimer = 0;
         var pressedOnBackdrop = false;
@@ -612,36 +611,23 @@
             }
         }
 
-        function findDefaultRadio() {
-            for (var i = 0; i < radioInputs.length; i++) {
-                if (radioInputs[i].value === '1440') {
-                    return radioInputs[i];
-                }
-            }
-            return radioInputs[0] || null;
-        }
+        var ctx = {
+            modal: modal,
+            dialog: dialog,
+            confirmBtn: confirmBtn
+        };
 
         function open(trigger) {
-            var userId = trigger.getAttribute('data-user-id') || '';
-            if (!userId) {
-                return;
+            var openResult = null;
+            if (typeof cfg.onOpen === 'function') {
+                openResult = cfg.onOpen(trigger, ctx);
+                if (openResult === false) {
+                    return;
+                }
             }
-            var userName = trigger.getAttribute('data-user-name') || '';
 
             window.clearTimeout(hideTimer);
             returnFocus = trigger;
-
-            if (userIdInput) {
-                userIdInput.value = userId;
-            }
-            if (targetEl) {
-                targetEl.textContent = userName ? (userName + ' (#' + userId + ')') : ('#' + userId);
-            }
-
-            var defaultRadio = findDefaultRadio();
-            radioInputs.forEach(function (radio) {
-                radio.checked = radio === defaultRadio;
-            });
 
             if (confirmBtn) {
                 confirmBtn.disabled = false;
@@ -657,7 +643,8 @@
                 modal.classList.add('is-open');
             }
 
-            focusTarget(defaultRadio || dialog);
+            var focusEl = (openResult && openResult.focusEl) || dialog;
+            focusTarget(focusEl);
         }
 
         function close(skipRestoreFocus) {
@@ -669,8 +656,8 @@
             root.classList.remove('brik-modal-open');
             setInert(false);
 
-            if (userIdInput) {
-                userIdInput.value = '';
+            if (typeof cfg.onClose === 'function') {
+                cfg.onClose(ctx);
             }
             if (confirmBtn) {
                 confirmBtn.disabled = true;
@@ -699,7 +686,7 @@
         }
 
         document.addEventListener('click', function (e) {
-            var openBtn = e.target && e.target.closest ? e.target.closest('[data-adm-templock-open="true"]') : null;
+            var openBtn = e.target && e.target.closest ? e.target.closest('[' + cfg.openAttr + '="true"]') : null;
             if (!openBtn) {
                 return;
             }
@@ -722,19 +709,16 @@
                 pressedOnBackdrop = false;
                 return;
             }
-            if (e.target && e.target.closest && e.target.closest('[data-adm-templock-close="true"]')) {
+            if (cfg.closeSelector && e.target && e.target.closest && e.target.closest(cfg.closeSelector)) {
                 close(false);
             }
         });
 
-        modal.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && (e.target.type || '').toLowerCase() === 'radio') {
-                e.preventDefault();
-                if (confirmBtn && !confirmBtn.disabled) {
-                    confirmBtn.click();
-                }
-            }
-        });
+        if (typeof cfg.onKeyDown === 'function') {
+            modal.addEventListener('keydown', function (e) {
+                cfg.onKeyDown(e, ctx);
+            });
+        }
 
         document.addEventListener('keydown', function (e) {
             if (!opened) {
@@ -758,6 +742,161 @@
             if (confirmBtn) {
                 confirmBtn.disabled = true;
                 confirmBtn.classList.remove('disabled');
+            }
+        });
+    }
+
+    function initTempLockModal() {
+        var modal = document.getElementById('admTempLockModal');
+        if (!modal) {
+            return;
+        }
+
+        var userIdInput = modal.querySelector('input[type="hidden"][id$="hdnTempLockUserId"]');
+        var targetEl = document.getElementById('admTempLockTarget');
+        var radioInputs = Array.prototype.slice.call(modal.querySelectorAll('.adm-templock-options input[type="radio"]'));
+
+        function findDefaultRadio() {
+            for (var i = 0; i < radioInputs.length; i++) {
+                if (radioInputs[i].value === '1440') {
+                    return radioInputs[i];
+                }
+            }
+            return radioInputs[0] || null;
+        }
+
+        createAdminModal({
+            modalId: 'admTempLockModal',
+            openAttr: 'data-adm-templock-open',
+            closeSelector: '[data-adm-templock-close="true"]',
+            confirmBtnSuffix: 'btnConfirmTempLock',
+            onOpen: function (trigger) {
+                var userId = trigger.getAttribute('data-user-id') || '';
+                if (!userId) {
+                    return false;
+                }
+                var userName = trigger.getAttribute('data-user-name') || '';
+                if (userIdInput) {
+                    userIdInput.value = userId;
+                }
+                if (targetEl) {
+                    targetEl.textContent = userName ? (userName + ' (#' + userId + ')') : ('#' + userId);
+                }
+
+                var defaultRadio = findDefaultRadio();
+                radioInputs.forEach(function (radio) {
+                    radio.checked = radio === defaultRadio;
+                });
+
+                return { focusEl: defaultRadio };
+            },
+            onClose: function () {
+                if (userIdInput) {
+                    userIdInput.value = '';
+                }
+            },
+            onKeyDown: function (e, ctx) {
+                if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && (e.target.type || '').toLowerCase() === 'radio') {
+                    e.preventDefault();
+                    if (ctx.confirmBtn && !ctx.confirmBtn.disabled) {
+                        ctx.confirmBtn.click();
+                    }
+                }
+            }
+        });
+    }
+
+    function initDeleteTagModal() {
+        var modal = document.getElementById('admDeleteTagModal');
+        if (!modal) {
+            return;
+        }
+
+        var tagIdInput = modal.querySelector('input[type="hidden"][id$="hdnDeleteTagId"]');
+        var targetEl = document.getElementById('admDeleteTagTarget');
+        var warningBox = document.getElementById('admDeleteTagWarning');
+        var warningText = document.getElementById('admDeleteTagWarningText');
+        var problemList = document.getElementById('admDeleteTagProblemList');
+        var cancelBtn = modal.querySelector('[data-adm-deletetag-close="true"].adm-btn-secondary');
+
+        function clearProblemList() {
+            if (!problemList) {
+                return;
+            }
+            while (problemList.firstChild) {
+                problemList.removeChild(problemList.firstChild);
+            }
+        }
+
+        function parseProblemTitles(raw) {
+            if (!raw) {
+                return [];
+            }
+            try {
+                var parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        createAdminModal({
+            modalId: 'admDeleteTagModal',
+            openAttr: 'data-adm-deletetag-open',
+            closeSelector: '[data-adm-deletetag-close="true"]',
+            confirmBtnSuffix: 'btnConfirmDeleteTag',
+            onOpen: function (trigger) {
+                var tagId = trigger.getAttribute('data-tag-id') || '';
+                if (!tagId) {
+                    return false;
+                }
+                var tagName = trigger.getAttribute('data-tag-name') || '';
+                var problemCount = parseInt(trigger.getAttribute('data-tag-problem-count') || '0', 10) || 0;
+                var titles = parseProblemTitles(trigger.getAttribute('data-tag-problems'));
+
+                if (tagIdInput) {
+                    tagIdInput.value = tagId;
+                }
+                if (targetEl) {
+                    targetEl.textContent = tagName ? ('"' + tagName + '"') : ('#' + tagId);
+                }
+
+                clearProblemList();
+                if (warningBox) {
+                    if (problemCount > 0) {
+                        warningBox.hidden = false;
+                        if (warningText) {
+                            warningText.textContent = 'Tag này đang gắn cho ' + problemCount + ' bài toán và sẽ bị gỡ khỏi các bài đó:';
+                        }
+                        if (problemList) {
+                            titles.forEach(function (title) {
+                                var li = document.createElement('li');
+                                li.textContent = title;
+                                problemList.appendChild(li);
+                            });
+                            if (problemCount > titles.length) {
+                                var moreLi = document.createElement('li');
+                                moreLi.className = 'adm-deletetag-warning__more';
+                                moreLi.textContent = '... và ' + (problemCount - titles.length) + ' bài toán khác';
+                                problemList.appendChild(moreLi);
+                            }
+                            problemList.hidden = problemList.childNodes.length === 0;
+                        }
+                    } else {
+                        warningBox.hidden = true;
+                        if (warningText) {
+                            warningText.textContent = '';
+                        }
+                    }
+                }
+
+                return { focusEl: cancelBtn };
+            },
+            onClose: function () {
+                if (tagIdInput) {
+                    tagIdInput.value = '';
+                }
+                clearProblemList();
             }
         });
     }
@@ -824,6 +963,8 @@
         if (!pageHost) {
             return;
         }
+
+        initDeleteTagModal();
 
         var searchEl = document.getElementById('txtSearchTags');
 
