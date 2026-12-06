@@ -18,6 +18,7 @@ namespace BRIK.Application.Judging
             services.TryAddSingleton<FunctionSignatureParser>();
             services.AddSingleton<IJudgeDriverStrategy, PythonJudgeDriverStrategy>();
             services.AddSingleton<IJudgeDriverStrategy, CSharpJudgeDriverStrategy>();
+            services.AddSingleton<IJudgeDriverStrategy, CppJudgeDriverStrategy>();
             services.AddSingleton<IJudgeProgramBuilder, JudgeProgramBuilder>();
 
             return services;

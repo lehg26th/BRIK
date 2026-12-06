@@ -24,7 +24,7 @@ namespace BRIK.Application.Judging
     {
         /// <summary>
         /// Failure: <see cref="JudgingErrorCodes.LanguageNotSupported"/> when no driver exists for
-        /// <paramref name="language"/> (C++ until T35).
+        /// <paramref name="language"/>.
         /// </summary>
         Result<string> Build(FunctionSignature signature, string userCode, Language language);
 

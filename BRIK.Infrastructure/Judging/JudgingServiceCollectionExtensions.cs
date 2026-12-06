@@ -99,6 +99,7 @@ namespace BRIK.Infrastructure.Judging
             services.AddSingleton<IJudgeCapacity>(slotPool);   // same instance: the loop sees quarantined slots
             services.AddSingleton<ILanguageProfile, PythonProfile>();
             services.AddSingleton<ILanguageProfile, CSharpProfile>();
+            services.AddSingleton<ILanguageProfile, CppProfile>();
             services.AddSingleton<LanguageProfileFactory>();
             services.AddSingleton<ICodeRunner, LocalProcessCodeRunner>();
 
