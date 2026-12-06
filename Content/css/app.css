@@ -316,18 +316,18 @@
 
     .app-nav__list {
         flex-direction: column;
-        gap: 0;
-        padding: 8px 16px 12px;
+        gap: 2px;
+        padding: 8px 16px 10px;
     }
 
     .app-nav__list .brik-nav-link {
         width: 100%;
-        min-height: 44px;
+        min-height: 40px;
     }
 
     .brik-nav-link.is-active::after {
         right: auto;
-        bottom: 10px;
+        bottom: 8px;
         left: -10px;
         width: 3px;
         height: 24px;

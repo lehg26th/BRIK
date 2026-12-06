@@ -1097,6 +1097,14 @@ html.brik-landing body {
         align-self: auto;
     }
 
+    .brik-landing .app-nav__list {
+        gap: 2px;
+    }
+
+    .brik-landing .brik-nav-link {
+        min-height: 40px;
+    }
+
     .brik-landing .app-nav.show,
     .brik-landing .app-nav.collapsing {
         border-bottom-color: rgba(255, 255, 255, 0.08);
