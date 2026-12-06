@@ -997,6 +997,69 @@
         }
     }
 
+    function initSubmissionsPage() {
+        var pageHost = document.querySelector('[data-adm-page="submissions"]');
+        if (!pageHost) {
+            return;
+        }
+
+        var searchEl = document.getElementById('txtSearchSubs');
+        var langEl = document.getElementById('selSubLang');
+        var verdictEl = document.getElementById('selSubVerdict');
+        var kindEl = document.getElementById('selSubKind');
+
+        var pager = createPager({
+            tableId: 'tblSubmissions',
+            rowSelector: '.adm-sub-row',
+            pagerId: 'subPager',
+            noMatchId: 'subNoMatch',
+            countBadgeId: 'subCountBadge',
+            defaultPageSize: 10,
+            matchFn: function (row) {
+                var search = searchEl ? searchEl.value.trim().toLowerCase() : '';
+                var lang = langEl ? langEl.value : '';
+                var verdict = verdictEl ? verdictEl.value : '';
+                var kind = kindEl ? kindEl.value : '';
+
+                var rowId = (row.getAttribute('data-id') || '').toLowerCase();
+                var rowTitle = (row.getAttribute('data-title') || '').toLowerCase();
+                var rowUser = (row.getAttribute('data-user') || '').toLowerCase();
+                var rowLang = row.getAttribute('data-lang') || '';
+                var rowVerdict = row.getAttribute('data-verdict') || '';
+                var rowKind = row.getAttribute('data-kind') || '';
+
+                var matchSearch = !search
+                    || rowId.indexOf(search) !== -1
+                    || ('#' + rowId).indexOf(search) !== -1
+                    || rowTitle.indexOf(search) !== -1
+                    || rowUser.indexOf(search) !== -1;
+                var matchLang = !lang || rowLang.toLowerCase() === lang.toLowerCase();
+                var matchVerdict = !verdict || rowVerdict.toLowerCase() === verdict.toLowerCase();
+                var matchKind = !kind || rowKind.toLowerCase() === kind.toLowerCase();
+
+                return matchSearch && matchLang && matchVerdict && matchKind;
+            }
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', function () { pager.refresh(true); });
+            searchEl.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                }
+            });
+        }
+        if (langEl) {
+            langEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+        if (verdictEl) {
+            verdictEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+        if (kindEl) {
+            kindEl.addEventListener('change', function () { pager.refresh(true); });
+        }
+    }
+
     function initEditingFormFocus() {
         var card = document.querySelector('.adm-form-card[data-adm-editing="true"]');
         if (!card) {
@@ -1045,6 +1108,7 @@
         initTestCasesPage();
         initUsersPage();
         initTagsPage();
+        initSubmissionsPage();
         initEditingFormFocus();
         initFormValidationToast();
     });

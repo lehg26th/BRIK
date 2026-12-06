@@ -74,12 +74,14 @@ namespace BRIK.Admin
             bool isTestCasesSection = path.StartsWith("~/Admin/TestCases", StringComparison.OrdinalIgnoreCase);
             bool isTagsSection = path.StartsWith("~/Admin/Tags", StringComparison.OrdinalIgnoreCase);
             bool isUsersSection = path.StartsWith("~/Admin/Users", StringComparison.OrdinalIgnoreCase);
+            bool isSubmissionsSection = path.StartsWith("~/Admin/Submissions", StringComparison.OrdinalIgnoreCase);
 
             MarkActive(lnkNavOverview, isOverviewSection);
             MarkActive(lnkNavProblems, isProblemsSection);
             MarkActive(lnkNavTestCases, isTestCasesSection);
             MarkActive(lnkNavTags, isTagsSection);
             MarkActive(lnkNavUsers, isUsersSection);
+            MarkActive(lnkNavSubmissions, isSubmissionsSection);
         }
 
         private bool IsCurrentUserAdmin()

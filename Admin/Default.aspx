@@ -73,7 +73,10 @@
                         <span class="adm-stat-chip">Tỉ lệ AC <asp:Literal ID="litAcceptanceRate" runat="server" Mode="Encode" Text="0" />%</span>
                     </div>
                     <div class="adm-stat-card__footer">
-                        <span class="adm-stat-card__muted">Sẽ có ở bản sau</span>
+                        <a href="<%: ResolveUrl("~/Admin/Submissions.aspx") %>" class="adm-stat-card__link">
+                            <span>Xem tất cả bài nộp</span>
+                            <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                        </a>
                     </div>
                 </div>
 

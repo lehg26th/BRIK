@@ -633,6 +633,22 @@ a.adm-nav-link:not(.is-active):hover svg {
     white-space: nowrap;
 }
 
+.adm-sub-table th,
+.adm-sub-table td {
+    padding: 12px 14px;
+    white-space: nowrap;
+}
+
+.adm-sub-user {
+    display: block;
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--adm-text-secondary);
+}
+
 .badge-status {
     display: inline-flex;
     align-items: center;
@@ -2395,17 +2411,21 @@ a.adm-nav-link:not(.is-active):hover svg {
     font-size: 12.5px;
     font-weight: 500;
     color: var(--adm-text-secondary);
-    margin-bottom: 4px;
+    margin-bottom: 0;
 }
 
 .adm-stat-card__val {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     font-size: 28px;
     font-weight: 700;
     color: var(--adm-text-primary);
-    line-height: 1.1;
-    margin-bottom: 4px;
+    line-height: 1;
+    margin-bottom: 0;
     letter-spacing: -0.02em;
 }
 
