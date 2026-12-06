@@ -84,7 +84,7 @@
                         </table>
                     </LayoutTemplate>
                     <ItemTemplate>
-                        <tr id="rank-<%#: Item.Rank %>" class="<%#: RowCssClass(Item.UserId) %>">
+                        <tr id="rank-<%#: Item.Rank %>" class="lb-row">
                             <td class="lb-col-rank">
                                 <span class="<%#: GetRankCssClass(Item.Rank) %>" aria-label="Hạng <%#: Item.Rank.ToString(CultureInfo.InvariantCulture) %>"><%#: Item.Rank.ToString(CultureInfo.InvariantCulture) %></span>
                             </td>
@@ -242,13 +242,12 @@
         (function () {
             var highlightTimer = null;
 
-            function highlightRankHash() {
-                var hash = window.location.hash || '';
-                if (hash.indexOf('#rank-') !== 0) {
+            function highlightRankRow(rankNum) {
+                if (!rankNum) {
                     return;
                 }
 
-                var row = document.getElementById(hash.substring(1));
+                var row = document.getElementById('rank-' + rankNum);
                 if (!row) {
                     return;
                 }
@@ -263,8 +262,12 @@
                 }
 
                 row.classList.add('lb-row--highlight');
-                if (typeof row.scrollIntoView === 'function') {
-                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                var rect = row.getBoundingClientRect();
+                var topSafe = 76;
+                var bottomSafe = window.innerHeight - 28;
+                if ((rect.top < topSafe || rect.bottom > bottomSafe) && typeof row.scrollIntoView === 'function') {
+                    row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
 
                 highlightTimer = window.setTimeout(function () {
@@ -273,8 +276,44 @@
                 }, 3500);
             }
 
+            function getRequestedHighlightRank() {
+                if (typeof window.URLSearchParams === 'function') {
+                    var params = new window.URLSearchParams(window.location.search);
+                    var qRank = params.get('highlight');
+                    if (qRank && /^\d+$/.test(qRank)) {
+                        return qRank;
+                    }
+                }
+
+                var hash = window.location.hash || '';
+                if (hash.indexOf('#rank-') === 0) {
+                    return hash.substring(6);
+                }
+
+                return null;
+            }
+
+            function consumeHighlightQuery() {
+                var rank = getRequestedHighlightRank();
+                if (!rank) {
+                    return;
+                }
+
+                highlightRankRow(rank);
+
+                if (typeof window.URLSearchParams === 'function' && window.history && typeof window.history.replaceState === 'function') {
+                    var params = new window.URLSearchParams(window.location.search);
+                    if (params.has('highlight')) {
+                        params.delete('highlight');
+                        var qs = params.toString();
+                        var cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
+                        window.history.replaceState(null, '', cleanUrl);
+                    }
+                }
+            }
+
             document.addEventListener('DOMContentLoaded', function () {
-                highlightRankHash();
+                consumeHighlightQuery();
 
                 var unrankedBtn = document.querySelector('[data-lb-unranked="true"]');
                 if (unrankedBtn) {
@@ -288,17 +327,17 @@
 
                 var quickRankBtn = document.querySelector('[data-lb-jump="true"]');
                 if (quickRankBtn && !quickRankBtn.getAttribute('data-lb-unranked') && !quickRankBtn.getAttribute('data-auth-modal')) {
-                    quickRankBtn.addEventListener('click', function () {
-                        var href = quickRankBtn.getAttribute('href') || '';
-                        var hashIdx = href.indexOf('#');
-                        if (hashIdx !== -1 && href.substring(hashIdx) === window.location.hash) {
-                            highlightRankHash();
+                    quickRankBtn.addEventListener('click', function (e) {
+                        var targetRank = quickRankBtn.getAttribute('data-lb-target-rank');
+                        if (targetRank && document.getElementById('rank-' + targetRank)) {
+                            e.preventDefault();
+                            highlightRankRow(targetRank);
                         }
                     });
                 }
             });
 
-            window.addEventListener('hashchange', highlightRankHash);
+            window.addEventListener('hashchange', consumeHighlightQuery);
 
             var REFRESH_KEY = 'brik-lb-refresh-toast';
             var REFRESH_MAX_AGE_MS = 15000;

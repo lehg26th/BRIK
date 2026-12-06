@@ -187,12 +187,9 @@
     color: var(--color-hard-fg);
 }
 
-.lb-row.is-current-user {
-    background-color: var(--color-brand-soft);
-}
-
-.lb-row.is-current-user:hover {
-    background-color: var(--color-brand-soft);
+.lb-row {
+    scroll-margin-top: 84px;
+    scroll-margin-bottom: 32px;
 }
 
 .lb-row--highlight,

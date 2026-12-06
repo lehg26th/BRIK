@@ -176,16 +176,6 @@ namespace BRIK
             RedirectWithFilters(txtSearch.Text, ddlDifficulty.SelectedValue, ddlSort.SelectedValue, nextSize);
         }
 
-        protected string RowCssClass(int userId)
-        {
-            if (_currentUser.IsAuthenticated && _currentUser.UserId.HasValue && _currentUser.UserId.Value == userId)
-            {
-                return "lb-row is-current-user";
-            }
-
-            return "lb-row";
-        }
-
         protected static string GetRankCssClass(int rank)
         {
             if (rank == 1) return "lb-rank-num lb-rank-num--1";
@@ -262,8 +252,8 @@ namespace BRIK
 
             int pageSize = ActivePageSize;
             int targetPage = ((summary.Rank - 1) / pageSize) + 1;
-            lnkMyRankQuick.HRef = BuildPageUrl(targetPage, pageSize, string.Empty, string.Empty, string.Empty)
-                + "#rank-" + summary.Rank.ToString(CultureInfo.InvariantCulture);
+            lnkMyRankQuick.Attributes["data-lb-target-rank"] = summary.Rank.ToString(CultureInfo.InvariantCulture);
+            lnkMyRankQuick.HRef = BuildPageUrl(targetPage, pageSize, string.Empty, string.Empty, string.Empty, summary.Rank);
         }
 
         private void RedirectWithFilters(string search, string rawDifficulty, string rawSort, int pageSize)
@@ -278,7 +268,7 @@ namespace BRIK
             Context.ApplicationInstance.CompleteRequest();
         }
 
-        private string BuildPageUrl(int pageNumber, int pageSize, string search, string difficulty, string sort)
+        private string BuildPageUrl(int pageNumber, int pageSize, string search, string difficulty, string sort, int? highlightRank = null)
         {
             var queryParts = new List<string>();
             if (!string.IsNullOrWhiteSpace(search))
@@ -304,6 +294,11 @@ namespace BRIK
             if (pageNumber > 1)
             {
                 queryParts.Add("page=" + pageNumber.ToString(CultureInfo.InvariantCulture));
+            }
+
+            if (highlightRank.HasValue && highlightRank.Value > 0)
+            {
+                queryParts.Add("highlight=" + highlightRank.Value.ToString(CultureInfo.InvariantCulture));
             }
 
             string url = ResolveUrl("~/Leaderboard.aspx");
