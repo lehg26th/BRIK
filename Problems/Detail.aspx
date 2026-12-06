@@ -41,8 +41,11 @@
                     </div>
 
                     <h2 class="h6 fw-bold mt-3 mb-2">Đề bài</h2>
-                    <%-- Markdown is not rendered yet (no Markdig/HtmlSanitizer): plain text, HTML-encoded, pre-wrap. --%>
-                    <div class="problem-statement mb-3"><asp:Literal ID="litDescription" runat="server" Mode="Encode" /></div>
+                    <%-- Mode="PassThrough" is safe here ONLY because code-behind assigns nothing but
+                         IMarkdownRenderer.RenderToSafeHtml(...): Markdig escapes raw HTML (DisableHtml) and
+                         HtmlSanitizer then keeps a strict tag allowlist (no script/img/style/on*, http/https links only).
+                         Never assign raw user/admin text to this control. --%>
+                    <div class="problem-statement mb-3"><asp:Literal ID="litDescription" runat="server" Mode="PassThrough" /></div>
 
                     <h2 class="h6 fw-bold mt-4 mb-2">Ví dụ</h2>
                     <asp:Repeater ID="rptSamples" runat="server" EnableViewState="false" ItemType="BRIK.Application.Problems.SampleTestDto">

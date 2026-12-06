@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Security;
 using System.Web.UI;
+using BRIK.Application.Abstractions;
 using BRIK.Application.Problems;
 using BRIK.Application.Submissions;
 using BRIK.Domain.Enums;
@@ -14,12 +15,14 @@ namespace BRIK.Problems
 {
     /// <summary>
     /// Problem workspace /Problems/Detail.aspx?slug= (UC-05, F-13, F-14, F-20). Thin code-behind: reads the slug,
-    /// asks <see cref="IProblemWorkspaceQueries"/> and binds the DTO. Unknown, invalid or unpublished slugs → 404.
+    /// asks <see cref="IProblemWorkspaceQueries"/> and binds the DTO; the statement Markdown
+    /// is rendered to sanitized HTML by <see cref="IMarkdownRenderer"/>. Unknown, invalid or unpublished slugs → 404.
     /// </summary>
     public partial class Detail : Page
     {
         private readonly IProblemWorkspaceQueries _workspace;
         private readonly ISubmissionService _submissionService;
+        private readonly IMarkdownRenderer _markdownRenderer;
 
         // Required by Visual Studio Web Forms Design View / IntelliSense;
         // ASP.NET runtime still generates only the public DI constructor below.
@@ -27,17 +30,17 @@ namespace BRIK.Problems
         {
         }
 
-        public Detail(IProblemWorkspaceQueries workspace)
+        public Detail(
+            IProblemWorkspaceQueries workspace,
+            ISubmissionService submissionService,
+            IMarkdownRenderer markdownRenderer)
         {
             if (workspace == null) throw new ArgumentNullException("workspace");
-            _workspace = workspace;
-        }
-
-        public Detail(IProblemWorkspaceQueries workspace, ISubmissionService submissionService)
-            : this(workspace)
-        {
             if (submissionService == null) throw new ArgumentNullException("submissionService");
+            if (markdownRenderer == null) throw new ArgumentNullException("markdownRenderer");
+            _workspace = workspace;
             _submissionService = submissionService;
+            _markdownRenderer = markdownRenderer;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -150,7 +153,8 @@ namespace BRIK.Problems
             litBreadcrumbTitle.Text = problem.Title;
             ucDifficulty.Difficulty = problem.Difficulty;
             litLimits.Text = string.Format(CultureInfo.InvariantCulture, "{0} ms / {1} MB", problem.TimeLimitMs, problem.MemoryLimitMb);
-            litDescription.Text = problem.Description;
+            // PassThrough literal: only ever receives the sanitized output of IMarkdownRenderer.
+            litDescription.Text = _markdownRenderer.RenderToSafeHtml(problem.Description);
 
             rptTags.DataSource = problem.Tags;
             rptTags.DataBind();
