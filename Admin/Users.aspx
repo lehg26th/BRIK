@@ -69,13 +69,13 @@
                         <table class="adm-table" id="tblUsers">
                             <thead>
                                 <tr>
-                                    <th class="adm-col-center" style="width: 72px;">#ID</th>
-                                    <th>Tài khoản &amp; Email</th>
-                                    <th style="width: 112px;">Vai trò</th>
-                                    <th style="width: 136px;">Trạng thái</th>
-                                    <th style="width: 148px;">Hoạt động</th>
-                                    <th style="width: 150px;">Ngày tạo</th>
-                                    <th style="width: 340px; min-width: 320px;">Thao tác</th>
+                                    <th class="adm-col-center" style="width: 64px;">#ID</th>
+                                    <th style="min-width: 240px;">Tài khoản &amp; Email</th>
+                                    <th style="width: 100px;">Vai trò</th>
+                                    <th style="width: 124px;">Trạng thái</th>
+                                    <th style="width: 132px;">Hoạt động</th>
+                                    <th style="width: 140px;">Ngày tạo</th>
+                                    <th>Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
