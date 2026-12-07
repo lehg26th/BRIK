@@ -297,7 +297,7 @@ powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/s
 | 5 | Thống kê, bảng xếp hạng, bình luận |
 | 6 | Review OOP + bảo mật, hoàn thiện báo cáo (UML, bảng ánh xạ OOP/SOLID/pattern) |
 
-## Tài liệu
+## Tài liệu 
 
 | Thư mục | Nội dung |
 |---|---|
