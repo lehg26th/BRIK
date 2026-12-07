@@ -36,6 +36,9 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
         private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
+        /// <summary>Serialises the Console.InputEncoding check/normalisation with Process.Start.</summary>
+        private static readonly object StdinEncodingGate = new object();
+
         private readonly RunnerCredentials _credentials;
 
         public ProcessRunner(RunnerCredentials credentials)
@@ -95,7 +98,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                 process.Exited += (s, e) => exited.TrySetResult(true);
 
                 var stopwatch = Stopwatch.StartNew();
-                process.Start();
+                StartWithoutStdinPreamble(process);
 
                 // Security: limits only apply once the process is in the job. If that fails the
                 // process must not keep running unconstrained.
@@ -177,6 +180,80 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                     peakMemory,
                     elapsedMs,
                     !outputComplete);
+            }
+        }
+
+        /// <summary>
+        /// Starts <paramref name="process"/> so that the child's stdin pipe begins with the runner's bytes only.
+        /// <para>
+        /// Why: on .NET Framework, Process.Start wraps the redirected stdin in
+        /// <c>new StreamWriter(pipe, Console.InputEncoding)</c> and sets <c>AutoFlush = true</c>; that flush writes
+        /// the encoding preamble into the pipe. A console on code page 65001 yields UTF-8 WITH BOM, so the child
+        /// read EF BB BF before the test input (Python: "JSONDecodeError: Unexpected UTF-8 BOM").
+        /// <c>ProcessStartInfo.StandardInputEncoding</c> does not exist on net472, so the only lever is
+        /// Console.InputEncoding itself. It is replaced by the SAME code page without preamble (SetConsoleCP is
+        /// called with an unchanged value, decoding of Console.In is identical), so the change is kept rather
+        /// than restored: restoring would only re-arm the bug for the next start. Covers compile and run, demo
+        /// mode and brik-runner (CreateProcessWithLogonW uses the same StreamWriter code path).
+        /// Fail-closed: if a preamble cannot be removed the job fails instead of judging corrupted input.
+        /// </para>
+        /// </summary>
+        private static void StartWithoutStdinPreamble(Process process)
+        {
+            lock (StdinEncodingGate)
+            {
+                EnsureConsoleInputEncodingHasNoPreamble();
+                process.Start();
+            }
+        }
+
+        internal static void EnsureConsoleInputEncodingHasNoPreamble()
+        {
+            var current = Console.InputEncoding;
+            if (current == null || current.GetPreamble().Length == 0)
+            {
+                return;
+            }
+
+            var replacement = WithoutPreamble(current);
+            if (replacement == null)
+            {
+                throw new InvalidOperationException(
+                    "Console.InputEncoding (" + current.WebName + ") writes a preamble into the child's stdin and has no preamble-free equivalent.");
+            }
+
+            try
+            {
+                Console.InputEncoding = replacement;
+            }
+            catch (IOException ex)
+            {
+                throw new InvalidOperationException(
+                    "Cannot remove the preamble of Console.InputEncoding (" + current.WebName + ").", ex);
+            }
+
+            if (Console.InputEncoding.GetPreamble().Length != 0)
+            {
+                throw new InvalidOperationException(
+                    "Console.InputEncoding (" + current.WebName + ") still has a preamble after normalisation.");
+            }
+
+            Trace.TraceInformation(
+                "Console.InputEncoding {0} (code page {1}) had a preamble; replaced by the preamble-free variant so child stdin stays clean.",
+                current.WebName, current.CodePage);
+        }
+
+        /// <summary>Same code page and byte order, no preamble; null when no such variant is known.</summary>
+        private static Encoding WithoutPreamble(Encoding encoding)
+        {
+            switch (encoding.CodePage)
+            {
+                case 65001: return new UTF8Encoding(false);
+                case 1200: return new UnicodeEncoding(false, false);
+                case 1201: return new UnicodeEncoding(true, false);
+                case 12000: return new UTF32Encoding(false, false);
+                case 12001: return new UTF32Encoding(true, false);
+                default: return null;
             }
         }
 

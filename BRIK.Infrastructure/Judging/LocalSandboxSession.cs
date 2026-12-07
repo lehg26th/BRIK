@@ -131,6 +131,10 @@ namespace BRIK.Infrastructure.Judging
             // N1 diagnostics only (JudgeTemplate decides the verdict): stderr is not part of RunResult.
             if (!result.TimedOut && !outOfMemory && InfrastructureExitCodes.IsInfrastructureFailure(result.ExitCode))
                 TraceStartFailure("Program", result);
+            else if (!result.TimedOut && result.ExitCode != 0)
+                Trace.TraceInformation("Program exited with code {0} in slot {1} ({2} ms), stderr: {3}",
+                    InfrastructureExitCodes.ToHex(result.ExitCode), _slot, result.ElapsedMs,
+                    StderrHead(result.Stderr, _slotDir, _options.JudgeRoot, MaxDiagnosticStderrLength));
 
             // T17-M4: output that never reached EOF is only partial, so it is judged like cut output (never AC).
             if (result.OutputIncomplete)
