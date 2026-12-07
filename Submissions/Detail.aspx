@@ -96,6 +96,9 @@
                         <div class="detail-meta-body">
                             <span class="detail-meta-label">Thời gian chạy</span>
                             <span class="detail-meta-val detail-meta-val--code"><asp:Literal ID="litRuntime" runat="server" Mode="Encode" /></span>
+                            <asp:PlaceHolder ID="phRuntimeComparison" runat="server" Visible="false">
+                                <span class="detail-meta-sub"><asp:Literal ID="litRuntimeComparison" runat="server" Mode="Encode" /></span>
+                            </asp:PlaceHolder>
                         </div>
                     </div>
 
