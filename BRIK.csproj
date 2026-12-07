@@ -166,6 +166,7 @@
     <Content Include="Content\lib\codemirror\theme\dracula.css" />
     <Content Include="Content\lib\codemirror\theme\monokai.css" />
     <Content Include="Scripts\editor.js" />
+    <Content Include="Scripts\problem-detail.js" />
     <Content Include="Scripts\lib\codemirror\codemirror.js" />
     <Content Include="Scripts\lib\codemirror\mode\clike\clike.js" />
     <Content Include="Scripts\lib\codemirror\mode\python\python.js" />

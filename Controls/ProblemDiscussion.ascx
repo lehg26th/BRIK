@@ -7,10 +7,16 @@
             <span class="brik-discussion-count"><%: TotalCountText %></span>
         </div>
         <asp:PlaceHolder ID="phStatusAc" runat="server" Visible="false">
-            <span class="brik-discussion-status brik-discussion-status--ac">Đã Accepted · Có thể bình luận</span>
+            <span class="brik-discussion-status brik-discussion-status--ac">
+                <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                <span>Có thể bình luận</span>
+            </span>
         </asp:PlaceHolder>
         <asp:PlaceHolder ID="phStatusLocked" runat="server" Visible="false">
-            <span class="brik-discussion-status brik-discussion-status--locked">Chỉ xem · Cần Accepted bài này để bình luận</span>
+            <span class="brik-discussion-status brik-discussion-status--locked" title="Cần Accepted bài này để bình luận">
+                <i data-lucide="lock" aria-hidden="true"></i>
+                <span>Chỉ xem</span>
+            </span>
         </asp:PlaceHolder>
     </div>
 
@@ -49,14 +55,17 @@
     </asp:PlaceHolder>
 
     <asp:PlaceHolder ID="phReadOnlyNotice" runat="server" Visible="false">
-        <div class="brik-discussion-notice small text-muted">
-            <asp:Literal ID="litReadOnlyNotice" runat="server" Mode="Encode" />
+        <div class="brik-discussion-notice brik-discussion-notice--info">
+            <i data-lucide="info" class="brik-discussion-notice__icon" aria-hidden="true"></i>
+            <span><asp:Literal ID="litReadOnlyNotice" runat="server" Mode="Encode" /></span>
         </div>
     </asp:PlaceHolder>
 
     <asp:PlaceHolder ID="phNoComments" runat="server" Visible="false">
-        <div class="brik-discussion-notice text-center text-muted small py-4">
-            Chưa có bình luận nào cho bài tập này.
+        <div class="brik-discussion-empty">
+            <i data-lucide="messages-square" class="brik-discussion-empty__icon" aria-hidden="true"></i>
+            <p class="brik-discussion-empty__title">Chưa có bình luận nào.</p>
+            <p class="brik-discussion-empty__desc">Hãy là người đầu tiên chia sẻ cách giải cho bài tập này.</p>
         </div>
     </asp:PlaceHolder>
 

@@ -185,6 +185,9 @@
                         </div>
                     </div>
                 </footer>
+                <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
+                    <i data-lucide="arrow-up-to-line" aria-hidden="true"></i>
+                </button>
             </asp:PlaceHolder>
 
             <asp:PlaceHolder ID="phAppFooter" runat="server" Visible="false">
@@ -200,10 +203,6 @@
                     </div>
                 </footer>
             </asp:PlaceHolder>
-
-            <button type="button" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
-                <i data-lucide="arrow-up-to-line" aria-hidden="true"></i>
-            </button>
 
             <uc:AuthModal ID="ucAuthModal" runat="server" />
         </form>

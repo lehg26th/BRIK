@@ -213,6 +213,10 @@
     text-align: right;
 }
 
+.sub-table .col-metric {
+    text-align: center;
+}
+
 .sub-prob-link {
     display: inline-block;
     max-width: 220px;
@@ -335,8 +339,21 @@
 }
 
 .sub-metric--empty {
-    font-weight: 400;
-    color: var(--color-text-muted);
+    display: inline-block;
+    width: 40px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-200);
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    vertical-align: middle;
+    user-select: none;
+}
+
+.sub-runtime-val.sub-metric--empty {
+    width: 32px;
 }
 
 .sub-date-val {
@@ -349,11 +366,11 @@
     align-items: center;
     gap: 5px;
     background: var(--color-neutral-100);
-    border: 1px solid var(--color-border-default);
+    border: 0;
     color: var(--color-text-muted);
     font-size: 12px;
     font-weight: 600;
-    padding: 5px 10px;
+    padding: 6px 11px;
     border-radius: 6px;
     text-decoration: none;
     transition: background-color 150ms ease, color 150ms ease;

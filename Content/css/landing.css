@@ -69,37 +69,41 @@ html.brik-landing body {
 }
 
 .brik-landing .hdr-auth {
-    gap: 12px;
+    gap: 10px;
 }
 
 .brik-landing .hdr-btn--login,
 .brik-landing .hdr-btn--register {
-    height: 38px;
-    padding: 0 20px;
-    border-radius: var(--radius-full);
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
     font-size: 14px;
+    font-weight: 500;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .brik-landing .hdr-btn--login {
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0 16px;
     background: rgba(255, 255, 255, 0.06);
-    color: #E2E8F0;
+    color: var(--color-dark-text-soft);
+    font-weight: 500;
 }
 
-.brik-landing .hdr-btn--login:hover {
-    background: rgba(255, 255, 255, 0.1);
+.brik-landing .hdr-btn--login:hover,
+.brik-landing .hdr-btn--login:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
 }
 
 .brik-landing .hdr-btn--register {
-    border: 1px solid transparent;
+    padding: 0 16px;
     background-color: #FFFFFF;
     color: #0F172A;
     font-weight: 600;
 }
 
-.brik-landing .hdr-btn--register:hover {
+.brik-landing .hdr-btn--register:hover,
+.brik-landing .hdr-btn--register:focus-visible {
     background-color: #E2E8F0;
     color: #0F172A;
 }
@@ -178,13 +182,11 @@ html.brik-landing body {
 }
 
 .brik-landing .back-to-top {
-    border-color: rgba(255, 255, 255, 0.07);
     background-color: #1C1F24;
     color: var(--color-dark-text-soft);
 }
 
 .brik-landing .back-to-top.is-visible:hover {
-    border-color: rgba(255, 255, 255, 0.16);
     background-color: #262A31;
     color: var(--color-white);
 }
@@ -1191,9 +1193,13 @@ html.brik-landing body {
 
     .brik-landing .hdr-btn--login,
     .brik-landing .hdr-btn--register {
-        height: 36px;
-        padding: 0 12px;
+        height: 32px;
         font-size: 13px;
+    }
+
+    .brik-landing .hdr-btn--login,
+    .brik-landing .hdr-btn--register {
+        padding: 0 12px;
     }
 
     .hero__actions .lp-btn {

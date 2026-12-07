@@ -18,12 +18,14 @@ namespace BRIK
         private const string AntiXsrfUserNameKey = "__AntiXsrfUserName";
         private const string LandingCssClass = "brik-landing";
         private const string AdminCssClass = "brik-admin-shell";
+        private const string WorkspaceCssClass = "brik-workspace-shell";
         private const string LandingTheme = "dark";
         private const string ActiveNavClass = "is-active";
 
         private string _antiXsrfTokenValue;
         private bool _landingLayout;
         private bool _adminLayout;
+        private bool _workspaceLayout;
 
         /// <summary>True when the request carries an authenticated identity.</summary>
         /// <remarks>
@@ -72,6 +74,16 @@ namespace BRIK
         {
             _adminLayout = true;
             htmlRoot.Attributes["class"] = AdminCssClass;
+        }
+
+        /// <summary>
+        /// Switches the page to the Problem Workspace shell: hides the public header and footer
+        /// while keeping the guest auth modal, flash toasts, and Anti-XSRF protection.
+        /// </summary>
+        public void UseWorkspaceLayout()
+        {
+            _workspaceLayout = true;
+            htmlRoot.Attributes["class"] = WorkspaceCssClass;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -137,15 +149,16 @@ namespace BRIK
 
         protected void Page_PreRender(object sender, EventArgs e)
         {
-            phPublicHeader.Visible = !_adminLayout;
-            phLandingFooter.Visible = !_adminLayout && _landingLayout;
-            phAppFooter.Visible = !_adminLayout && !_landingLayout;
+            bool hidePublicShell = _adminLayout || _workspaceLayout;
+            phPublicHeader.Visible = !hidePublicShell;
+            phLandingFooter.Visible = !hidePublicShell && _landingLayout;
+            phAppFooter.Visible = !hidePublicShell && !_landingLayout;
             ucAuthModal.Visible = !_adminLayout;
 
             // The landing layout locks the dark theme, so the toggle would do nothing there.
             phThemeToggle.Visible = !_landingLayout;
 
-            if (_adminLayout)
+            if (hidePublicShell)
             {
                 return;
             }

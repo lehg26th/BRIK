@@ -108,8 +108,14 @@
 }
 
 .verdict-banner--pending {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.03) 100%);
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    box-shadow: none;
+}
+
+:root[data-theme="dark"] .verdict-banner--pending {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.28);
 }
 
 .verdict-banner--pending .v-ic--pending,
@@ -131,7 +137,7 @@
     align-items: center;
     gap: 7px;
     background: var(--color-bg-surface);
-    color: var(--color-text-primary);
+    color: var(--color-text-muted);
     border: 1px solid var(--color-border-default);
     padding: 9px 18px;
     border-radius: 8px;
@@ -139,11 +145,16 @@
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.btn-retry-problem:hover {
-    background: var(--color-neutral-100);
+.btn-retry-problem:visited {
+    color: var(--color-text-muted);
+}
+
+.btn-retry-problem:hover,
+.btn-retry-problem:focus-visible {
+    background: var(--color-neutral-50);
     color: var(--color-text-primary);
 }
 
@@ -217,6 +228,19 @@
 .detail-meta-val--code {
     font-family: var(--font-mono);
     font-size: 13.5px;
+}
+
+.detail-meta-val.is-empty {
+    display: block;
+    width: 56px;
+    height: 10px;
+    margin: 6px 0 5px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-200);
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    user-select: none;
 }
 
 .detail-meta-sub {
@@ -382,11 +406,11 @@
     align-items: center;
     gap: 6px;
     background: var(--color-neutral-100);
-    border: 1px solid var(--color-border-default);
+    border: 0;
     color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 600;
-    padding: 5px 12px;
+    padding: 6px 13px;
     border-radius: 6px;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -400,7 +424,6 @@
 .btn-copy-code.btn-copied {
     background: rgba(34, 197, 94, 0.15);
     color: #16a34a;
-    border-color: rgba(34, 197, 94, 0.35);
 }
 
 :root[data-theme="dark"] .btn-copy-code.btn-copied {
