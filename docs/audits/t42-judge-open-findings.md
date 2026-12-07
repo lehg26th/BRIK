@@ -183,3 +183,40 @@ Số còn mở (đã trừ Đã sửa và Chấp nhận; chưa tính test dướ
 Chạy từ cửa sổ PowerShell tương tác của người dùng với `-RunnerUser brik-runner` (mật khẩu nhập bằng `Read-Host -AsSecureString`). Dòng tổng kết nguyên văn: `All local sandbox checks passed.` — 13/13 PASS, gồm cả "Cannot read project files" và "Cannot write outside workspace" (ACL Deny có hiệu lực), firewall 5 rule, TLE, giới hạn bộ nhớ, chặn process con, không ra mạng.
 
 Smoke test dùng harness PowerShell riêng, không đi qua `ProcessRunner`/`JobObject` C#. Việc xác nhận env whitelist (T17-M1) và UI restrictions (T17-M3) dưới `CreateProcessWithLogonW` còn chờ người dùng chạy JudgeWorker từ Visual Studio và nộp 3 bài đúng (Python, C#, C++ `bits/stdc++.h`).
+
+## 9. Audit bản sửa "BOM UTF-8 trong stdin process con" (nhánh fix/judge-stdin-bom, chưa commit)
+
+Phạm vi: `ProcessRunner.cs` (`StartWithoutStdinPreamble`, `EnsureConsoleInputEncodingHasNoPreamble`, `WithoutPreamble`), `LocalSandboxSession.cs:131-137`, test `ProcessRunnerStdinEncodingTests.cs`. Chỉ đọc code. Không chạy test hay worker; bằng chứng chạy thật (#33 Python, #34 C++, #35 C#, đều Accepted 5/5 dưới brik-runner; 75/75 test Judge) là do người dùng báo lại, chưa được tôi tái kiểm.
+
+### 9.1 Kiểm (1): tác dụng phụ toàn cục của `Console.InputEncoding`
+
+- Nội dung thay đổi: cùng code page (65001), chỉ bỏ preamble. `SetConsoleCP` nhận lại đúng giá trị cũ nên không đổi hành vi nhập của console; setter còn reset `Console.In` (nếu đã tạo). Worker không đọc `Console.In` (grep chỉ có ProcessRunner đụng `Console.InputEncoding`), nên không ảnh hưởng. Chấp nhận. Giữ lại thay vì khôi phục là hợp lý (khôi phục sẽ tái kích hoạt lỗi ở lần start sau).
+- Thread-safety: check-then-set và `Process.Start` nằm chung `lock (StdinEncodingGate)`, không có `await` bên trong; đủ để hai slot không đua nhau. Không có lock nào khác lấy theo thứ tự ngược, nên không có nguy cơ deadlock. `Console` tự có lock nội bộ cho getter/setter. Đạt.
+- Chi phí: mọi lần start (compile, run, mọi slot) bị tuần tự hóa qua lock, kể cả thời gian `CreateProcessWithLogonW`/seclogon (có thể hàng chục đến vài trăm ms). Chỉ ảnh hưởng thông lượng khi chấm song song nhiều slot, không ảnh hưởng đúng đắn. Info (N12): nếu cần, chỉ giữ lock quanh phần chuẩn hóa, nhưng khi đó phải đảm bảo không ai set lại encoding, nên giữ nguyên là đơn giản nhất.
+- Đường không có console (worker chạy như service/redirect, hoặc test host): getter trả encoding mặc định (ANSI, thường không preamble) nên thoát sớm, không đụng setter. Nếu rơi vào nhánh có preamble mà không có console thật thì `SetConsoleCP` ném `IOException`, bị bắt và đổi thành `InvalidOperationException` (fail-closed). Không tạo lỗ hổng.
+- Test chạy dưới host của xUnit thay đổi `Console.InputEncoding` của process test (global, không khôi phục): vô hại nhưng nên có chú thích trong test nếu chưa có.
+- Lưu ý đúng đắn (không phải bảo mật): với console code page không phải Unicode (ví dụ 437/1252), stdin của process con vẫn đi qua encoding đó nên ký tự không ASCII trong test có thể bị thay bằng `?`. Chỉ ảnh hưởng test có Unicode; ghi hạn chế.
+
+### 9.2 Kiểm (2): fail-closed
+
+Đúng. Ba nhánh đều ném `InvalidOperationException` trước `process.Start()` (encoding lạ có preamble như UTF-7/BOM-ful lạ, setter lỗi, hoặc kiểm tra lại sau khi set vẫn còn preamble), nên không bao giờ chạy với stdin có thể bị chèn byte. Ngoại lệ đi qua cùng đường như N1 (6.3): `using (session)` dọn/quarantine slot, `JudgeService` đánh InternalError, không kẹt Running. Thông điệp chỉ chứa `WebName`, không có dữ liệu user. Đạt.
+
+### 9.3 Kiểm (3): log stderr cho mọi exit khác 0
+
+| ID | Mức | file:dòng | Mô tả và đề xuất |
+|---|---|---|---|
+| N11 | Low | `LocalSandboxSession.cs:134-137` | Trước đây stderr chỉ được log khi exit là mã hạ tầng (N1). Nay log cho MỌI exit khác 0 không timeout, ở mức Information. Kịch bản: user nộp code đọc stdin (là input test đang chạy, kể cả test ẩn), in ra stderr rồi `exit(1)`; 300 ký tự đầu vào dòng log console của worker. Mỗi lần chạy lộ tối đa 300 ký tự của test đó. Phạm vi: log chỉ ở máy chạy worker, user web không đọc được, người đọc log là chủ máy vốn có sẵn DB chứa test ẩn; còn user không có kênh nào lấy lại được log. Vì vậy chỉ là rò rỉ cục bộ, Low (không còn là bí mật so với người vận hành). Log injection đã chặn: `StderrHead` thay mọi ký tự điều khiển và U+2028/2029 bằng khoảng trắng, cắt 300, bỏ đường dẫn slot/judge root, nên không tạo được dòng log giả |
+
+Đề xuất (chọn một, theo KISS): (a) giữ nguyên và ghi vào phần hạn chế của báo cáo (đủ cho demo cục bộ, đang rất hữu ích để chẩn đoán RE kiểu #30-#32); hoặc (b) chỉ log hex exit code + slot + thời gian ở mức Information, còn stderr chỉ log khi `TraceSwitch`/cấu hình `Judge:LogStderr` bật (hoặc chỉ cho compile và mã hạ tầng như trước). Nếu worker sau này chạy cho người khác và log được đẩy đi nơi khác (file chia sẻ, dịch vụ log) thì bắt buộc chuyển sang (b). Mật khẩu runner không ở env hay đường dẫn nên không lọt qua stderr.
+
+### 9.4 Kiểm (4): cập nhật trạng thái T17-M1 và T17-M3
+
+Theo kết quả người dùng báo: worker thật có credentials `brik-runner` (CreateProcessWithLogonW) chấm Python #33, C++ #34 (`bits/stdc++.h`, qua chuỗi cc1plus/as/ld) và C# #35 (csc) đều Accepted 5/5. Điều này là bằng chứng chạy thật cho cả hai mục, đúng các điểm mà 7.1 và 7.2 yêu cầu kiểm.
+
+- T17-M1 (env whitelist): ĐÃ SỬA và ĐÃ KIỂM dưới runner thật (g++, csc, python, main.exe đều chạy được với env tối thiểu).
+- T17-M3 (UI restrictions): ĐÃ SỬA và ĐÃ KIỂM dưới runner thật; không gặp `0xC0000142` với `HANDLES`/`DESKTOP`, rủi ro khả dụng đã nêu ở 7.2 không xảy ra cho cả ba ngôn ngữ.
+- Giới hạn của bằng chứng: chỉ từ một shell cp65001, một máy, 3 bài mẫu; mọi con số do người dùng báo, tôi chưa tái kiểm. Chưa có canary khởi động tự động (khuyến nghị ở 6.4 còn mở).
+
+### 9.5 Số còn mở sau bản sửa này
+
+Critical 0, High 0, Medium 1 (N2), Low 14 (T17-L2, L4, L5; T20-L4; T23-L2, L5; T29-L5; N3, N4, N6, N7, N8, N9, N11; đã đếm lại theo danh sách). T17-M1 và T17-M3 chuyển sang ĐÃ SỬA và ĐÃ KIỂM. N5, N10, N12 là Info.
