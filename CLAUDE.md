@@ -227,6 +227,22 @@ Chạy ứng dụng: F5 trong Visual Studio với *Multiple startup projects* g�
 | `dotnet-testing` | `test-writer` | xUnit net472, checklist thủ công |
 | `oop-design-review` | `oop-reviewer` | OOP/SOLID, pattern, UML, phần thiết kế báo cáo |
 | `webforms-security` | `security-auditor` | XSS, CSRF, IDOR, Forms Auth, Web.config, threat model |
+| `graphify` | Agent chính, `Explore`, `oop-reviewer` | Hỏi về kiến trúc, quan hệ giữa file/class, luồng dữ liệu xuyên layer, liên kết docs ↔ code |
+
+### Dùng `graphify` (knowledge graph của repo)
+
+- Đồ thị nằm ở `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`), **đã gitignore** và được git hook (`post-commit`, `post-merge`, `post-checkout`, `post-rewrite`) tự cập nhật. File/thư mục bị bỏ qua khai báo trong `.graphifyignore` (thư viện front-end, ảnh, `.claude/`, `SRS.pdf`).
+- **Có `graphify-out/graph.json` thì hỏi đồ thị trước** cho câu hỏi cấu trúc, rồi mới `Read` file cụ thể để xác nhận:
+  ```bash
+  graphify query "Luồng nộp bài từ Problems/Detail.aspx tới JudgeService?"  # BFS, ngữ cảnh rộng
+  graphify query "Ai gọi ISubmissionRepository?" --dfs --budget 1500        # lần theo một đường
+  graphify path "IJudgeService" "BRIK.Infrastructure/Judging/LocalProcessCodeRunner.cs::LocalProcessCodeRunner"  # trùng tên thì dùng path::symbol
+  graphify explain "ISubmissionRepository"                                  # giải thích một node
+  ```
+- Tra cứu đơn lẻ ("X định nghĩa ở đâu") thì `Grep` vẫn nhanh hơn. Đồ thị có ích khi cần quan hệ mà tìm chuỗi không thấy: docs ↔ code, phụ thuộc xuyên project, "god node", vòng phụ thuộc. Cạnh `INFERRED`/`AMBIGUOUS` chỉ là gợi ý, phải kiểm chứng bằng code.
+- Đồ thị cũ hoặc thiếu (vừa đổi nhiều file chưa commit): `/graphify . --update` (chỉ trích lại file thay đổi); sau khi xóa/đổi tên nhiều file: `--force`. Không chạy `--mode deep` hay build lại toàn bộ khi không cần, vì trích ngữ nghĩa docs tốn token.
+- Khi giao việc khảo sát rộng cho `Explore`/`oop-reviewer`, nhắc agent dùng `graphify query` trước. `oop-reviewer` có thể dùng `GRAPH_REPORT.md` (community, god node) làm đầu vào cho phần đánh giá ranh giới layer, nhưng kết luận phải dựa trên code.
+- Không commit `graphify-out/`, không đưa nó vào `BRIK.csproj`.
 
 ## Không làm
 

@@ -1,0 +1,16 @@
+# Files graphify should skip when building graphify-out/ (gitignore syntax)
+
+# Third-party front-end libraries (Bootstrap, CodeMirror, Lucide)
+Content/bootstrap*.css
+Scripts/bootstrap*.js
+Content/lib/
+Scripts/lib/
+
+# Static images (logos/favicon) - no knowledge to extract
+Content/images/
+
+# Agent/skill prompts - tooling, not project knowledge
+.claude/
+
+# PDF export duplicates docs/specs/SRS.md
+docs/specs/SRS.pdf
