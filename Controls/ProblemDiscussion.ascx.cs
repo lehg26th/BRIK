@@ -11,7 +11,17 @@ namespace BRIK.Controls
 {
     public partial class ProblemDiscussion : UserControl
     {
-        private ICommentService _commentService;
+        private readonly ICommentService _commentService;
+
+        protected ProblemDiscussion()
+        {
+        }
+
+        public ProblemDiscussion(ICommentService commentService)
+        {
+            if (commentService == null) throw new ArgumentNullException("commentService");
+            _commentService = commentService;
+        }
 
         public int ProblemId
         {
@@ -35,13 +45,38 @@ namespace BRIK.Controls
             set { ViewState["ReplyingToCommentId"] = value; }
         }
 
-        protected bool CanComment { get; private set; }
-        protected string CurrentUserInitials { get; private set; }
-        protected string TotalCountText { get; private set; }
+        protected bool CanComment
+        {
+            get
+            {
+                object val = ViewState["CanComment"];
+                return val is bool && (bool)val;
+            }
+            private set { ViewState["CanComment"] = value; }
+        }
+
+        protected string CurrentUserInitials
+        {
+            get { return (ViewState["CurrentUserInitials"] as string) ?? string.Empty; }
+            private set { ViewState["CurrentUserInitials"] = value; }
+        }
+
+        protected string TotalCountText
+        {
+            get { return (ViewState["TotalCountText"] as string) ?? "0 bình luận"; }
+            private set { ViewState["TotalCountText"] = value; }
+        }
+
+        protected void Page_Init(object sender, EventArgs e)
+        {
+            if (Page != null)
+            {
+                Page.UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
+            }
+        }
 
         public void Initialize(ICommentService commentService, int problemId)
         {
-            _commentService = commentService;
             ProblemId = problemId;
         }
 
@@ -74,14 +109,57 @@ namespace BRIK.Controls
             rptComments.DataBind();
         }
 
-        protected async void PostComment_Click(object sender, EventArgs e)
+        protected void PostComment_Click(object sender, EventArgs e)
         {
-            if (!Page.IsValid || _commentService == null || ProblemId <= 0)
+            if (_commentService == null || ProblemId <= 0)
             {
                 return;
             }
 
-            Result<int> result = await _commentService.CreateAsync(ProblemId, txtNewComment.Text, CancellationToken.None);
+            if (!Page.IsValid)
+            {
+                Page.RegisterAsyncTask(new PageAsyncTask(BindAndScrollAsync));
+                return;
+            }
+
+            string body = txtNewComment.Text;
+            Page.RegisterAsyncTask(new PageAsyncTask(ct => CreateCommentAsync(body, ct)));
+        }
+
+        protected void Comments_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            QueueItemCommand(e, "txtEditRoot");
+        }
+
+        protected void Replies_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            QueueItemCommand(e, "txtEditReply");
+        }
+
+        private void QueueItemCommand(RepeaterCommandEventArgs e, string editTextBoxId)
+        {
+            if (_commentService == null || ProblemId <= 0)
+            {
+                return;
+            }
+
+            int commentId;
+            int.TryParse(Convert.ToString(e.CommandArgument, CultureInfo.InvariantCulture), out commentId);
+            string commandName = e.CommandName;
+
+            TextBox txtReply = e.Item.FindControl("txtReplyBody") as TextBox;
+            string replyBody = txtReply != null ? txtReply.Text : string.Empty;
+
+            TextBox txtEdit = e.Item.FindControl(editTextBoxId) as TextBox;
+            string editBody = txtEdit != null ? txtEdit.Text : string.Empty;
+
+            Page.RegisterAsyncTask(new PageAsyncTask(ct =>
+                ExecuteItemCommandAsync(commandName, commentId, replyBody, editBody, ct)));
+        }
+
+        private async Task CreateCommentAsync(string body, CancellationToken cancellationToken)
+        {
+            Result<int> result = await _commentService.CreateAsync(ProblemId, body, cancellationToken);
             if (result.IsSuccess)
             {
                 txtNewComment.Text = string.Empty;
@@ -94,31 +172,17 @@ namespace BRIK.Controls
                 ShowFeedback(result.Error.Message);
             }
 
-            await BindAsync(CancellationToken.None);
-            ScrollToDiscussion();
+            await BindAndScrollAsync(cancellationToken);
         }
 
-        protected async void Comments_ItemCommand(object source, RepeaterCommandEventArgs e)
+        private async Task ExecuteItemCommandAsync(
+            string commandName,
+            int commentId,
+            string replyBody,
+            string editBody,
+            CancellationToken cancellationToken)
         {
-            await HandleCommandAsync(e, "txtEditRoot");
-        }
-
-        protected async void Replies_ItemCommand(object source, RepeaterCommandEventArgs e)
-        {
-            await HandleCommandAsync(e, "txtEditReply");
-        }
-
-        private async Task HandleCommandAsync(RepeaterCommandEventArgs e, string editTextBoxId)
-        {
-            if (_commentService == null || ProblemId <= 0)
-            {
-                return;
-            }
-
-            int commentId;
-            int.TryParse(Convert.ToString(e.CommandArgument, CultureInfo.InvariantCulture), out commentId);
-
-            switch (e.CommandName)
+            switch (commandName)
             {
                 case "StartReply":
                     ReplyingToCommentId = commentId;
@@ -132,9 +196,7 @@ namespace BRIK.Controls
                     break;
 
                 case "SaveReply":
-                    TextBox txtReply = e.Item.FindControl("txtReplyBody") as TextBox;
-                    string replyBody = txtReply != null ? txtReply.Text : string.Empty;
-                    Result<int> replyResult = await _commentService.ReplyAsync(commentId, replyBody, CancellationToken.None);
+                    Result<int> replyResult = await _commentService.ReplyAsync(commentId, replyBody, cancellationToken);
                     if (replyResult.IsSuccess)
                     {
                         ReplyingToCommentId = null;
@@ -158,9 +220,7 @@ namespace BRIK.Controls
                     break;
 
                 case "SaveEdit":
-                    TextBox txtEdit = e.Item.FindControl(editTextBoxId) as TextBox;
-                    string editBody = txtEdit != null ? txtEdit.Text : string.Empty;
-                    Result editResult = await _commentService.EditAsync(commentId, editBody, CancellationToken.None);
+                    Result editResult = await _commentService.EditAsync(commentId, editBody, cancellationToken);
                     if (editResult.IsSuccess)
                     {
                         EditingCommentId = null;
@@ -173,7 +233,7 @@ namespace BRIK.Controls
                     break;
 
                 case "DeleteComment":
-                    Result deleteResult = await _commentService.DeleteAsync(commentId, CancellationToken.None);
+                    Result deleteResult = await _commentService.DeleteAsync(commentId, cancellationToken);
                     if (deleteResult.IsSuccess)
                     {
                         if (EditingCommentId == commentId) EditingCommentId = null;
@@ -187,7 +247,12 @@ namespace BRIK.Controls
                     break;
             }
 
-            await BindAsync(CancellationToken.None);
+            await BindAndScrollAsync(cancellationToken);
+        }
+
+        private async Task BindAndScrollAsync(CancellationToken cancellationToken)
+        {
+            await BindAsync(cancellationToken);
             ScrollToDiscussion();
         }
 
