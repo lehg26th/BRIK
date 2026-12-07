@@ -63,9 +63,9 @@
     color: var(--color-text-secondary);
 }
 
-.brik-discussion-notice--info {
+.brik-discussion-notice.brik-discussion-notice--info {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     padding: 12px 14px;
     background-color: var(--color-neutral-50);
@@ -77,7 +77,6 @@
 .brik-discussion-notice__icon {
     width: 16px;
     height: 16px;
-    margin-top: 1px;
     flex-shrink: 0;
     color: var(--color-text-muted);
 }
