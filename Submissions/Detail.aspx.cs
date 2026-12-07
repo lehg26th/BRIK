@@ -14,6 +14,10 @@ namespace BRIK.Submissions
     {
         private readonly SubmissionDetailQueries _queries;
 
+        protected bool RuntimeEmpty { get; private set; }
+
+        protected bool TestsEmpty { get; private set; }
+
         protected Detail()
         {
         }
@@ -47,9 +51,10 @@ namespace BRIK.Submissions
                 }
                 else
                 {
-                    lnkBreadcrumbHistory.HRef = fromProfile
-                        ? ResolveUrl("~/Account/Profile.aspx#submissions")
-                        : ResolveUrl("~/Submissions/");
+                    bool fromSubmissionsPage = string.Equals(from, "subs", StringComparison.OrdinalIgnoreCase);
+                    lnkBreadcrumbHistory.HRef = fromSubmissionsPage
+                        ? ResolveUrl("~/Submissions/")
+                        : ResolveUrl("~/Account/Profile.aspx#submissions");
                     litBreadcrumbHistory.Text = "Lịch sử nộp bài";
                 }
 
@@ -101,6 +106,8 @@ namespace BRIK.Submissions
             litProblemTitle.Text = submission.ProblemTitle ?? ("#" + submission.ProblemId.ToString(CultureInfo.InvariantCulture));
             litUserName.Text = submission.UserName ?? string.Empty;
             BindLanguageIcon(submission.Language);
+            RuntimeEmpty = !submission.RuntimeMs.HasValue;
+            TestsEmpty = !completed;
             litRuntime.Text = SubmissionDisplay.FormatRuntime(submission.RuntimeMs);
             phRuntimeComparison.Visible = submission.RuntimeComparison != null;
             litRuntimeComparison.Text = SubmissionDisplay.FormatRuntimeComparison(submission.RuntimeComparison, submission.Language);
