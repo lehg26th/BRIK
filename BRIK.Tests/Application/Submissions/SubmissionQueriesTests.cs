@@ -215,10 +215,20 @@ namespace BRIK.Tests.Application.Submissions
             public int? LastHistoryUserId { get; private set; }
             public int LastHistoryTake { get; private set; }
 
-            public Task<SubmissionDetailDto> GetDetailByIdAsync(int id, CancellationToken cancellationToken)
+            public Task<SubmissionDetailDto> GetDetailByIdAsync(int id, bool includeSourceCode, CancellationToken cancellationToken)
             {
                 DetailCalls++;
                 return Task.FromResult(Detail != null && Detail.Id == id ? Detail : null);
+            }
+
+            public Task<RuntimeRankCounts> CountAcceptedRuntimeRankAsync(
+                int excludeSubmissionId,
+                int problemId,
+                Language language,
+                int runtimeMs,
+                CancellationToken cancellationToken)
+            {
+                return Task.FromResult(RuntimeRankCounts.Empty);
             }
 
             public Task<IReadOnlyList<UserSubmissionItemDto>> GetUserSubmissionsAsync(

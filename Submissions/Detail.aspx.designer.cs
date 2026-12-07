@@ -27,6 +27,8 @@ namespace BRIK.Submissions
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl langIconBadge;
         protected global::System.Web.UI.WebControls.Image imgLangPython;
         protected global::System.Web.UI.WebControls.Literal litRuntime;
+        protected global::System.Web.UI.WebControls.PlaceHolder phRuntimeComparison;
+        protected global::System.Web.UI.WebControls.Literal litRuntimeComparison;
         protected global::System.Web.UI.WebControls.Literal litPassedTests;
         protected global::System.Web.UI.WebControls.Literal litSubmittedAt;
         protected global::System.Web.UI.WebControls.Panel pnlErrorOutput;

@@ -4,8 +4,8 @@
 |---|---|
 | Tên tài liệu | Software Requirements Specification — Đặc tả Yêu cầu Phần mềm |
 | Hệ thống | BRIK — Mini LeetCode trên ASP.NET Web Forms |
-| Phiên bản | v0.2.6 |
-| Ngày | 2026-12-05 |
+| Phiên bản | v0.2.7 |
+| Ngày | 2026-12-07 |
 | Chuẩn áp dụng | ISO/IEC/IEEE 29148:2018, mục 9.5 "SRS content" (thay thế IEEE 830-1998) |
 | Trạng thái | Bản nháp, chờ người dùng xác nhận Giả định (Phụ lục A) và Câu hỏi mở (Phụ lục B) |
 | Người soạn | spec-analyst (Business Analyst / kiến trúc sư phần mềm) |
@@ -448,9 +448,17 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC3: Given user chưa nộp bài nào, Then hiện "Bạn chưa nộp bài nào."
 
 **F-30 — Runtime và % nhanh hơn** · Should · User (chủ), Admin · [TK] · [R §Tính năng]
-- Phát biểu: Hệ thống phải hiển thị trên trang kết quả của một Submit Accepted: runtime (ms) và tỉ lệ % các bài nộp khác cùng ngôn ngữ mà bài này nhanh hơn (cách tính: GĐ-11, Q-05).
-- AC1: Given bài có 4 Submit AC Python khác với runtime 100, 120, 150, 80 ms, When `alice` có Submit AC Python 110 ms, Then trang hiện "Nhanh hơn 75%" (3/4 lớn hơn 110 ms).
-- AC2: Given submission không AC, Then không hiển thị % nhanh hơn.
+- Phát biểu: Hệ thống phải hiển thị trên trang kết quả của một Submit Accepted: runtime (ms) và tỉ lệ % các bài nộp khác cùng ngôn ngữ mà bài này nhanh hơn (cách tính: GĐ-11, đã chốt 2026-12-07, T39).
+- Cách tính (đã chốt):
+  - Điều kiện hiển thị: submission đang xem là `Kind = Submit`, `Status = Completed`, `Verdict = Accepted` và có `RuntimeMs`; ngược lại không hiển thị gì về % nhanh hơn.
+  - Tập so sánh: mọi Submission `Kind = Submit`, `Verdict = Accepted`, cùng `ProblemId`, cùng `Language`, có `RuntimeMs`, **trừ đúng submission đang xem** (vẫn tính các Submit AC khác của chính người đó).
+  - % nhanh hơn = (số bài trong tập có `RuntimeMs` **lớn hơn hẳn** `RuntimeMs` của bài này) / (tổng số bài trong tập) × 100, làm tròn 1 chữ số thập phân. Runtime bằng nhau không tính là nhanh hơn.
+  - Tập rỗng: không hiện %, hiện dòng "Bài AC đầu tiên bằng <ngôn ngữ>".
+  - Không thêm index/migration: dữ liệu demo nhỏ, index `(ProblemId, Verdict)` hiện có là đủ.
+- AC1: Given bài có 4 Submit AC Python khác với runtime 120, 130, 150, 80 ms, When `alice` mở `/Submissions/Detail.aspx?id=` của Submit AC Python 110 ms của mình, Then trang hiện "Nhanh hơn 75,0%" (3/4 bài lớn hơn 110 ms).
+- AC2: Given submission không phải Submit, chưa Completed, không Accepted hoặc không có `RuntimeMs`, When chủ submission hoặc Admin mở `/Submissions/Detail.aspx?id=`, Then không hiển thị % nhanh hơn (cũng không hiện dòng "Bài AC đầu tiên").
+- AC3 (runtime bằng nhau): Given bài có 4 Submit AC Python khác với runtime 100, 110, 150, 80 ms, When `alice` mở trang kết quả Submit AC Python 110 ms, Then trang hiện "Nhanh hơn 25,0%" (chỉ 150 ms lớn hơn 110 ms; bài 110 ms bằng nhau không tính → 1/4).
+- AC4 (tập rỗng): Given bài chưa có Submit AC Python nào khác ngoài bài đang xem (có thể đã có AC bằng ngôn ngữ khác), When `alice` mở trang kết quả Submit AC Python của mình, Then không hiện %, trang hiện "Bài AC đầu tiên bằng Python".
 
 **F-31 — Khôi phục job kẹt khi khởi động worker** · Must · System/Judge · [TK] · [SBX §Kiến trúc "khởi động: mọi Submission Running → Requeue()"], [CT §2 `Requeue`]
 - Phát biểu: Hệ thống (JudgeWorker) phải, khi khởi động, chuyển mọi submission `Running` về `Pending` rồi chấm lại, và in số job được requeue ra console.
@@ -1392,7 +1400,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | GĐ-08 | Chỉ Publish được khi có ≥ 1 test mẫu và ≥ 1 test ẩn; khi bài đã Published thì không cho xóa/sửa test làm vi phạm điều này | [CAT §Problem], [S-RS Bước 6]; README chỉ nói "khai báo test mẫu và test ẩn" | F-18, F-19, BR-17 | Chờ xác nhận (đã hiện thực ở Domain) |
 | GĐ-09 | Bài Draft/Archived: không hiện trong danh sách, `Detail.aspx` trả NotFound cho non-Admin, không nộp được; submission cũ vẫn xem được; điểm đã đạt vẫn giữ | Nguồn không nêu | F-13, F-18, F-34 | Chờ xác nhận |
 | GĐ-10 | "Ghi nhớ đăng nhập" giữ cookie 14 ngày; "Đã thử" = có ≥ 1 Submit chưa AC (Run không tính) | [SEC §2]; định nghĩa "Đã thử" không có trong nguồn | F-03, F-11 | Chờ xác nhận |
-| GĐ-11 | % nhanh hơn = tỉ lệ các Submit Accepted **khác** cùng bài, cùng ngôn ngữ có `RuntimeMs` lớn hơn bài này | [R §Tính năng] chỉ nói "các bài nộp khác cùng ngôn ngữ" | F-30 | Chờ xác nhận |
+| GĐ-11 | % nhanh hơn: chỉ tính khi submission đang xem là Submit, Completed, Accepted, có `RuntimeMs`. Tập so sánh = các Submit (`Kind = Submit`) Accepted cùng `ProblemId`, cùng `Language`, có `RuntimeMs`, trừ đúng submission đang xem (vẫn tính các Submit AC khác của chính người đó). % = số bài trong tập có `RuntimeMs` lớn hơn hẳn / tổng số bài trong tập × 100, làm tròn 1 chữ số thập phân; bằng nhau không tính là nhanh hơn. Tập rỗng → không hiện %, hiện "Bài AC đầu tiên bằng <ngôn ngữ>". Không thêm index/migration (index `(ProblemId, Verdict)` đủ cho dữ liệu demo) | [R §Tính năng] chỉ nói "các bài nộp khác cùng ngôn ngữ"; quyết định người dùng (T39) | F-30, Q-05 | **Đã chốt 2026-12-07** (T39) |
 | GĐ-12 | `RuntimeMs` = thời gian wall-clock lớn nhất trong các test đã chạy | [CAT §Submission "thời gian chạy lớn nhất"] | F-25, F-30 | Chờ xác nhận |
 | GĐ-13 | Điểm mỗi bài cộng một lần ở lần Submit AC đầu tiên; hòa điểm xếp theo thời điểm đạt tổng điểm sớm hơn | [CAT §Thống kê] | F-34, BR-13 | Chờ xác nhận |
 | GĐ-14 | Chạy thử cũng tạo `Submission(Kind = Run)`, chuyển tới `/Submissions/Detail.aspx?id=`; lịch sử hiển thị cả Run và Submit với cột "Loại" | [SBX "dùng chung pipeline"], [CT §5]; nơi hiển thị không có trong nguồn | F-22, F-29 | Chờ xác nhận |
@@ -1432,7 +1440,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | Q-02 | Chính sách mật khẩu: độ dài tối thiểu, có yêu cầu chữ hoa/số/ký tự đặc biệt? | F-01, F-07, GĐ-01 | Người dùng |
 | Q-03 | "Thống kê cá nhân" gồm những chỉ số nào, hiển thị ở trang nào? ~~Có lưu bảng thống kê riêng hay tính trực tiếp?~~ **Phần lưu trữ đã chốt 2026-11-29: tính trực tiếp từ `Submissions`, không có bảng riêng.** Phần chỉ số và trang hiển thị vẫn mở (xem GĐ-05) | F-06, F-33 | Người dùng |
 | Q-04 | Định nghĩa "Đã thử": có tính Run không? Có bộ lọc danh sách theo trạng thái Đã giải/Chưa giải không (catalog có, README không)? | F-10, F-11 | Người dùng |
-| Q-05 | "% nhanh hơn" tính trên tập nào: mọi Submit hay chỉ Submit AC, cùng bài hay toàn hệ thống, có tính bài của chính mình không? | F-30, GĐ-11 | Người dùng |
+| Q-05 | ~~"% nhanh hơn" tính trên tập nào: mọi Submit hay chỉ Submit AC, cùng bài hay toàn hệ thống, có tính bài của chính mình không?~~ **Đã chốt 2026-12-07 (T39): chỉ Submit AC có `RuntimeMs`, cùng bài, cùng ngôn ngữ; loại đúng submission đang xem, vẫn tính các Submit AC khác của chính người đó; đếm `RuntimeMs` lớn hơn hẳn, làm tròn 1 chữ số; tập rỗng hiện "Bài AC đầu tiên bằng <ngôn ngữ>" (GĐ-11, F-30).** | F-30, GĐ-11 | — |
 | Q-06 | Leaderboard: mỗi bài tính một lần? Tiêu chí hòa điểm? Bài Archived còn tính điểm? Có hiển thị số bài theo độ khó không? | F-34, BR-13 | Người dùng |
 | Q-07 | Bài Archived còn xem/nộp được không? ~~Có chuyển Archived → Published/Draft được không?~~ **Đã chốt 2026-11-29: Archived là trạng thái cuối, không mở lại; sửa nội dung được ở mọi trạng thái (BR-17).** Còn mở: Archived còn xem được qua `Detail.aspx` không (hiện theo GĐ-09: NotFound cho non-Admin), Admin có xem trước bài Draft trên `Detail.aspx` không? | F-13, F-18, GĐ-09 | Người dùng |
 | Q-08 | Có cần chức năng xóa bài (xóa mềm `IsDeleted` như template EF) không? | F-16 – F-18 | Người dùng |
@@ -1529,3 +1537,4 @@ Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06
 | v0.2.4 | 2026-12-04 | spec-analyst | Quyết định người dùng 2026-12-04 (GĐ-31, đã chốt): User đã đăng nhập, `Role = User` mở `/Admin/*` được chuyển về trang chủ `/` kèm toast cảnh báo "Bạn không có quyền truy cập khu vực quản trị." (trước đây: chuyển tới `/Account/Login.aspx`); Guest vẫn về `/Account/Login.aspx?ReturnUrl=…`; vẫn chặn hai lớp. Ghi cơ chế toast chung (`Flash.Set` / `BRIK.toast`) vào quy ước hiển thị 3.1.1. Cập nhật 3.1.1 (bảng trang `/Default.aspx`, quy ước hiển thị lỗi), F-05 AC2, F-16 AC2, UC-10 E6, UC-13 (Trang, E2), 3.9.3, ma trận kiểm chứng F-05, ma trận truy vết F-05. Ghi hiện trạng: `Account/Login.aspx.cs` chưa theo quyết định này |
 | v0.2.5 | 2026-12-04 | main agent | Quyết định người dùng 2026-12-04 (GĐ-32, đã chốt): đổi mật khẩu chỉ ở tab Cài đặt của `/Account/Profile.aspx`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới `#settings`. Sửa F-07, sơ đồ trang 3.1.1, Phụ lục C |
 | v0.2.6 | 2026-12-05 | main agent | Đóng Q-31 (phương án 1: kiểm `TestCaseFormatValidator` khi sửa chữ ký bài đã có test ở T27 và khi lưu test ở T30) và cập nhật GĐ-06/BR-03a/F-17 (nút *"Tự sinh slug"* bấm tay phía client ở `ProblemEdit`) |
+| v0.2.7 | 2026-12-07 | spec-analyst | Quyết định người dùng T39: chốt GĐ-11 và đóng Q-05 (cách tính % nhanh hơn). F-30: thêm mục "Cách tính", sửa dữ liệu AC1 (bộ cũ 100/120/150/80 ms cho ra 2/4 = 50%, không phải 75%; đổi thành 120/130/150/80 ms để giữ kết quả "Nhanh hơn 75,0%"), mở rộng AC2, thêm AC3 (runtime bằng nhau) và AC4 (tập rỗng). Không thêm index/migration |
