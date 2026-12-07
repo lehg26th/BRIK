@@ -94,7 +94,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
                 return template.Replace("        pass", indented);
             }
 
-            const string placeholder = "        \n    }";
+            const string placeholder = "        // TODO: Viết lời giải của bạn ở đây\n    }";
             Assert.Contains(placeholder, template);
             var at = template.IndexOf(placeholder, StringComparison.Ordinal);
             return template.Substring(0, at) + indented + "\n    }" + template.Substring(at + placeholder.Length);

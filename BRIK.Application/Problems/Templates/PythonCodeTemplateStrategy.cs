@@ -20,6 +20,7 @@ namespace BRIK.Application.Problems.Templates
             {
                 "class Solution:",
                 "    def " + signature.Name + "(self, " + parameters + ") -> " + returnType + ":",
+                "        # TODO: Viết lời giải của bạn ở đây",
                 "        pass"
             });
         }

@@ -32,7 +32,7 @@ namespace BRIK.Tests.Application.Problems
             {
                 "public class Solution {",
                 "    public int[] TwoSum(int[] nums, int target) {",
-                "        ",
+                "        // TODO: Viết lời giải của bạn ở đây",
                 "    }",
                 "}"
             });
@@ -51,6 +51,7 @@ namespace BRIK.Tests.Application.Problems
             {
                 "class Solution:",
                 "    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+                "        # TODO: Viết lời giải của bạn ở đây",
                 "        pass"
             });
             Assert.Equal(expected, result.Value);
@@ -69,7 +70,7 @@ namespace BRIK.Tests.Application.Problems
                 "class Solution {",
                 "public:",
                 "    vector<int> twoSum(vector<int>& nums, int target) {",
-                "        ",
+                "        // TODO: Viết lời giải của bạn ở đây",
                 "    }",
                 "};"
             });

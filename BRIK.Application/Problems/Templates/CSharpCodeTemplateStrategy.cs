@@ -21,7 +21,7 @@ namespace BRIK.Application.Problems.Templates
             {
                 "public class Solution {",
                 "    public " + returnType + " " + methodName + "(" + parameters + ") {",
-                "        ",
+                "        // TODO: Viết lời giải của bạn ở đây",
                 "    }",
                 "}"
             });
