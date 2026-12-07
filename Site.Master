@@ -157,7 +157,7 @@
                                     <asp:PlaceHolder ID="phFooterMember" runat="server" Visible="false">
                                         <li><a href="~/Account/Profile.aspx#submissions" runat="server">Lịch sử nộp bài</a></li>
                                     </asp:PlaceHolder>
-                                    <li><button type="button" class="app-footer__link-btn" title="Tính năng đang phát triển">Sitemap</button></li>
+                                    <li><a href="~/Sitemap.aspx" runat="server">Sitemap</a></li>
                                 </ul>
                             </div>
                             <div class="app-footer__col">
@@ -177,11 +177,11 @@
                     <div class="app-footer__bottom">
                         <p class="app-footer__copyright">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
                         <div class="app-footer__legal">
-                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Điều khoản</button>
+                            <a href="~/Terms.aspx" runat="server" class="app-footer__legal-btn">Điều khoản</a>
                             <span class="app-footer__sep" aria-hidden="true">·</span>
-                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Quyền riêng tư</button>
+                            <a href="~/Privacy.aspx" runat="server" class="app-footer__legal-btn">Quyền riêng tư</a>
                             <span class="app-footer__sep" aria-hidden="true">·</span>
-                            <button type="button" class="app-footer__legal-btn" title="Tính năng đang phát triển">Hỗ trợ</button>
+                            <a href="~/Help.aspx" runat="server" class="app-footer__legal-btn">Hỗ trợ</a>
                         </div>
                     </div>
                 </footer>
@@ -195,10 +195,10 @@
                     <div class="app-footer__inner">
                         <p class="app-footer__copy">Bản quyền © 2026 BRIK. Bảo lưu mọi quyền.</p>
                         <nav class="app-footer__nav" aria-label="Liên kết chân trang">
-                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Hỗ trợ</button>
-                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Điều khoản</button>
-                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Quyền riêng tư</button>
-                            <button type="button" class="app-footer__btn" title="Tính năng đang phát triển">Sitemap</button>
+                            <a href="~/Help.aspx" runat="server" class="app-footer__btn">Hỗ trợ</a>
+                            <a href="~/Terms.aspx" runat="server" class="app-footer__btn">Điều khoản</a>
+                            <a href="~/Privacy.aspx" runat="server" class="app-footer__btn">Quyền riêng tư</a>
+                            <a href="~/Sitemap.aspx" runat="server" class="app-footer__btn">Sitemap</a>
                         </nav>
                     </div>
                 </footer>
