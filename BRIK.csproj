@@ -161,6 +161,7 @@
     <Content Include="Content\css\breadcrumb.css" />
     <Content Include="Content\css\problems-list.css" />
     <Content Include="Content\css\problem-detail.css" />
+    <Content Include="Content\css\problem-discussion.css" />
     <Content Include="Content\lib\codemirror\codemirror.css" />
     <Content Include="Content\lib\codemirror\theme\dracula.css" />
     <Content Include="Content\lib\codemirror\theme\monokai.css" />
@@ -228,6 +229,7 @@
     <Content Include="Content\css\profile.css" />
     <Content Include="Controls\FlashMessage.ascx" />
     <Content Include="Controls\DifficultyBadge.ascx" />
+    <Content Include="Controls\ProblemDiscussion.ascx" />
     <Content Include="Controls\VerdictBadge.ascx" />
     <Content Include="Controls\SubmissionHistoryTable.ascx" />
     <Content Include="Controls\LoginForm.ascx" />
@@ -344,6 +346,13 @@
     </Compile>
     <Compile Include="Controls\DifficultyBadge.ascx.designer.cs">
       <DependentUpon>DifficultyBadge.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\ProblemDiscussion.ascx.cs">
+      <DependentUpon>ProblemDiscussion.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\ProblemDiscussion.ascx.designer.cs">
+      <DependentUpon>ProblemDiscussion.ascx</DependentUpon>
     </Compile>
     <Compile Include="Controls\VerdictBadge.ascx.cs">
       <DependentUpon>VerdictBadge.ascx</DependentUpon>
@@ -514,9 +523,9 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
-    <Content Include="ConnectionStrings.config" />
     <None Include=".editorconfig" />
     <Content Include="AppSettings.secrets.config" />
+    <Content Include="ConnectionStrings.config" />
     <None Include="packages.config" />
     <!-- Connection strings: the template is committed; the real file is gitignored.
          Both are None, so neither is ever published (the server gets its own ConnectionStrings.config).

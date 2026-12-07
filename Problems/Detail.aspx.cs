@@ -6,6 +6,7 @@ using System.Web;
 using System.Web.Security;
 using System.Web.UI;
 using BRIK.Application.Abstractions;
+using BRIK.Application.Comments;
 using BRIK.Application.Problems;
 using BRIK.Application.Submissions;
 using BRIK.Domain.Enums;
@@ -23,6 +24,7 @@ namespace BRIK.Problems
         private readonly IProblemWorkspaceQueries _workspace;
         private readonly ISubmissionService _submissionService;
         private readonly IMarkdownRenderer _markdownRenderer;
+        private readonly ICommentService _commentService;
 
         // Required by Visual Studio Web Forms Design View / IntelliSense;
         // ASP.NET runtime still generates only the public DI constructor below.
@@ -33,14 +35,17 @@ namespace BRIK.Problems
         public Detail(
             IProblemWorkspaceQueries workspace,
             ISubmissionService submissionService,
-            IMarkdownRenderer markdownRenderer)
+            IMarkdownRenderer markdownRenderer,
+            ICommentService commentService)
         {
             if (workspace == null) throw new ArgumentNullException("workspace");
             if (submissionService == null) throw new ArgumentNullException("submissionService");
             if (markdownRenderer == null) throw new ArgumentNullException("markdownRenderer");
+            if (commentService == null) throw new ArgumentNullException("commentService");
             _workspace = workspace;
             _submissionService = submissionService;
             _markdownRenderer = markdownRenderer;
+            _commentService = commentService;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -141,6 +146,11 @@ namespace BRIK.Problems
             }
 
             Bind(result.Value);
+            ucDiscussion.Initialize(_commentService, result.Value.Detail.Id);
+            if (!IsPostBack)
+            {
+                await ucDiscussion.BindAsync(cancellationToken);
+            }
         }
 
         private void Bind(ProblemWorkspaceDto workspace)
