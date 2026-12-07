@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -30,6 +31,9 @@ namespace BRIK.Infrastructure.Judging
 
         /// <summary>Per-process CPU backstop beyond the time limit; the wall-clock timeout is the real limit.</summary>
         internal const int RunCpuBackstopExtraMs = 1000;
+
+        /// <summary>Stderr characters written to the worker log for a start-up failure (N1).</summary>
+        internal const int MaxDiagnosticStderrLength = 300;
 
         private const string TruncationMarker = "\n... (truncated)";
 
@@ -89,6 +93,15 @@ namespace BRIK.Infrastructure.Judging
 
             if (result.TimedOut) return new CompileResult(false, CompileTimedOutMessage);
 
+            // N1: the compiler process could not start (host problem): not a user compilation error.
+            // The exception becomes InternalError in JudgeService; the slot is still released by Dispose.
+            if (InfrastructureExitCodes.IsInfrastructureFailure(result.ExitCode))
+            {
+                TraceStartFailure("Compiler", result);
+                throw new InvalidOperationException("Compiler process failed to start (exit code "
+                    + InfrastructureExitCodes.ToHex(result.ExitCode) + ").");
+            }
+
             var message = SanitizeCompilerMessage(
                 result.Stderr, result.Stdout, _slotDir, _options.JudgeRoot, MaxCompileMessageLength);
             var success = result.ExitCode == 0;
@@ -113,12 +126,22 @@ namespace BRIK.Infrastructure.Judging
                 command.Exe, command.Args, _slotDir, stdin,
                 wallClockMs, _limits.MaxOutputBytes, jobLimits, ct).ConfigureAwait(false);
 
+            var outOfMemory = IsOutOfMemory(result.TimedOut, result.ExitCode, result.PeakMemoryBytes, memoryBytes);
+
+            // N1 diagnostics only (JudgeTemplate decides the verdict): stderr is not part of RunResult.
+            if (!result.TimedOut && !outOfMemory && InfrastructureExitCodes.IsInfrastructureFailure(result.ExitCode))
+                TraceStartFailure("Program", result);
+
+            // T17-M4: output that never reached EOF is only partial, so it is judged like cut output (never AC).
+            if (result.OutputIncomplete)
+                Trace.TraceWarning("Program output in slot {0} did not reach EOF after the process ended; judged as truncated.", _slot);
+
             return new RunResult(
                 result.TimedOut,
-                IsOutOfMemory(result.TimedOut, result.ExitCode, result.PeakMemoryBytes, memoryBytes),
+                outOfMemory,
                 result.ExitCode,
                 result.Stdout,
-                result.OutputTruncated,
+                result.OutputTruncated || result.OutputIncomplete,
                 result.ElapsedMs);
         }
 
@@ -169,6 +192,33 @@ namespace BRIK.Infrastructure.Judging
                 // Dispose is synchronous; a file can stay locked a moment after the job was terminated.
                 Thread.Sleep(LocalProcessCodeRunner.CleanRetryDelayMs);
             }
+        }
+
+        /// <summary>Worker log line for a start-up failure: exit code (hex) + stderr head, internal paths removed.</summary>
+        private void TraceStartFailure(string what, ProcessResult result)
+        {
+            Trace.TraceError("{0} process failed to start in slot {1}: exit code {2}, {3} ms, stderr: {4}",
+                what, _slot, InfrastructureExitCodes.ToHex(result.ExitCode), result.ElapsedMs,
+                StderrHead(result.Stderr, _slotDir, _options.JudgeRoot, MaxDiagnosticStderrLength));
+        }
+
+        /// <summary>
+        /// First <paramref name="maxLength"/> characters of stderr on one line, without slot/judge paths.
+        /// "(empty)" when there is nothing (the usual case for a loader failure).
+        /// </summary>
+        internal static string StderrHead(string stderr, string slotDir, string judgeRoot, int maxLength)
+        {
+            var text = SanitizeCompilerMessage(stderr, null, slotDir, judgeRoot, Math.Max(1, maxLength));
+            if (text == null) return "(empty)";
+            // One log line: every control char (CR, LF, NEL, ESC, NUL...) and the Unicode line/paragraph separators become a space.
+            var chars = text.ToCharArray();
+            for (var i = 0; i < chars.Length; i++)
+            {
+                var c = chars[i];
+                if (char.IsControl(c) || c == (char)0x2028 || c == (char)0x2029) chars[i] = ' ';
+            }
+
+            return new string(chars);
         }
 
         /// <summary>
