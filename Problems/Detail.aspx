@@ -307,6 +307,9 @@
                     </div>
 
                     <div class="pd-panel__body" id="paneSampleCases" role="tabpanel">
+                        <div class="pd-panel__intro">
+                            <p class="pd-panel__intro-desc">Đầu vào và kết quả mong đợi dùng khi bấm Chạy thử. Bài nộp chính thức còn được chấm thêm trên các test ẩn.</p>
+                        </div>
                         <asp:Repeater ID="rptSampleCasePanels" runat="server" EnableViewState="false" ItemType="BRIK.Application.Problems.SampleTestDto">
                             <ItemTemplate>
                                 <div class="pd-case-pane" data-pd-case-pane="<%#: Container.ItemIndex %>" <%# Container.ItemIndex == 0 ? "" : "hidden=\"hidden\"" %>>

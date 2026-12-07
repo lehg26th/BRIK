@@ -75,9 +75,6 @@
                 backdrop.setAttribute('aria-hidden', 'false');
             }
             filterDrawer();
-            window.setTimeout(function () {
-                if (inpSearch) inpSearch.focus();
-            }, 100);
         }
 
         function closeDrawer(restoreFocus) {

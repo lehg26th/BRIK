@@ -289,7 +289,7 @@ html.brik-workspace-shell .app-main {
     padding: 0 14px;
     border-radius: var(--radius-md);
     background: var(--color-btn-soft-bg);
-    color: var(--color-text-primary);
+    color: var(--color-text-muted);
     font-size: 13.5px;
     font-weight: 600;
     text-decoration: none;
@@ -297,7 +297,12 @@ html.brik-workspace-shell .app-main {
     transition: background-color 150ms ease, color 150ms ease;
 }
 
-.ws-btn-login:hover {
+.ws-btn-login:visited {
+    color: var(--color-text-muted);
+}
+
+.ws-btn-login:hover,
+.ws-btn-login:focus-visible {
     background: var(--color-neutral-200);
     color: var(--color-text-primary);
 }
@@ -897,6 +902,19 @@ html:root .pd-editor-menu .brik-select__check {
     min-height: 0;
     padding: 14px 16px;
     overflow: auto;
+}
+
+.pd-panel__intro {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.pd-panel__intro-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--color-text-muted);
 }
 
 .pd-panel__idle {
@@ -1509,11 +1527,36 @@ html:root .pd-editor-menu .brik-select__check {
 }
 
 @media (max-width: 480px) {
+    .ws-spacer,
+    #wsTimerOpen,
+    #wsTimer {
+        display: none;
+    }
+
+    .ws-header .hdr-actions {
+        margin-left: auto;
+    }
+
+    .ws-btn-login {
+        padding: 0 10px;
+    }
+
     .ws-run {
         order: 3;
         width: 100%;
-        justify-content: flex-end;
         padding-bottom: 6px;
+    }
+
+    .ws-run .ws-btn-run,
+    .ws-run .ws-btn-submit {
+        flex: 1 1 0;
+        justify-content: center;
+    }
+
+    .pd-tabs .tab-link {
+        gap: 5px;
+        padding: 0 6px;
+        font-size: 13px;
     }
 }
 
