@@ -82,6 +82,11 @@ namespace BRIK.Application.Judging
             Complete(submission, outcome);
 
             await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+
+            // Worker log (N1): the saved verdict only — no source, test data or compiler output.
+            Trace.TraceInformation("Judged SubmissionId={0}: Verdict={1}, Passed={2}/{3}, RuntimeMs={4}.",
+                                   submissionId, submission.Verdict, submission.PassedTests, submission.TotalTests,
+                                   submission.RuntimeMs);
         }
 
         public async Task MarkInternalErrorAsync(int submissionId, CancellationToken ct)
