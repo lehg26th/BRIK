@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -25,6 +27,12 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
         /// <summary>How long to wait for the OS to report exit after the job was terminated.</summary>
         private const int ExitGraceMs = 5000;
+
+        /// <summary>
+        /// T17-M4: how long to keep reading stdout/stderr (and writing stdin) after the job was terminated and
+        /// the process exited. Pipes reach EOF immediately unless something still holds a handle.
+        /// </summary>
+        internal const int OutputDrainGraceMs = 2000;
 
         private static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
 
@@ -102,8 +110,10 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                 }
 
                 // Read stdout/stderr concurrently with writing stdin so a full pipe never deadlocks.
-                var stdoutTask = ReadCappedAsync(process.StandardOutput.BaseStream, maxOutputBytes);
-                var stderrTask = ReadCappedAsync(process.StandardError.BaseStream, MaxStderrBytes);
+                var stdoutCapture = new CappedCapture(maxOutputBytes);
+                var stderrCapture = new CappedCapture(MaxStderrBytes);
+                var stdoutTask = ReadCappedAsync(process.StandardOutput.BaseStream, stdoutCapture);
+                var stderrTask = ReadCappedAsync(process.StandardError.BaseStream, stderrCapture);
                 var stdinTask = WriteStdinAsync(process.StandardInput.BaseStream, stdin);
 
                 var timedOut = false;
@@ -138,20 +148,19 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
                 await WaitForExitAsync(process, exited.Task).ConfigureAwait(false);
 
-                try
-                {
-                    await stdinTask.ConfigureAwait(false);
-                }
-                catch (IOException)
-                {
-                    // The process exited / closed stdin before reading all input: expected.
-                }
-                catch (ObjectDisposedException)
-                {
-                }
+                // Stdin errors (process exited / closed stdin before reading all input) are expected and
+                // swallowed inside WriteStdinAsync; a write that never finishes is abandoned after the grace.
+                await CompletesWithinAsync(stdinTask, OutputDrainGraceMs).ConfigureAwait(false);
 
-                var stdout = await stdoutTask.ConfigureAwait(false);
-                var stderr = await stderrTask.ConfigureAwait(false);
+                // T17-M4: the job is terminated and the process has exited, so the pipes normally hit EOF at
+                // once. If something still holds a write end open, stop waiting after a grace period, keep
+                // what was captured and mark the output incomplete (the job never hangs). Disposing the
+                // Process (end of using) closes our read ends and ends the pending reads.
+                var outputComplete = await CompletesWithinAsync(
+                    Task.WhenAll(stdoutTask, stderrTask), OutputDrainGraceMs).ConfigureAwait(false);
+
+                var stdout = stdoutCapture.Snapshot();
+                var stderr = stderrCapture.Snapshot();
                 var peakMemory = job.PeakProcessMemoryBytes;
 
                 if (canceled)
@@ -166,7 +175,8 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                     timedOut,
                     stdout.Truncated,
                     peakMemory,
-                    elapsedMs);
+                    elapsedMs,
+                    !outputComplete);
             }
         }
 
@@ -186,11 +196,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                 StandardErrorEncoding = Utf8NoBom
             };
 
-            psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
-
-            // brik-runner cannot write to the worker user's %TEMP%; compilers need a writable temp dir.
-            psi.EnvironmentVariables["TEMP"] = workDir;
-            psi.EnvironmentVariables["TMP"] = workDir;
+            ApplySandboxEnvironment(psi.EnvironmentVariables, exe, workDir);
 
             if (_credentials != null)
             {
@@ -202,6 +208,75 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             }
 
             return psi;
+        }
+
+        /// <summary>
+        /// T17-M1: the child never inherits the worker's environment (connection strings, secrets, user paths
+        /// of the worker account). Only this whitelist is set:
+        /// <list type="bullet">
+        /// <item>SystemRoot, windir, SystemDrive, NUMBER_OF_PROCESSORS, PROCESSOR_ARCHITECTURE: copied from the
+        /// worker (the Windows loader, CRT and .NET Framework need them).</item>
+        /// <item>PATH: the directory of the executable (toolchain: python\, mingw\bin\ for cc1plus/as/ld DLLs,
+        /// roslyn\; slot dir for main.exe) + %SystemRoot%\System32.</item>
+        /// <item>TEMP/TMP: the slot directory (brik-runner cannot write the worker's %TEMP%; g++/csc need one).</item>
+        /// <item>PYTHONIOENCODING=utf-8, PYTHONDONTWRITEBYTECODE=1, PYTHONNOUSERSITE=1: belt and braces, the
+        /// Python profile already passes -I -B -X utf8.</item>
+        /// </list>
+        /// No USERPROFILE/APPDATA (LoadUserProfile = false): csc, g++ and python do not need them.
+        /// </summary>
+        internal static void ApplySandboxEnvironment(StringDictionary env, string exe, string workDir)
+        {
+            if (env == null) throw new ArgumentNullException("env");
+
+            var systemDirectory = Environment.SystemDirectory;
+            var systemRoot = Environment.GetEnvironmentVariable("SystemRoot");
+            if (string.IsNullOrEmpty(systemRoot)) systemRoot = Path.GetDirectoryName(systemDirectory);
+
+            var systemDrive = Environment.GetEnvironmentVariable("SystemDrive");
+            if (string.IsNullOrEmpty(systemDrive)) systemDrive = Path.GetPathRoot(systemRoot).TrimEnd('\\');
+
+            var processorArchitecture = Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE");
+            if (string.IsNullOrEmpty(processorArchitecture))
+                processorArchitecture = Environment.Is64BitOperatingSystem ? "AMD64" : "x86";
+
+            env.Clear();
+            env["SystemRoot"] = systemRoot;
+            env["windir"] = systemRoot;
+            env["SystemDrive"] = systemDrive;
+            env["NUMBER_OF_PROCESSORS"] = Environment.ProcessorCount.ToString(CultureInfo.InvariantCulture);
+            env["PROCESSOR_ARCHITECTURE"] = processorArchitecture;
+
+            var exeDirectory = Path.GetDirectoryName(exe);
+            env["PATH"] = string.IsNullOrEmpty(exeDirectory) ? systemDirectory : exeDirectory + ";" + systemDirectory;
+
+            env["TEMP"] = workDir;
+            env["TMP"] = workDir;
+
+            env["PYTHONIOENCODING"] = "utf-8";
+            env["PYTHONDONTWRITEBYTECODE"] = "1";
+            env["PYTHONNOUSERSITE"] = "1";
+        }
+
+        /// <summary>
+        /// True only when <paramref name="task"/> ran to completion within <paramref name="graceMs"/>
+        /// (a faulted or cancelled read means the output may be incomplete); never throws.
+        /// </summary>
+        private static async Task<bool> CompletesWithinAsync(Task task, int graceMs)
+        {
+            var first = await Task.WhenAny(task, Task.Delay(graceMs)).ConfigureAwait(false);
+            if (first != task)
+            {
+                // Abandoned: observe a late fault so it never becomes an unobserved task exception.
+                var observer = task.ContinueWith(t => { var ignored = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                return false;
+            }
+
+            if (task.IsFaulted)
+            {
+                var ignored = task.Exception;   // observed
+            }
+
+            return task.Status == TaskStatus.RanToCompletion;
         }
 
         private static async Task WaitForExitAsync(Process process, Task exited)
@@ -222,42 +297,41 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
         private static async Task WriteStdinAsync(Stream stdin, string input)
         {
-            // Write raw UTF-8 bytes: on .NET Framework StandardInput uses the console code page, not UTF-8.
-            using (stdin)
+            try
             {
-                if (!string.IsNullOrEmpty(input))
+                // Write raw UTF-8 bytes: on .NET Framework StandardInput uses the console code page, not UTF-8.
+                using (stdin)
                 {
-                    var bytes = Utf8NoBom.GetBytes(input);
-                    await stdin.WriteAsync(bytes, 0, bytes.Length).ConfigureAwait(false);
-                    await stdin.FlushAsync().ConfigureAwait(false);
+                    if (!string.IsNullOrEmpty(input))
+                    {
+                        var bytes = Utf8NoBom.GetBytes(input);
+                        await stdin.WriteAsync(bytes, 0, bytes.Length).ConfigureAwait(false);
+                        await stdin.FlushAsync().ConfigureAwait(false);
+                    }
                 }
+            }
+            catch (IOException)
+            {
+                // The process exited / closed stdin before reading all input: expected.
+            }
+            catch (ObjectDisposedException)
+            {
             }
         }
 
         /// <summary>
-        /// Keeps at most <paramref name="maxBytes"/>; the rest is read and discarded so the child never
-        /// blocks on a full pipe and the worker never buffers unbounded output.
+        /// Reads to EOF into <paramref name="capture"/> (which keeps at most its cap; the rest is read and
+        /// discarded so the child never blocks on a full pipe). Never throws for a broken/closed pipe.
         /// </summary>
-        private static async Task<CapturedOutput> ReadCappedAsync(Stream stream, int maxBytes)
+        private static async Task ReadCappedAsync(Stream stream, CappedCapture capture)
         {
-            var kept = new MemoryStream();
             var buffer = new byte[8192];
-            var truncated = false;
             try
             {
                 int read;
                 while ((read = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
                 {
-                    var room = maxBytes - (int)kept.Length;
-                    if (room > 0)
-                    {
-                        kept.Write(buffer, 0, Math.Min(room, read));
-                    }
-
-                    if (read > room)
-                    {
-                        truncated = true;
-                    }
+                    capture.Append(buffer, read);
                 }
             }
             catch (IOException)
@@ -266,9 +340,11 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             }
             catch (ObjectDisposedException)
             {
+                // Process disposed after the drain grace expired (T17-M4).
             }
-
-            return new CapturedOutput(Utf8NoBom.GetString(kept.GetBuffer(), 0, (int)kept.Length), truncated);
+            catch (InvalidOperationException)
+            {
+            }
         }
 
         private static void KillQuietly(Process process)
@@ -285,6 +361,48 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             }
             catch (Win32Exception)
             {
+            }
+        }
+
+        /// <summary>
+        /// Size-capped output buffer shared between the reader task and RunAsync, so the captured part can be
+        /// taken even when the reader is abandoned after the drain grace (T17-M4).
+        /// </summary>
+        private sealed class CappedCapture
+        {
+            private readonly object _gate = new object();
+            private readonly MemoryStream _kept = new MemoryStream();
+            private readonly int _maxBytes;
+            private bool _truncated;
+
+            public CappedCapture(int maxBytes)
+            {
+                _maxBytes = maxBytes;
+            }
+
+            public void Append(byte[] buffer, int count)
+            {
+                lock (_gate)
+                {
+                    var room = _maxBytes - (int)_kept.Length;
+                    if (room > 0)
+                    {
+                        _kept.Write(buffer, 0, Math.Min(room, count));
+                    }
+
+                    if (count > room)
+                    {
+                        _truncated = true;
+                    }
+                }
+            }
+
+            public CapturedOutput Snapshot()
+            {
+                lock (_gate)
+                {
+                    return new CapturedOutput(Utf8NoBom.GetString(_kept.GetBuffer(), 0, (int)_kept.Length), _truncated);
+                }
             }
         }
 

@@ -12,6 +12,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
     /// </summary>
     internal static class NativeMethods
     {
+        internal const int JobObjectBasicUIRestrictions = 4;
         internal const int JobObjectExtendedLimitInformation = 9;
 
         internal const uint JOB_OBJECT_LIMIT_PROCESS_TIME = 0x00000002;
@@ -19,6 +20,22 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         internal const uint JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100;
         internal const uint JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION = 0x00000400;
         internal const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
+
+        internal const uint JOB_OBJECT_UILIMIT_HANDLES = 0x00000001;
+        internal const uint JOB_OBJECT_UILIMIT_READCLIPBOARD = 0x00000002;
+        internal const uint JOB_OBJECT_UILIMIT_WRITECLIPBOARD = 0x00000004;
+        internal const uint JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS = 0x00000008;
+        internal const uint JOB_OBJECT_UILIMIT_DISPLAYSETTINGS = 0x00000010;
+        internal const uint JOB_OBJECT_UILIMIT_GLOBALATOMS = 0x00000020;
+        internal const uint JOB_OBJECT_UILIMIT_DESKTOP = 0x00000040;
+        internal const uint JOB_OBJECT_UILIMIT_EXITWINDOWS = 0x00000080;
+
+        /// <summary>JOBOBJECT_BASIC_UI_RESTRICTIONS: a single DWORD (4 bytes on x86 and x64).</summary>
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct JOBOBJECT_BASIC_UI_RESTRICTIONS
+        {
+            public uint UIRestrictionsClass;
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         internal struct JOBOBJECT_BASIC_LIMIT_INFORMATION
@@ -63,6 +80,11 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool SetInformationJobObject(
             SafeJobHandle job, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, uint length);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool SetInformationJobObject(
+            SafeJobHandle job, int infoClass, ref JOBOBJECT_BASIC_UI_RESTRICTIONS info, uint length);
 
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]

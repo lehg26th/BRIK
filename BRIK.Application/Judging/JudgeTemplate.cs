@@ -106,6 +106,14 @@ namespace BRIK.Application.Judging
 
                 maxTimeMs = Math.Max(maxTimeMs, run.TimeMs);
 
+                // N1: the process could not start (host problem) → IE for the whole submission, even when earlier
+                // tests passed; never RE. TLE and the MLE heuristic keep priority (the process did run).
+                if (IsInfrastructureFailure(run))
+                {
+                    return JudgeOutcome.InternalError("Sandbox process failed to start: exit code "
+                        + InfrastructureExitCodes.ToHex(run.ExitCode) + " at test " + (passed + 1) + "/" + tests.Count + ".");
+                }
+
                 var verdict = Classify(run, test.ExpectedOutput, returnType);
                 if (verdict.HasValue)
                 {
@@ -126,8 +134,16 @@ namespace BRIK.Application.Judging
         /// </summary>
         protected abstract IEnumerable<TestCase> SelectTests(Problem problem);
 
+        /// <summary>Start-up failure of the host (see <see cref="InfrastructureExitCodes"/>), unless TLE/MLE applies.</summary>
+        internal static bool IsInfrastructureFailure(RunResult run)
+        {
+            if (run == null) throw new ArgumentNullException("run");
+            return !run.TimedOut && !run.OutOfMemory && InfrastructureExitCodes.IsInfrastructureFailure(run.ExitCode);
+        }
+
         /// <summary>
-        /// BR-11 for one test run, in priority order: TLE → MLE (exit ≠ 0 and memory heuristic) → RE
+        /// BR-11 for one test run (infrastructure exit codes are filtered out before, see
+        /// <see cref="IsInfrastructureFailure"/>), in priority order: TLE → MLE (exit ≠ 0 and memory heuristic) → RE
         /// (exit ≠ 0) → WA (output truncated) → WA (output differs, BR-23 / Q-32). Null = test passed.
         /// </summary>
         internal static Verdict? Classify(RunResult run, string expected, SignatureType returnType)
