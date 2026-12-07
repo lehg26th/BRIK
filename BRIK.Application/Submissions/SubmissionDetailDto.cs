@@ -63,5 +63,15 @@ namespace BRIK.Application.Submissions
         public string SourceCode { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime? JudgedAt { get; private set; }
+
+        /// <summary>
+        /// Runtime comparison against other accepted submissions (F-30); null when the submission is not eligible.
+        /// </summary>
+        public RuntimeComparisonDto RuntimeComparison { get; private set; }
+
+        internal void AttachRuntimeComparison(RuntimeComparisonDto comparison)
+        {
+            RuntimeComparison = comparison;
+        }
     }
 }

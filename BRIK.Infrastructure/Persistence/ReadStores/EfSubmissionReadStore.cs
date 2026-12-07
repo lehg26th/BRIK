@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Submissions;
+using BRIK.Domain.Enums;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
@@ -19,7 +20,10 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             _db = db;
         }
 
-        public async Task<SubmissionDetailDto> GetDetailByIdAsync(int id, CancellationToken cancellationToken)
+        public async Task<SubmissionDetailDto> GetDetailByIdAsync(
+            int id,
+            bool includeSourceCode,
+            CancellationToken cancellationToken)
         {
             var row = await (
                 from s in _db.Submissions.AsNoTracking()
@@ -43,7 +47,6 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                     s.RuntimeMs,
                     s.FailedSampleOrder,
                     s.CompileOutput,
-                    s.SourceCode,
                     s.CreatedAt,
                     s.JudgedAt
                 })
@@ -53,6 +56,18 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
             if (row == null)
             {
                 return null;
+            }
+
+            // Source code is nvarchar(max); the polling refresh does not need it, so it is read
+            // with a separate, small query only when the caller asks for it (first page load).
+            string sourceCode = null;
+            if (includeSourceCode)
+            {
+                sourceCode = await _db.Submissions.AsNoTracking()
+                    .Where(s => s.Id == id)
+                    .Select(s => s.SourceCode)
+                    .FirstOrDefaultAsync(cancellationToken)
+                    .ConfigureAwait(false);
             }
 
             return new SubmissionDetailDto(
@@ -71,9 +86,40 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 row.RuntimeMs,
                 row.FailedSampleOrder,
                 row.CompileOutput,
-                row.SourceCode,
+                sourceCode,
                 row.CreatedAt,
                 row.JudgedAt);
+        }
+
+        public async Task<RuntimeRankCounts> CountAcceptedRuntimeRankAsync(
+            int excludeSubmissionId,
+            int problemId,
+            Language language,
+            int runtimeMs,
+            CancellationToken cancellationToken)
+        {
+            // One round trip: group the filtered set by a constant and take two counts.
+            // Keep the filter in sync with RuntimePercentile.IsEligible (Application).
+            var counts = await _db.Submissions.AsNoTracking()
+                .Where(s => s.ProblemId == problemId
+                    && s.Language == language
+                    && s.Kind == SubmissionKind.Submit
+                    && s.Status == SubmissionStatus.Completed
+                    && s.Verdict == Verdict.Accepted
+                    && s.RuntimeMs != null
+                    && s.Id != excludeSubmissionId)
+                .GroupBy(s => 1)
+                .Select(g => new
+                {
+                    Others = g.Count(),
+                    Slower = g.Count(s => s.RuntimeMs > runtimeMs)
+                })
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            return counts == null
+                ? RuntimeRankCounts.Empty
+                : new RuntimeRankCounts(counts.Slower, counts.Others);
         }
 
         public async Task<IReadOnlyList<UserSubmissionItemDto>> GetUserSubmissionsAsync(

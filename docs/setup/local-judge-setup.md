@@ -225,6 +225,7 @@ Remove-Variable pw -ErrorAction SilentlyContinue
 | 7b: dòng Baseline FAIL kèm `Access is denied` | Toolchain thiếu quyền (do kéo thả/move). Sửa trong cửa sổ Admin: `icacls C:\brik-judge\python /reset /T /Q` (làm tương tự với `mingw`, `roslyn`) |
 | Smoke test in `WARN ... falling back to C:\msys64\...\python.exe` | Chưa có `C:\brik-judge\python\python.exe`. Làm lại Bước 6 |
 | Firewall báo `0 rule(s)` | Chạy lại Bước 4 trong cửa sổ Admin |
+| Bài đúng bị chấm RE/CE, hoặc InternalError | Đọc console JudgeWorker: mọi lần chạy thoát khác 0 đều có dòng `Program exited with code 0x... stderr: ...`; lỗi khởi động process (vd `0xC0000142`) có dòng `process failed to start`. Console UTF-8 (`chcp 65001`) được worker tự xử lý (bỏ BOM khỏi stdin, log `had a preamble; replaced ...`). Với code page không phải Unicode (437, 1252), ký tự không ASCII trong test có thể thành `?`: chạy worker với `chcp 65001` |
 
 ## 6. Gỡ bỏ toàn bộ (khi cần làm lại từ đầu)
 

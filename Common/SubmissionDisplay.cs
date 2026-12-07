@@ -1,11 +1,14 @@
 using System;
 using System.Globalization;
+using BRIK.Application.Submissions;
 using BRIK.Domain.Enums;
 
 namespace BRIK.Common
 {
     public static class SubmissionDisplay
     {
+        private static readonly CultureInfo VietnameseCulture = CultureInfo.GetCultureInfo("vi-VN");
+
         public static string FormatLanguage(Language language)
         {
             switch (language)
@@ -85,6 +88,23 @@ namespace BRIK.Common
             return runtimeMs.HasValue
                 ? runtimeMs.Value.ToString(CultureInfo.InvariantCulture) + " ms"
                 : "—";
+        }
+
+        public static string FormatRuntimeComparison(RuntimeComparisonDto comparison, Language language)
+        {
+            if (comparison == null)
+            {
+                return string.Empty;
+            }
+
+            if (comparison.IsFirstAcceptedInLanguage || !comparison.FasterThanPercent.HasValue)
+            {
+                return "Bài AC đầu tiên bằng " + FormatLanguage(language);
+            }
+
+            return "Nhanh hơn "
+                + comparison.FasterThanPercent.Value.ToString("0.0", VietnameseCulture)
+                + "%";
         }
 
         public static string FormatRuntimeValue(int? runtimeMs)

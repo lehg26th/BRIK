@@ -64,7 +64,9 @@ namespace BRIK.Submissions
 
         private async Task LoadSubmissionAsync(CancellationToken cancellationToken)
         {
-            var result = await _queries.GetByIdAsync(GetSubmissionId(), cancellationToken);
+            // Source is bound only on first load (litSourceCode is outside the UpdatePanel); a future full postback must re-read it.
+            bool isFirstLoad = !IsPostBack;
+            var result = await _queries.GetByIdAsync(GetSubmissionId(), includeSourceCode: isFirstLoad, cancellationToken: cancellationToken);
             if (result.IsFailure)
             {
                 throw new HttpException(404, "Submission not found.");
@@ -100,6 +102,8 @@ namespace BRIK.Submissions
             litUserName.Text = submission.UserName ?? string.Empty;
             BindLanguageIcon(submission.Language);
             litRuntime.Text = SubmissionDisplay.FormatRuntime(submission.RuntimeMs);
+            phRuntimeComparison.Visible = submission.RuntimeComparison != null;
+            litRuntimeComparison.Text = SubmissionDisplay.FormatRuntimeComparison(submission.RuntimeComparison, submission.Language);
             litPassedTests.Text = SubmissionDisplay.FormatTests(submission.Status, submission.PassedTests, submission.TotalTests);
             litSubmittedAt.Text = SubmissionDisplay.FormatTimestamp(submission.CreatedAt, includeSeconds: true);
 
