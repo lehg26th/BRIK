@@ -3,11 +3,13 @@
 <%@ Import Namespace="BRIK.Common" %>
 <%@ Register Src="~/Controls/DifficultyBadge.ascx" TagPrefix="uc" TagName="DifficultyBadge" %>
 <%@ Register Src="~/Controls/CodeEditor.ascx" TagPrefix="uc" TagName="CodeEditor" %>
+<%@ Register Src="~/Controls/ProblemDiscussion.ascx" TagPrefix="uc" TagName="ProblemDiscussion" %>
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/codemirror.css") %>" />
     <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/monokai.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/problem-detail.css") %>" />
+    <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/problem-discussion.css") %>" />
 </asp:Content>
 
 <asp:Content ContentPlaceHolderID="MainContent" runat="server">
@@ -17,6 +19,7 @@
                 <li><a href="~/" runat="server">Trang chủ</a></li>
                 <li><a href="~/Problems/Default.aspx" runat="server">Bài tập</a></li>
                 <li aria-current="page"><asp:Literal ID="litBreadcrumbTitle" runat="server" Mode="Encode" /></li>
+                <li><a href="#discussion">Bình luận</a></li>
             </ol>
         </nav>
 
@@ -85,6 +88,8 @@
             </section>
 
         </div>
+
+        <uc:ProblemDiscussion ID="ucDiscussion" runat="server" />
     </div>
 </asp:Content>
 

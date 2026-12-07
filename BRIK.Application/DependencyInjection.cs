@@ -2,6 +2,7 @@ using System;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Accounts;
 using BRIK.Application.Admin;
+using BRIK.Application.Comments;
 using BRIK.Application.Problems.Signatures;
 using BRIK.Application.Statistics;
 using BRIK.Application.Submissions;
@@ -32,6 +33,7 @@ namespace BRIK.Application
             services.AddScoped<IAdminTagQueries, AdminTagQueries>();
             services.AddScoped<IAdminTagService, AdminTagService>();
             services.AddScoped<IStatsService, StatsService>();
+            services.AddScoped<ICommentService, CommentService>();
             services.AddScoped<ISubmissionService, SubmissionService>();
             services.AddScoped<SubmissionDetailQueries>();
             services.AddScoped<SubmissionHistoryQueries>();

@@ -121,5 +121,14 @@ namespace BRIK.Problems
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkSignIn;
+
+        /// <summary>
+        /// ucDiscussion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::BRIK.Controls.ProblemDiscussion ucDiscussion;
     }
 }
