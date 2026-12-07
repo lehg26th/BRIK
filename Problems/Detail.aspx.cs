@@ -1,32 +1,41 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Security;
 using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
 using BRIK.Application.Abstractions;
 using BRIK.Application.Comments;
 using BRIK.Application.Problems;
 using BRIK.Application.Submissions;
 using BRIK.Domain.Enums;
-using System.Web.UI.WebControls;
+using BRIK.Security;
 
 namespace BRIK.Problems
 {
     /// <summary>
     /// Problem workspace /Problems/Detail.aspx?slug= (UC-05, F-13, F-14, F-20). Thin code-behind: reads the slug,
-    /// asks <see cref="IProblemWorkspaceQueries"/> and binds the DTO; the statement Markdown
-    /// is rendered to sanitized HTML by <see cref="IMarkdownRenderer"/>. Unknown, invalid or unpublished slugs → 404.
+    /// asks <see cref="IProblemWorkspaceQueries"/> and <see cref="IProblemQueries"/> and binds the DTOs;
+    /// the statement Markdown is rendered to sanitized HTML by <see cref="IMarkdownRenderer"/>.
+    /// Unknown, invalid or unpublished slugs → 404.
     /// </summary>
     public partial class Detail : Page
     {
+        private const string PickStatusMessage = "Đã tạo submission #{0} ở trạng thái Pending.";
+
         private readonly IProblemWorkspaceQueries _workspace;
+        private readonly IProblemQueries _problemQueries;
         private readonly ISubmissionService _submissionService;
         private readonly IMarkdownRenderer _markdownRenderer;
         private readonly ICommentService _commentService;
 
-        // Required by Visual Studio Web Forms Design View / IntelliSense;
+        private string _currentSlug = string.Empty;
+
+        // Required by Visual Studio Web Forms Design View / IntelliSense (1_Problems_Detail.aspx);
         // ASP.NET runtime still generates only the public DI constructor below.
         protected Detail()
         {
@@ -34,15 +43,19 @@ namespace BRIK.Problems
 
         public Detail(
             IProblemWorkspaceQueries workspace,
+            IProblemQueries problemQueries,
             ISubmissionService submissionService,
             IMarkdownRenderer markdownRenderer,
             ICommentService commentService)
         {
             if (workspace == null) throw new ArgumentNullException("workspace");
+            if (problemQueries == null) throw new ArgumentNullException("problemQueries");
             if (submissionService == null) throw new ArgumentNullException("submissionService");
             if (markdownRenderer == null) throw new ArgumentNullException("markdownRenderer");
             if (commentService == null) throw new ArgumentNullException("commentService");
+
             _workspace = workspace;
+            _problemQueries = problemQueries;
             _submissionService = submissionService;
             _markdownRenderer = markdownRenderer;
             _commentService = commentService;
@@ -50,58 +63,147 @@ namespace BRIK.Problems
 
         protected void Page_Init(object sender, EventArgs e)
         {
-            var runButton = new Button
+            SiteMaster rootMaster = Master as SiteMaster;
+            if (rootMaster != null)
             {
-                ID = "btnRunSubmission",
-                Text = "Chạy thử",
-                CssClass = "btn btn-sm btn-outline-secondary px-3"
-            };
-            runButton.Click += RunSubmission_Click;
-            phSubmit.Controls.Add(runButton);
-
-            var submitButton = new Button
-            {
-                ID = "btnSubmitSubmission",
-                Text = "Nộp bài",
-                CssClass = "btn btn-sm btn-primary px-3 fw-semibold"
-            };
-            submitButton.Click += SubmitSubmission_Click;
-            phSubmit.Controls.Add(submitButton);
-
-            phSubmit.Controls.Add(new Literal { ID = "litSubmissionMessage", Mode = LiteralMode.Encode });
-            phSubmit.Controls.Add(new HyperLink
-            {
-                ID = "lnkSubmissionDetail",
-                Text = "Xem chi tiết bài nộp",
-                CssClass = "btn btn-sm btn-outline-primary ms-2",
-                Visible = false
-            });
+                rootMaster.UseWorkspaceLayout();
+            }
         }
 
-        private async void RunSubmission_Click(object sender, EventArgs e)
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            BindHeaderUser();
+            RegisterAsyncTask(new PageAsyncTask(LoadWorkspaceAsync));
+        }
+
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            phResultIdle.Visible = !pnlSubmissionResult.Visible;
+        }
+
+        protected async void RunSubmission_Click(object sender, EventArgs e)
         {
             await CreatePendingSubmissionAsync(SubmissionKind.Run);
         }
 
-        private async void SubmitSubmission_Click(object sender, EventArgs e)
+        protected async void SubmitSubmission_Click(object sender, EventArgs e)
         {
             await CreatePendingSubmissionAsync(SubmissionKind.Submit);
         }
 
+        protected bool IsCurrentProblem(string slug)
+        {
+            return !string.IsNullOrEmpty(_currentSlug)
+                && string.Equals(_currentSlug, slug, StringComparison.OrdinalIgnoreCase);
+        }
+
+        protected string BuildDrawerSearchText(ProblemListItemDto item)
+        {
+            if (item == null)
+            {
+                return string.Empty;
+            }
+
+            string tags = item.Tags != null ? string.Join(" ", item.Tags) : string.Empty;
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "{0} {1} {2} {3}",
+                item.Id,
+                item.Title ?? string.Empty,
+                item.Slug ?? string.Empty,
+                tags);
+        }
+
+        protected string GetDrawerStatusKey(ProblemListItemDto item)
+        {
+            if (item == null)
+            {
+                return "none";
+            }
+
+            if (item.IsSolved)
+            {
+                return "solved";
+            }
+
+            return item.IsAttempted ? "attempted" : "none";
+        }
+
+        protected string GetDrawerStatusIcon(ProblemListItemDto item)
+        {
+            if (item != null && item.IsSolved)
+            {
+                return "check-circle-2";
+            }
+
+            if (item != null && item.IsAttempted)
+            {
+                return "clock";
+            }
+
+            return "circle";
+        }
+
+        protected string GetDrawerDiffShort(Difficulty difficulty)
+        {
+            switch (difficulty)
+            {
+                case Difficulty.Easy:
+                    return "Easy";
+                case Difficulty.Medium:
+                    return "Med.";
+                case Difficulty.Hard:
+                    return "Hard";
+                default:
+                    return difficulty.ToString();
+            }
+        }
+
+        protected string GetDrawerDiffLabel(Difficulty difficulty)
+        {
+            switch (difficulty)
+            {
+                case Difficulty.Easy:
+                    return "Dễ";
+                case Difficulty.Medium:
+                    return "Trung bình";
+                case Difficulty.Hard:
+                    return "Khó";
+                default:
+                    return difficulty.ToString();
+            }
+        }
+
+        private void BindHeaderUser()
+        {
+            bool signedIn = Context != null
+                && Context.User != null
+                && Context.User.Identity != null
+                && Context.User.Identity.IsAuthenticated;
+
+            phWsGuest.Visible = !signedIn;
+            phWsUser.Visible = signedIn;
+
+            if (signedIn)
+            {
+                ucWsStreakBadge.Streak = StreakContext.Get(Context);
+                ucWsUserMenu.UserName = Context.User.Identity.Name;
+                ucWsUserMenu.IsAdmin = Context.User.IsInRole(nameof(Role.Admin));
+            }
+        }
+
         private async Task CreatePendingSubmissionAsync(SubmissionKind kind)
         {
-            Literal message = phSubmit.FindControl("litSubmissionMessage") as Literal;
-            HyperLink detailLink = phSubmit.FindControl("lnkSubmissionDetail") as HyperLink;
             if (_submissionService == null)
             {
-                if (message != null) message.Text = "Chức năng nộp bài chưa được khởi tạo.";
+                ShowSubmissionFeedback("Chức năng nộp bài chưa được khởi tạo.", false, 0);
                 return;
             }
 
             var workspaceResult = await _workspace.GetBySlugAsync(Request.QueryString["slug"], CancellationToken.None);
             if (workspaceResult.IsFailure)
             {
-                if (message != null) message.Text = workspaceResult.Error.Message;
+                ShowSubmissionFeedback(workspaceResult.Error.Message, false, 0);
                 return;
             }
 
@@ -114,27 +216,33 @@ namespace BRIK.Problems
                 ? await _submissionService.RunAsync(request, CancellationToken.None)
                 : await _submissionService.SubmitAsync(request, CancellationToken.None);
 
-            if (message != null)
+            if (result.IsSuccess)
             {
-                message.Text = result.IsSuccess
-                    ? string.Format("Đã tạo submission #{0} ở trạng thái Pending.", result.Value.Id)
-                    : result.Error.Message;
+                ShowSubmissionFeedback(
+                    string.Format(CultureInfo.InvariantCulture, PickStatusMessage, result.Value.Id),
+                    true,
+                    result.Value.Id);
             }
-
-            if (detailLink != null)
+            else
             {
-                detailLink.Visible = result.IsSuccess;
-                if (result.IsSuccess)
-                {
-                    detailLink.NavigateUrl = ResolveUrl(
-                        "~/Submissions/Detail.aspx?id=" + result.Value.Id.ToString(CultureInfo.InvariantCulture));
-                }
+                ShowSubmissionFeedback(result.Error.Message, false, 0);
             }
         }
 
-        protected void Page_Load(object sender, EventArgs e)
+        private void ShowSubmissionFeedback(string message, bool hasDetailLink, int submissionId)
         {
-            RegisterAsyncTask(new PageAsyncTask(LoadWorkspaceAsync));
+            pnlSubmissionResult.Visible = true;
+            pnlSubmissionResult.CssClass = hasDetailLink ? "pd-result-box" : "pd-result-box pd-result-box--error";
+            phResultIdle.Visible = false;
+            litSubmissionMessage.Text = message ?? string.Empty;
+            hfActiveRightTab.Value = "result";
+
+            lnkSubmissionDetail.Visible = hasDetailLink;
+            if (hasDetailLink)
+            {
+                lnkSubmissionDetail.NavigateUrl = ResolveUrl(
+                    "~/Submissions/Detail.aspx?id=" + submissionId.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         private async Task LoadWorkspaceAsync(CancellationToken cancellationToken)
@@ -145,7 +253,9 @@ namespace BRIK.Problems
                 throw new HttpException(404, "Problem not found.");
             }
 
-            Bind(result.Value);
+            List<ProblemListItemDto> allProblems = await LoadAllPublishedAsync(cancellationToken);
+
+            Bind(result.Value, allProblems);
             ucDiscussion.Initialize(_commentService, result.Value.Detail.Id);
             if (!IsPostBack)
             {
@@ -153,16 +263,43 @@ namespace BRIK.Problems
             }
         }
 
-        private void Bind(ProblemWorkspaceDto workspace)
+        private async Task<List<ProblemListItemDto>> LoadAllPublishedAsync(CancellationToken cancellationToken)
+        {
+            var allItems = new List<ProblemListItemDto>();
+            int skip = 0;
+            int total;
+
+            do
+            {
+                var page = await _problemQueries.SearchAsync(new ProblemFilter(), skip, ProblemQueries.MaxPageSize, cancellationToken);
+                total = page.Total;
+                if (page.Items.Count == 0)
+                {
+                    break;
+                }
+
+                allItems.AddRange(page.Items);
+                skip += page.Items.Count;
+            }
+            while (skip < total);
+
+            return allItems;
+        }
+
+        private void Bind(ProblemWorkspaceDto workspace, IReadOnlyList<ProblemListItemDto> allProblems)
         {
             ProblemDetailDto problem = workspace.Detail;
+            _currentSlug = problem.Slug ?? string.Empty;
 
             // HtmlTitle does not encode its text.
             Title = HttpUtility.HtmlEncode(problem.Title);
-            litTitle.Text = problem.Title;
+            litTitle.Text = string.Format(CultureInfo.InvariantCulture, "{0}. {1}", problem.Id, problem.Title);
             litBreadcrumbTitle.Text = problem.Title;
             ucDifficulty.Difficulty = problem.Difficulty;
             litLimits.Text = string.Format(CultureInfo.InvariantCulture, "{0} ms / {1} MB", problem.TimeLimitMs, problem.MemoryLimitMb);
+            litTimeLimit.Text = string.Format(CultureInfo.InvariantCulture, "{0} ms", problem.TimeLimitMs);
+            litMemoryLimit.Text = string.Format(CultureInfo.InvariantCulture, "{0} MB", problem.MemoryLimitMb);
+
             // PassThrough literal: only ever receives the sanitized output of IMarkdownRenderer.
             litDescription.Text = _markdownRenderer.RenderToSafeHtml(problem.Description);
 
@@ -173,12 +310,95 @@ namespace BRIK.Problems
             rptSamples.DataBind();
             phNoSamples.Visible = problem.SampleTests == null || problem.SampleTests.Count == 0;
 
+            rptSampleCaseTabs.DataSource = problem.SampleTests;
+            rptSampleCaseTabs.DataBind();
+            rptSampleCasePanels.DataSource = problem.SampleTests;
+            rptSampleCasePanels.DataBind();
+            phNoCasesPanel.Visible = problem.SampleTests == null || problem.SampleTests.Count == 0;
+
             ucEditor.StarterCodes = workspace.StarterCodes;
 
             // Display only: T25 SubmissionService must still check sign-in and Published status on the server.
-            phSubmit.Visible = workspace.CanSubmit;
-            phSignIn.Visible = !workspace.IsAuthenticated;
-            lnkSignIn.HRef = FormsAuthentication.LoginUrl + "?ReturnUrl=" + HttpUtility.UrlEncode(Request.RawUrl);
+            btnRunSubmission.Enabled = workspace.CanSubmit;
+            btnSubmitSubmission.Enabled = workspace.CanSubmit;
+            if (!workspace.IsAuthenticated)
+            {
+                btnRunSubmission.ToolTip = "Đăng nhập để chạy thử";
+                btnSubmitSubmission.ToolTip = "Đăng nhập để nộp bài";
+            }
+
+            lnkWsHeaderLogin.HRef = FormsAuthentication.LoginUrl + "?ReturnUrl=" + HttpUtility.UrlEncode(Request.RawUrl);
+
+            BindNavigationAndDrawer(allProblems, problem.Slug);
+        }
+
+        private void BindNavigationAndDrawer(IReadOnlyList<ProblemListItemDto> allProblems, string currentSlug)
+        {
+            int currentIndex = -1;
+            for (int i = 0; i < allProblems.Count; i++)
+            {
+                if (string.Equals(allProblems[i].Slug, currentSlug, StringComparison.OrdinalIgnoreCase))
+                {
+                    currentIndex = i;
+                    break;
+                }
+            }
+
+            ProblemListItemDto prev = currentIndex > 0 ? allProblems[currentIndex - 1] : null;
+            ProblemListItemDto next = (currentIndex >= 0 && currentIndex + 1 < allProblems.Count)
+                ? allProblems[currentIndex + 1]
+                : null;
+
+            ConfigureStepAnchor(btnPrevProblem, prev, true);
+            ConfigureStepAnchor(btnNextProblem, next, false);
+
+            ProblemListItemDto currentSummary = currentIndex >= 0 ? allProblems[currentIndex] : null;
+            if (currentSummary != null)
+            {
+                phAcceptanceRate.Visible = true;
+                litAcceptanceRate.Text = "Tỉ lệ AC: " + currentSummary.AcceptanceRate.ToString("0.#%", CultureInfo.CurrentCulture);
+                phStatusSolved.Visible = currentSummary.IsSolved;
+                phStatusAttempted.Visible = !currentSummary.IsSolved && currentSummary.IsAttempted;
+            }
+            else
+            {
+                phAcceptanceRate.Visible = false;
+                phStatusSolved.Visible = false;
+                phStatusAttempted.Visible = false;
+            }
+
+            rptDrawerProblems.DataSource = allProblems;
+            rptDrawerProblems.DataBind();
+            phDrawerEmpty.Visible = allProblems.Count == 0;
+        }
+
+        private void ConfigureStepAnchor(HtmlAnchor link, ProblemListItemDto target, bool isPrevious)
+        {
+            if (link == null)
+            {
+                return;
+            }
+
+            if (target == null || string.IsNullOrEmpty(target.Slug))
+            {
+                string emptyLabel = isPrevious ? "Không có bài trước" : "Không có bài tiếp theo";
+                link.HRef = string.Empty;
+                link.Attributes["class"] = "ws-nav__step is-disabled";
+                link.Attributes["aria-disabled"] = "true";
+                link.Attributes["role"] = "link";
+                link.Attributes["title"] = emptyLabel;
+                link.Attributes["aria-label"] = emptyLabel;
+                return;
+            }
+
+            string prefix = isPrevious ? "Bài trước: " : "Bài tiếp: ";
+            string label = prefix + target.Id.ToString(CultureInfo.InvariantCulture) + ". " + (target.Title ?? target.Slug);
+            link.HRef = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(target.Slug));
+            link.Attributes["class"] = "ws-nav__step";
+            link.Attributes.Remove("aria-disabled");
+            link.Attributes.Remove("role");
+            link.Attributes["title"] = label;
+            link.Attributes["aria-label"] = label;
         }
     }
 }
