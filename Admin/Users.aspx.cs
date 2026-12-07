@@ -29,11 +29,11 @@ namespace BRIK.Admin
         private const string DefaultTempLockDuration = "1440";
 
         private static readonly UserStatusDescriptor ActiveStatus =
-            new UserStatusDescriptor("Active", "badge-status--published", "check", "Hoạt động");
+            new UserStatusDescriptor("Active", "badge-status--published", "Hoạt động");
         private static readonly UserStatusDescriptor LockedStatus =
-            new UserStatusDescriptor("Locked", "badge-status--locked", "lock", "Đã khóa");
+            new UserStatusDescriptor("Locked", "badge-status--locked", "Đã khóa");
         private static readonly UserStatusDescriptor TempLockedStatus =
-            new UserStatusDescriptor("TempLocked", "badge-status--draft", "clock", "Tạm khóa");
+            new UserStatusDescriptor("TempLocked", "badge-status--draft", "Tạm khóa");
 
         private readonly IAdminUserQueries _queries;
         private readonly IAdminUserService _service;
@@ -101,6 +101,9 @@ namespace BRIK.Admin
                 ConfigureRoleButton(btnToggleRole, item, isSelf);
             }
 
+            HtmlButton btnLockActionsToggle = e.Item.FindControl("btnLockActionsToggle") as HtmlButton;
+            ConfigureLockActionsToggle(btnLockActionsToggle, item, isSelf);
+
             HtmlButton btnBeginTempLock = e.Item.FindControl("btnBeginTempLock") as HtmlButton;
             if (btnBeginTempLock != null)
             {
@@ -157,11 +160,6 @@ namespace BRIK.Admin
             return GetStatusDescriptor(item).CssClass;
         }
 
-        protected static string GetStatusIconName(AdminUserListItemDto item)
-        {
-            return GetStatusDescriptor(item).IconName;
-        }
-
         protected static string GetStatusLabel(AdminUserListItemDto item)
         {
             return GetStatusDescriptor(item).Label;
@@ -199,7 +197,7 @@ namespace BRIK.Admin
         {
             if (isSelf)
             {
-                DisableSelfActionButton(button, "Không thể tự thay đổi vai trò của chính mình");
+                DisableSelfActionButton(button, "adm-btn-chip disabled", "Không thể tự thay đổi vai trò của chính mình");
                 return;
             }
 
@@ -217,6 +215,33 @@ namespace BRIK.Admin
             }
         }
 
+        private static void ConfigureLockActionsToggle(HtmlButton button, AdminUserListItemDto item, bool isSelf)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            string userName = item.UserName ?? string.Empty;
+            button.Attributes["aria-controls"] = "usrLockMenu_" + item.Id.ToString(CultureInfo.InvariantCulture);
+
+            if (isSelf)
+            {
+                button.Disabled = true;
+                button.Attributes["class"] = "adm-btn-chip adm-action-dropdown__trigger disabled";
+                button.Attributes["aria-disabled"] = "true";
+                button.Attributes["aria-label"] = "Không thể tự khóa tài khoản của chính mình";
+                button.Attributes["title"] = "Không thể tự khóa tài khoản của chính mình";
+                return;
+            }
+
+            button.Disabled = false;
+            button.Attributes["class"] = "adm-btn-chip adm-action-dropdown__trigger";
+            button.Attributes.Remove("aria-disabled");
+            button.Attributes["aria-label"] = "Thao tác khóa cho " + userName;
+            button.Attributes["title"] = "Thao tác khóa";
+        }
+
         private static void ConfigureBeginTempLockButton(HtmlButton button, AdminUserListItemDto item, bool isSelf)
         {
             button.Visible = !item.IsLocked;
@@ -228,7 +253,7 @@ namespace BRIK.Admin
             if (isSelf)
             {
                 button.Disabled = true;
-                button.Attributes["class"] = "adm-btn-chip disabled";
+                button.Attributes["class"] = "adm-action-menu__item disabled";
                 button.Attributes["aria-disabled"] = "true";
                 button.Attributes["title"] = "Không thể tự tạm khóa tài khoản của chính mình";
                 button.Attributes.Remove("data-adm-templock-open");
@@ -238,7 +263,7 @@ namespace BRIK.Admin
             }
 
             button.Disabled = false;
-            button.Attributes["class"] = "adm-btn-chip";
+            button.Attributes["class"] = "adm-action-menu__item";
             button.Attributes.Remove("aria-disabled");
             button.Attributes["title"] = "Tạm khóa tài khoản theo thời hạn";
             button.Attributes["data-adm-templock-open"] = "true";
@@ -250,7 +275,7 @@ namespace BRIK.Admin
         {
             if (isSelf)
             {
-                DisableSelfActionButton(button, "Không thể tự khóa tài khoản của chính mình");
+                DisableSelfActionButton(button, "adm-action-menu__item disabled", "Không thể tự khóa tài khoản của chính mình");
                 return;
             }
 
@@ -268,10 +293,10 @@ namespace BRIK.Admin
             }
         }
 
-        private static void DisableSelfActionButton(LinkButton button, string tooltip)
+        private static void DisableSelfActionButton(LinkButton button, string disabledCssClass, string tooltip)
         {
             button.Enabled = false;
-            button.CssClass = "adm-btn-chip disabled";
+            button.CssClass = disabledCssClass;
             button.Attributes["aria-disabled"] = "true";
             button.Attributes.Remove("data-adm-confirm");
             button.ToolTip = tooltip;
@@ -461,17 +486,15 @@ namespace BRIK.Admin
 
         private sealed class UserStatusDescriptor
         {
-            public UserStatusDescriptor(string filterValue, string cssClass, string iconName, string label)
+            public UserStatusDescriptor(string filterValue, string cssClass, string label)
             {
                 FilterValue = filterValue;
                 CssClass = cssClass;
-                IconName = iconName;
                 Label = label;
             }
 
             public string FilterValue { get; private set; }
             public string CssClass { get; private set; }
-            public string IconName { get; private set; }
             public string Label { get; private set; }
         }
     }

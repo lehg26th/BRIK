@@ -942,6 +942,144 @@ a.adm-nav-link:not(.is-active):hover svg {
     font-weight: 600;
 }
 
+.adm-action-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.adm-actions-cell .adm-action-dropdown__trigger {
+    min-width: 30px;
+    height: 26px;
+    padding: 4px 7px;
+    justify-content: center;
+}
+
+.adm-actions-cell .adm-action-dropdown__trigger svg {
+    width: 14px;
+    height: 14px;
+}
+
+.adm-actions-cell .adm-action-dropdown.is-open .adm-action-dropdown__trigger {
+    background: rgba(100, 116, 139, 0.18);
+    color: var(--adm-text-primary);
+}
+
+.adm-action-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1080;
+    min-width: 168px;
+    max-width: calc(100vw - 16px);
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: var(--adm-bg-surface);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.adm-action-menu[hidden] {
+    display: none;
+}
+
+.adm-action-menu[data-placement="top"] {
+    transform: translateY(4px) scale(0.98);
+    transform-origin: bottom right;
+}
+
+.adm-action-menu.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+:root[data-theme="dark"] .adm-action-menu {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: #18181B;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.adm-action-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--adm-text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.adm-action-menu__item i,
+.adm-action-menu__item svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: var(--adm-text-muted);
+    transition: color 0.14s ease;
+}
+
+.adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):hover,
+.adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):focus-visible {
+    background: var(--adm-bg-chip);
+    color: var(--adm-text-primary);
+    outline: none;
+}
+
+:root[data-theme="dark"] .adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):hover,
+:root[data-theme="dark"] .adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):hover svg,
+.adm-action-menu__item:not(:disabled):not([aria-disabled="true"]):not(.disabled):focus-visible svg {
+    color: currentColor;
+}
+
+.adm-action-menu__item--danger {
+    color: var(--adm-rose-fg);
+}
+
+.adm-action-menu__item--danger i,
+.adm-action-menu__item--danger svg {
+    color: currentColor;
+}
+
+.adm-action-menu__item--danger:not(:disabled):not([aria-disabled="true"]):not(.disabled):hover,
+.adm-action-menu__item--danger:not(:disabled):not([aria-disabled="true"]):not(.disabled):focus-visible,
+:root[data-theme="dark"] .adm-action-menu__item--danger:not(:disabled):not([aria-disabled="true"]):not(.disabled):hover,
+:root[data-theme="dark"] .adm-action-menu__item--danger:not(:disabled):not([aria-disabled="true"]):not(.disabled):focus-visible {
+    background: var(--adm-rose-soft);
+    color: var(--adm-rose-fg-strong);
+}
+
+.adm-action-menu__item:disabled,
+.adm-action-menu__item[aria-disabled="true"],
+.adm-action-menu__item.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .adm-toolbar {
     display: flex;
     align-items: center;
@@ -2885,6 +3023,8 @@ a.adm-nav-link:not(.is-active):hover svg {
     .adm-templock-options label,
     .adm-templock-options label::before,
     .adm-btn-danger,
+    .adm-action-menu,
+    .adm-action-menu__item,
     .adm-stat-card,
     .adm-stat-card__link,
     .adm-stat-card__link i,
