@@ -10,7 +10,7 @@
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/codemirror.css") %>" />
-    <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/monokai.css") %>" />
+    <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/dracula.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/problem-detail.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/problem-discussion.css") %>" />
 </asp:Content>

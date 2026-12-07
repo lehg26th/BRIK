@@ -826,22 +826,22 @@ html:root .pd-editor-menu .brik-select__check {
     background-color: #1E1E1E;
 }
 
-.pd-editor .cm-s-monokai.CodeMirror {
-    background-color: #1E1E1E;
-    color: #F8F8F2;
+.pd-editor .cm-s-dracula.CodeMirror {
+    background-color: #1E1E1E !important;
+    color: #F8F8F2 !important;
 }
 
-.pd-editor .cm-s-monokai .CodeMirror-gutters {
-    background-color: #1E1E1E;
+.pd-editor .cm-s-dracula .CodeMirror-gutters {
+    background-color: #1E1E1E !important;
     border-right: 1px solid #2E2E32;
     padding-right: 6px;
 }
 
-.pd-editor .cm-s-monokai .CodeMirror-linenumber {
-    color: #71717A;
+.pd-editor .cm-s-dracula .CodeMirror-linenumber {
+    color: #6272A4;
 }
 
-.pd-editor .cm-s-monokai .CodeMirror-activeline-background {
+.pd-editor .cm-s-dracula .CodeMirror-activeline-background {
     background-color: rgba(255, 255, 255, 0.04);
 }
 

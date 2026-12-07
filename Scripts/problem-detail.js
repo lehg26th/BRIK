@@ -132,6 +132,9 @@
                     dispatchChange(selStatus);
                 }
                 filterDrawer();
+                if (window.BRIK && typeof window.BRIK.toast === 'function') {
+                    window.BRIK.toast('Đã làm mới danh sách bài tập.', 'success');
+                }
             });
         }
 
@@ -532,22 +535,22 @@
         }, true);
     }
 
-    function initMonokaiEditorTheme() {
+    function initEditorTheme() {
         var host = document.querySelector('[data-brik-editor]');
         if (!host || !host.brikEditor) return;
 
-        function applyMonokai() {
+        function applyTheme() {
             var cm = host.brikEditor;
-            if (cm && cm.getOption('theme') !== 'monokai') {
-                cm.setOption('theme', 'monokai');
+            if (cm && cm.getOption('theme') !== 'dracula') {
+                cm.setOption('theme', 'dracula');
             }
         }
 
-        applyMonokai();
+        applyTheme();
 
         if (typeof window.MutationObserver === 'function') {
             var observer = new window.MutationObserver(function () {
-                window.setTimeout(applyMonokai, 0);
+                window.setTimeout(applyTheme, 0);
             });
             observer.observe(document.documentElement, {
                 attributes: true,
@@ -579,7 +582,7 @@
         initRightTabs();
         initSplitResizers();
         initShortcuts();
-        initMonokaiEditorTheme();
+        initEditorTheme();
         window.setTimeout(refreshEditor, 60);
     }
 
