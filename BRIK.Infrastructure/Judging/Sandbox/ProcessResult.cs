@@ -10,7 +10,8 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             bool timedOut,
             bool outputTruncated,
             long peakMemoryBytes,
-            int elapsedMs)
+            int elapsedMs,
+            bool outputIncomplete = false)
         {
             ExitCode = exitCode;
             Stdout = stdout ?? string.Empty;
@@ -19,6 +20,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             OutputTruncated = outputTruncated;
             PeakMemoryBytes = peakMemoryBytes;
             ElapsedMs = elapsedMs;
+            OutputIncomplete = outputIncomplete;
         }
 
         public int ExitCode { get; private set; }
@@ -37,5 +39,11 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         public long PeakMemoryBytes { get; private set; }
 
         public int ElapsedMs { get; private set; }
+
+        /// <summary>
+        /// T17-M4: stdout/stderr did not reach EOF within the drain grace after the process ended; the texts
+        /// hold only what was read until then.
+        /// </summary>
+        public bool OutputIncomplete { get; private set; }
     }
 }

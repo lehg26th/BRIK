@@ -19,11 +19,30 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             | NativeMethods.JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
             | NativeMethods.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
 
+        /// <summary>
+        /// T17-M3: user code may not touch anything outside the job through USER/GDI: no handles of windows
+        /// outside the job, no clipboard, no SystemParametersInfo / display settings, no global atoms,
+        /// no desktop switching/creation, no ExitWindows. All flags verified with python, g++ (cc1plus, as, ld),
+        /// csc and main.exe in the Category=Judge tests.
+        /// </summary>
+        internal const uint UiRestrictions =
+            NativeMethods.JOB_OBJECT_UILIMIT_HANDLES
+            | NativeMethods.JOB_OBJECT_UILIMIT_READCLIPBOARD
+            | NativeMethods.JOB_OBJECT_UILIMIT_WRITECLIPBOARD
+            | NativeMethods.JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS
+            | NativeMethods.JOB_OBJECT_UILIMIT_DISPLAYSETTINGS
+            | NativeMethods.JOB_OBJECT_UILIMIT_GLOBALATOMS
+            | NativeMethods.JOB_OBJECT_UILIMIT_DESKTOP
+            | NativeMethods.JOB_OBJECT_UILIMIT_EXITWINDOWS;
+
         /// <summary>Exit code given to processes killed by <see cref="Terminate"/>.</summary>
         internal const uint TerminatedExitCode = 0xC0DE;
 
         private static readonly uint InfoSize =
             (uint)Marshal.SizeOf(typeof(NativeMethods.JOBOBJECT_EXTENDED_LIMIT_INFORMATION));
+
+        private static readonly uint UiInfoSize =
+            (uint)Marshal.SizeOf(typeof(NativeMethods.JOBOBJECT_BASIC_UI_RESTRICTIONS));
 
         private readonly SafeJobHandle _handle;
 
@@ -50,6 +69,15 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
             if (!NativeMethods.SetInformationJobObject(
                     _handle, NativeMethods.JobObjectExtendedLimitInformation, ref info, InfoSize))
+            {
+                var error = Marshal.GetLastWin32Error();
+                _handle.Dispose();
+                throw new Win32Exception(error);
+            }
+
+            var ui = new NativeMethods.JOBOBJECT_BASIC_UI_RESTRICTIONS { UIRestrictionsClass = UiRestrictions };
+            if (!NativeMethods.SetInformationJobObject(
+                    _handle, NativeMethods.JobObjectBasicUIRestrictions, ref ui, UiInfoSize))
             {
                 var error = Marshal.GetLastWin32Error();
                 _handle.Dispose();
