@@ -19,6 +19,7 @@ namespace BRIK.Infrastructure.Events
     /// (MakeGenericMethod) bridges the two; no 'dynamic' (would need Microsoft.CSharp) and no cache
     /// (a few events per request, so the reflection cost does not matter).
     /// </remarks>
+    
     internal sealed class DomainEventDispatcher : IDomainEventDispatcher
     {
         private static readonly MethodInfo DispatchOneDefinition =
