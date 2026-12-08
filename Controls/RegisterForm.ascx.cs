@@ -91,7 +91,8 @@ namespace BRIK.Controls
                 txtUserName.Text,
                 txtEmail.Text,
                 txtPassword.Text,
-                txtConfirmPassword.Text);
+                txtConfirmPassword.Text,
+                Request.UserHostAddress);
 
             Result<int> result = await _accounts.RegisterAsync(request, cancellationToken);
             if (result.IsFailure)

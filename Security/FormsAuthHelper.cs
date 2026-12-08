@@ -139,41 +139,19 @@ namespace BRIK.Security
             SetPrincipal(context, formsIdentity, state.UserId, state.Role.ToString());
         }
 
+        /// <summary>Same-origin redirect target or "~/"; rules live in <see cref="ReturnUrlPolicy"/>.</summary>
         public static string SafeReturnUrl(string returnUrl)
         {
-            if (string.IsNullOrWhiteSpace(returnUrl))
-            {
-                return "~/";
-            }
-
-            string trimmed = returnUrl.Trim();
-            if (trimmed.StartsWith("/", StringComparison.Ordinal)
-                && !trimmed.StartsWith("//", StringComparison.Ordinal)
-                && !trimmed.StartsWith("/\\", StringComparison.Ordinal))
-            {
-                return trimmed;
-            }
-
-            return "~/";
+            return ReturnUrlPolicy.ToSafeLocalUrl(returnUrl);
         }
 
         /// <summary>
-        /// True when <paramref name="returnUrl"/> resolves to a local path under /Admin.
+        /// True when <paramref name="returnUrl"/> resolves to a path under /Admin, even percent-encoded.
         /// Used by Login.aspx to avoid a redirect loop when an authenticated non-Admin is bounced from /Admin.
         /// </summary>
         public static bool IsAdminReturnUrl(string returnUrl)
         {
-            string safe = SafeReturnUrl(returnUrl);
-            if (!safe.StartsWith("/", StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            int queryOrHash = safe.IndexOfAny(new[] { '?', '#' });
-            string pathOnly = queryOrHash >= 0 ? safe.Substring(0, queryOrHash) : safe;
-
-            return pathOnly.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
-                || pathOnly.StartsWith("/Admin/", StringComparison.OrdinalIgnoreCase);
+            return ReturnUrlPolicy.IsAdminPath(returnUrl);
         }
 
         private static bool TryParseTicket(HttpContext context, out FormsIdentity formsIdentity, out int userId, out string role)
