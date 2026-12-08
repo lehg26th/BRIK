@@ -14,12 +14,12 @@
             </div>
             <h2
                 id="brikAuthModalTitle"
-                class="brik-auth-title"
+                class="brik-auth-title visually-hidden"
                 data-text-login="Đăng nhập"
                 data-text-register="Tạo tài khoản">Đăng nhập</h2>
             <p
                 id="brikAuthModalSub"
-                class="brik-auth-sub"
+                class="brik-auth-sub visually-hidden"
                 data-text-login="Tiếp tục luyện thuật toán và theo dõi bài nộp của bạn."
                 data-text-register="Đăng ký để nộp bài, theo dõi tiến độ và tham gia bảng xếp hạng.">Tiếp tục luyện thuật toán và theo dõi bài nộp của bạn.</p>
         </header>

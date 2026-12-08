@@ -13,7 +13,7 @@
     <div class="brik-auth-form">
         <div class="brik-auth-field">
             <label class="form-label" for="<%: txtUserName.ClientID %>">Tên đăng nhập</label>
-            <asp:TextBox ID="txtUserName" runat="server" CssClass="brik-auth-input" MaxLength="50" autocomplete="username" placeholder="vd: coder_01" />
+            <asp:TextBox ID="txtUserName" runat="server" CssClass="brik-auth-input" MaxLength="50" autocomplete="username" placeholder="Nhập tên đăng nhập" />
             <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="txtUserName" Display="None" ErrorMessage="Vui lòng nhập tên đăng nhập." />
             <asp:RegularExpressionValidator ID="revUserName" runat="server" ControlToValidate="txtUserName" Display="None" ErrorMessage="Tên đăng nhập chỉ gồm chữ cái, số, '_' hoặc '-'." />
         </div>

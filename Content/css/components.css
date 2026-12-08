@@ -360,6 +360,18 @@
     margin: 0 auto;
 }
 
+.brik-modal__header.brik-auth-header {
+    margin-bottom: 28px;
+}
+
+.brik-modal__header .brik-auth-logo {
+    margin: 10px 0 0;
+}
+
+.brik-modal__header .brik-auth-logo-img {
+    height: 38px;
+}
+
 .brik-auth-title {
     margin: 0 0 4px;
     font-size: 20px;

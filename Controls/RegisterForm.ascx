@@ -9,14 +9,14 @@
     <div class="brik-auth-form">
         <div class="brik-auth-field">
             <label class="form-label" for="<%: txtUserName.ClientID %>">Tên đăng nhập</label>
-            <asp:TextBox ID="txtUserName" runat="server" CssClass="brik-auth-input" MaxLength="50" autocomplete="username" placeholder="vd: coder_01" />
+            <asp:TextBox ID="txtUserName" runat="server" CssClass="brik-auth-input" MaxLength="50" autocomplete="username" placeholder="Chọn tên đăng nhập" />
             <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="txtUserName" Display="None" ErrorMessage="Vui lòng nhập tên đăng nhập." />
             <asp:RegularExpressionValidator ID="revUserName" runat="server" ControlToValidate="txtUserName" Display="None" ErrorMessage="Tên đăng nhập dài 3–50 ký tự, chỉ gồm chữ cái, số, '_' hoặc '-'." />
         </div>
 
         <div class="brik-auth-field">
             <label class="form-label" for="<%: txtEmail.ClientID %>">Email</label>
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="brik-auth-input" TextMode="Email" MaxLength="256" autocomplete="email" placeholder="name@example.com" />
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="brik-auth-input" TextMode="Email" MaxLength="256" autocomplete="email" placeholder="Nhập địa chỉ email" />
             <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" Display="None" ErrorMessage="Vui lòng nhập email." />
             <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail" Display="None" ErrorMessage="Địa chỉ email không hợp lệ." />
         </div>
