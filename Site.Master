@@ -120,8 +120,8 @@
             <asp:PlaceHolder ID="phLandingFooter" runat="server" Visible="false">
                 <footer class="app-footer">
                     <div class="app-footer__top">
-                        <div class="app-footer__grid">
-                            <div class="app-footer__col app-footer__col--brand">
+                        <div class="app-footer__grid" data-reveal-group>
+                            <div class="app-footer__col app-footer__col--brand" data-reveal="fade">
                                 <a href="~/" runat="server" class="app-footer__logo-link" aria-label="BRIK - Trang chủ">
                                     <img
                                         class="app-logo__img app-logo__img--light app-footer__logo"
@@ -141,7 +141,7 @@
                                     hỗ trợ viết và kiểm thử code C#, Python, C++ ngay trên trình duyệt.
                                 </p>
                             </div>
-                            <div class="app-footer__col">
+                            <div class="app-footer__col" data-reveal>
                                 <h2 class="app-footer__heading">Luyện tập</h2>
                                 <ul class="app-footer__list">
                                     <li><a href="~/Problems/" runat="server">Bài tập</a></li>
@@ -150,7 +150,7 @@
                                     <li><a href="~/Problems/?difficulty=Hard" runat="server">Hard (Nâng cao)</a></li>
                                 </ul>
                             </div>
-                            <div class="app-footer__col">
+                            <div class="app-footer__col" data-reveal>
                                 <h2 class="app-footer__heading">Khám phá</h2>
                                 <ul class="app-footer__list">
                                     <li><a href="~/Leaderboard.aspx" runat="server">Bảng xếp hạng</a></li>
@@ -160,7 +160,7 @@
                                     <li><a href="~/Sitemap.aspx" runat="server">Sitemap</a></li>
                                 </ul>
                             </div>
-                            <div class="app-footer__col">
+                            <div class="app-footer__col" data-reveal>
                                 <h2 class="app-footer__heading">Tài khoản</h2>
                                 <ul class="app-footer__list">
                                     <asp:PlaceHolder ID="phFooterGuest" runat="server">

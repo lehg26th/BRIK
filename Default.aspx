@@ -113,10 +113,10 @@
 
     <section class="stats" aria-labelledby="stats-title">
         <h2 id="stats-title" class="sr-only">Thống kê hệ thống</h2>
-        <dl class="stats__grid">
+        <dl class="stats__grid" data-reveal-group>
             <asp:Repeater ID="rptStats" runat="server" ItemType="BRIK.ViewModels.StatItem">
                 <ItemTemplate>
-                    <div class="stats__item">
+                    <div class="stats__item" data-reveal>
                         <dt class="stats__label"><%#: Item.Label %></dt>
                         <dd class="stats__value"><%#: Item.Value %></dd>
                         <dd class="stats__caption"><%#: Item.Caption %></dd>
@@ -128,18 +128,18 @@
 
     <section class="lp-section lp-section--muted" aria-labelledby="topics-title">
         <div class="lp-container">
-            <div class="section-header">
+            <div class="section-header" data-reveal="left">
                 <h2 id="topics-title" class="lp-h2">Chủ đề thuật toán trọng tâm</h2>
                 <a class="section-link" href="~/Problems/" runat="server">
                     <span>Tất cả bài tập</span>
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
                 </a>
             </div>
-            <div class="roadmap-grid">
-                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Array" runat="server">
+            <div class="roadmap-grid" data-reveal-group>
+                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Array" runat="server" data-reveal="left">
                     <div class="roadmap-card__head">
                         <span class="roadmap-card__num">01</span>
-                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="arrow-right" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
                     <h3 class="roadmap-card__title">Mảng và Hash Table</h3>
                     <p class="roadmap-card__desc">Tra cứu O(1), mảng tiền tố và kỹ thuật đếm tần suất làm nền tảng cho mọi bài phỏng vấn.</p>
@@ -149,10 +149,10 @@
                         <span class="roadmap-card__tag">Frequency</span>
                     </div>
                 </a>
-                <a class="roadmap-card" href="~/Problems/?tag=Two%20Pointers" runat="server">
+                <a class="roadmap-card" href="~/Problems/?tag=Two%20Pointers" runat="server" data-reveal="right">
                     <div class="roadmap-card__head">
                         <span class="roadmap-card__num">02</span>
-                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="arrow-right" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
                     <h3 class="roadmap-card__title">Hai con trỏ và Chuỗi</h3>
                     <p class="roadmap-card__desc">Duyệt hai đầu và cửa sổ trượt tối ưu O(N).</p>
@@ -161,10 +161,10 @@
                         <span class="roadmap-card__tag">String</span>
                     </div>
                 </a>
-                <a class="roadmap-card" href="~/Problems/?tag=Dynamic%20Programming" runat="server">
+                <a class="roadmap-card" href="~/Problems/?tag=Dynamic%20Programming" runat="server" data-reveal="left">
                     <div class="roadmap-card__head">
                         <span class="roadmap-card__num">03</span>
-                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="arrow-right" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
                     <h3 class="roadmap-card__title">Quy hoạch động</h3>
                     <p class="roadmap-card__desc">Chia bài toán con, bảng phương án và đệ quy có nhớ.</p>
@@ -173,10 +173,10 @@
                         <span class="roadmap-card__tag">Tabulation</span>
                     </div>
                 </a>
-                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Math" runat="server">
+                <a class="roadmap-card roadmap-card--wide" href="~/Problems/?tag=Math" runat="server" data-reveal="right">
                     <div class="roadmap-card__head">
                         <span class="roadmap-card__num">04</span>
-                        <i data-lucide="external-link" class="roadmap-card__arrow" aria-hidden="true"></i>
+                        <i data-lucide="arrow-right" class="roadmap-card__arrow" aria-hidden="true"></i>
                     </div>
                     <h3 class="roadmap-card__title">Toán học và Số học</h3>
                     <p class="roadmap-card__desc">Đồng dư, ước chung lớn nhất, số nguyên tố và các công thức tính nhanh.</p>
@@ -192,22 +192,22 @@
 
     <section class="lp-section lp-section--dark" aria-labelledby="tiers-title">
         <div class="lp-container">
-            <div class="section-header">
+            <div class="section-header" data-reveal="left">
                 <h2 id="tiers-title" class="lp-h2">Thử sức từ Easy đến Hard</h2>
                 <a class="section-link" href="~/Problems/" runat="server">
                     <span>Toàn bộ bài tập</span>
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
                 </a>
             </div>
-            <div class="tiers">
+            <div class="tiers" data-reveal-group>
                 <asp:Repeater ID="rptTiers" runat="server" ItemType="BRIK.ViewModels.TierItem" OnItemDataBound="rptTiers_ItemDataBound">
                     <ItemTemplate>
-                        <article class="tier tier--<%#: Item.CssKey %>">
+                        <article class="tier tier--<%#: Item.CssKey %>" data-reveal="scale">
                             <div class="tier__head">
                                 <h3 class="tier__name"><%#: Item.DifficultyLabel %></h3>
                                 <p class="tier__points"><b><%#: Item.Points %></b> điểm / bài</p>
                             </div>
-                            <p class="tier__summary"><%#: FormatNumber(Item.ProblemCount) %> bài · <%#: Item.Summary %></p>
+                            <p class="tier__summary"><span class="tier__count"><%#: FormatNumber(Item.ProblemCount) %> bài</span><span><%#: Item.Summary %></span></p>
                             <ul class="tier__list">
                                 <asp:Repeater ID="rptTierProblems" runat="server" ItemType="BRIK.Application.Problems.ProblemListItemDto">
                                     <ItemTemplate>
@@ -222,7 +222,7 @@
                             </ul>
                             <a class="tier__all" href="<%#: DifficultyUrl(Item.Difficulty) %>">
                                 <span>Xem bài <%#: Item.DifficultyLabel %></span>
-                                <i data-lucide="external-link" class="icon-arrow" aria-hidden="true"></i>
+                                <i data-lucide="arrow-right" class="icon-arrow" aria-hidden="true"></i>
                             </a>
                         </article>
                     </ItemTemplate>
@@ -232,10 +232,10 @@
     </section>
 
     <section class="cta lp-grid" aria-labelledby="cta-title">
-        <div class="lp-container">
-            <h2 id="cta-title" class="cta__title">Bắt đầu giải bài toán đầu tiên</h2>
-            <p class="cta__lead">Không cần cài đặt trình biên dịch hay cấu hình máy. Chọn một bài toán và nộp lời giải đầu tiên chỉ trong vài phút.</p>
-            <div class="cta__actions">
+        <div class="lp-container" data-reveal-group>
+            <h2 id="cta-title" class="cta__title" data-reveal="scale">Bắt đầu giải bài toán đầu tiên</h2>
+            <p class="cta__lead" data-reveal>Không cần cài đặt trình biên dịch hay cấu hình máy. Chọn một bài toán và nộp lời giải đầu tiên chỉ trong vài phút.</p>
+            <div class="cta__actions" data-reveal="fade">
                 <a class="lp-btn lp-btn--accent" href="~/Problems/" runat="server">
                     Xem danh sách bài
                     <i data-lucide="arrow-up-right" class="icon-arrow" aria-hidden="true"></i>
