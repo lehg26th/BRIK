@@ -17,7 +17,7 @@ Phương pháp: đọc code + `security-scan.ps1 -SkipPackages`; kết quả Pla
 ### [Medium] M1 — Rate limit IP có TOCTOU
 `AccountService.LoginAsync` gọi `IsLimited` ở đầu hàm, còn `RecordAttempt` chỉ chạy sau PBKDF2 `Verify` và truy vấn DB. Khi một IP gửi song song hàng trăm request, tất cả đều qua bước kiểm tra lúc bộ đếm còn 0, nên giới hạn 20 lần bị vượt.
 Lockout theo tài khoản cũng không chặn được, vì `User` không có `RowVersion`: các request song song cùng đọc `FailedLoginCount = N` rồi cùng ghi `N + 1` (lost update).
-**Đề xuất:** dùng `TryAcquire` atomic (kiểm tra và đếm trong một khóa) trước bước Verify. Đăng nhập thành công gọi `Release` để hoàn lại đúng lượt của chính nó. Lockout cần `RowVersion` hoặc `UPDATE ... SET FailedLoginCount = FailedLoginCount + 1`. Việc này phải thêm migration, để làm sau.
+**Đề xuất:** dùng `TryAcquire` atomic (kiểm tra và đếm trong một khóa) trước bước Verify. Đăng nhập thành công gọi `Release` để hoàn lại đúng lượt của chính nó. Lockout cần `RowVersion` hoặc `UPDATE ... SET FailedLoginCount = FailedLoginCount + 1`. Việc này phải thêm migration, để làm sau. 
 
 ### [Medium] M2 — Prune của `MemoryRateLimiter` quét toàn bộ trên mỗi request
 Khi có hơn 4096 bucket còn hạn, mỗi request phải duyệt O(n), nên kẻ tấn công nắm nhiều IP có thể gây DoS CPU.
