@@ -24,6 +24,8 @@ namespace BRIK.Account
         protected global::System.Web.UI.WebControls.Literal litCppCount;
         protected global::System.Web.UI.WebControls.Literal litPythonCount;
         protected global::System.Web.UI.WebControls.Literal litCSharpCount;
+        protected global::System.Web.UI.WebControls.Repeater rptSkills;
+        protected global::System.Web.UI.WebControls.PlaceHolder phNoSkills;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabOverview;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabSubmissions;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkTabSettings;

@@ -412,6 +412,60 @@
     background: rgba(255, 255, 255, 0.02);
 }
 
+.profile-skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-skill-list > li {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.profile-skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text-muted);
+    background: var(--color-neutral-100);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-skill-chip:hover {
+    color: var(--color-text-primary);
+    background: var(--color-neutral-200);
+    text-decoration: none;
+}
+
+.profile-skill-chip:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.profile-skill-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.profile-skill-count {
+    font-weight: 600;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
 /* --- Right Main Content -------------------------------------------------- */
 
 .profile-main-content {

@@ -106,7 +106,6 @@
                             </td>
                             <td>
                                 <span class="badge-status <%#: GetStatusCssClass(Item) %>" title="<%#: GetStatusTooltip(Item) %>">
-                                    <i data-lucide="<%#: GetStatusIconName(Item) %>" aria-hidden="true"></i>
                                     <span><%#: GetStatusLabel(Item) %></span>
                                 </span>
                             </td>
@@ -128,36 +127,57 @@
                                         <i data-lucide="<%#: Item.Role == Role.Admin ? "user-minus" : "user-plus" %>" aria-hidden="true"></i>
                                         <span><%#: Item.Role == Role.Admin ? "Hạ User" : "Nâng Admin" %></span>
                                     </asp:LinkButton>
-                                    <button
-                                        type="button"
-                                        id="btnBeginTempLock"
-                                        runat="server"
-                                        class="adm-btn-chip">
-                                        <i data-lucide="clock" aria-hidden="true"></i>
-                                        <span>Tạm khóa</span>
-                                    </button>
-                                    <asp:LinkButton
-                                        ID="btnToggleLock"
-                                        runat="server"
-                                        CausesValidation="false"
-                                        CommandName='<%#: Item.IsLocked ? "UnlockUser" : "LockUser" %>'
-                                        CommandArgument='<%#: Item.Id %>'
-                                        CssClass='<%#: Item.IsLocked ? "adm-btn-chip" : "adm-btn-chip adm-btn-chip--danger" %>'>
-                                        <i data-lucide="<%#: Item.IsLocked ? "unlock" : "lock" %>" aria-hidden="true"></i>
-                                        <span><%#: Item.IsLocked ? "Mở khóa" : "Khóa" %></span>
-                                    </asp:LinkButton>
-                                    <asp:LinkButton
-                                        ID="btnClearTempLock"
-                                        runat="server"
-                                        Visible="false"
-                                        CausesValidation="false"
-                                        CommandName="UnlockUser"
-                                        CommandArgument='<%#: Item.Id %>'
-                                        CssClass="adm-btn-chip"
-                                        ToolTip="Gỡ khóa tạm thời do đăng nhập sai">
-                                        <i data-lucide="unlock" aria-hidden="true"></i>
-                                        <span>Gỡ tạm khóa</span>
-                                    </asp:LinkButton>
+                                    <div class="adm-action-dropdown">
+                                        <button
+                                            type="button"
+                                            id="btnLockActionsToggle"
+                                            runat="server"
+                                            class="adm-btn-chip adm-action-dropdown__trigger"
+                                            aria-haspopup="menu"
+                                            aria-expanded="false">
+                                            <i data-lucide="ellipsis" aria-hidden="true"></i>
+                                        </button>
+                                        <div
+                                            class="adm-action-menu"
+                                            id='<%#: "usrLockMenu_" + Item.Id %>'
+                                            role="menu"
+                                            aria-label='<%#: "Thao tác khóa cho " + Item.UserName %>'
+                                            hidden>
+                                            <button
+                                                type="button"
+                                                id="btnBeginTempLock"
+                                                runat="server"
+                                                role="menuitem"
+                                                class="adm-action-menu__item">
+                                                <i data-lucide="clock" aria-hidden="true"></i>
+                                                <span>Tạm khóa</span>
+                                            </button>
+                                            <asp:LinkButton
+                                                ID="btnClearTempLock"
+                                                runat="server"
+                                                Visible="false"
+                                                CausesValidation="false"
+                                                CommandName="UnlockUser"
+                                                CommandArgument='<%#: Item.Id %>'
+                                                CssClass="adm-action-menu__item"
+                                                ToolTip="Gỡ khóa tạm thời do đăng nhập sai"
+                                                role="menuitem">
+                                                <i data-lucide="unlock" aria-hidden="true"></i>
+                                                <span>Gỡ tạm khóa</span>
+                                            </asp:LinkButton>
+                                            <asp:LinkButton
+                                                ID="btnToggleLock"
+                                                runat="server"
+                                                CausesValidation="false"
+                                                CommandName='<%#: Item.IsLocked ? "UnlockUser" : "LockUser" %>'
+                                                CommandArgument='<%#: Item.Id %>'
+                                                CssClass='<%#: Item.IsLocked ? "adm-action-menu__item" : "adm-action-menu__item adm-action-menu__item--danger" %>'
+                                                role="menuitem">
+                                                <i data-lucide="<%#: Item.IsLocked ? "unlock" : "lock" %>" aria-hidden="true"></i>
+                                                <span><%#: Item.IsLocked ? "Mở khóa" : "Khóa" %></span>
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                         </tr>

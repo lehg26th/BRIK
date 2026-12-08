@@ -117,9 +117,30 @@
 
                 <div class="profile-sidebar-divider"></div>
 
-                <div class="profile-skills-box" data-slot="t37-skills">
+                <div class="profile-skills-box">
                     <div class="profile-sidebar-subtitle">Kỹ năng thuật toán</div>
-                    <p class="profile-t37-hint">Giải bài toán đầu tiên để mở khóa kỹ năng.</p>
+                    <asp:Repeater ID="rptSkills" runat="server" Visible="false"
+                        ItemType="BRIK.Application.Accounts.ProfileSkillDto">
+                        <HeaderTemplate>
+                            <ul class="profile-skill-list">
+                        </HeaderTemplate>
+                        <ItemTemplate>
+                            <li>
+                                <a href="<%#: ResolveUrl("~/Problems/?tag=" + Uri.EscapeDataString(Item.TagName ?? string.Empty)) %>"
+                                   class="profile-skill-chip"
+                                   title="<%#: "Xem bài tập chủ đề " + (Item.TagName ?? string.Empty) %>">
+                                    <span class="profile-skill-name"><%#: Item.TagName %></span>
+                                    <span class="profile-skill-count">x<%#: Item.SolvedCount.ToString("N0", CultureInfo.CurrentCulture) %></span>
+                                </a>
+                            </li>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            </ul>
+                        </FooterTemplate>
+                    </asp:Repeater>
+                    <asp:PlaceHolder ID="phNoSkills" runat="server">
+                        <p class="profile-t37-hint">Giải bài toán đầu tiên để mở khóa kỹ năng.</p>
+                    </asp:PlaceHolder>
                 </div>
             </aside>
 
@@ -264,7 +285,6 @@
                                             </a>
                                             <div class="pf-recent-meta">
                                                 <span class="sub-lang-pill"><%#: SubmissionDisplay.FormatLanguage(Item.Language) %></span>
-                                                <span class="sub-kind-pill <%#: Item.Kind == SubmissionKind.Submit ? "sub-kind-pill--submit" : string.Empty %>"><%#: SubmissionDisplay.FormatKind(Item.Kind) %></span>
                                                 <span class="sub-runtime-val <%#: Item.RuntimeMs.HasValue ? string.Empty : "d-none" %>"><%#: SubmissionDisplay.FormatRuntime(Item.RuntimeMs) %></span>
                                                 <span class="sub-date-val"><%#: SubmissionDisplay.FormatTimestamp(Item.CreatedAt) %></span>
                                             </div>
@@ -303,7 +323,7 @@
                         runat="server"
                         DetailFrom="profile"
                         HeaderTitle="Lịch sử nộp bài"
-                        HeaderSubtitle="Theo dõi các lần nộp và chạy thử code gần đây của bạn."
+                        HeaderSubtitle="Theo dõi các lần nộp bài gần đây của bạn."
                         EmptyDescription="Bạn chưa nộp lời giải nào cho các bài tập. Hãy thử sức ngay với kho bài toán của BRIK!"
                         OnRefreshRequested="ucSubmissionHistory_RefreshRequested" />
                 </div>

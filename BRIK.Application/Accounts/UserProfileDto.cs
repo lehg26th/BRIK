@@ -10,6 +10,14 @@ namespace BRIK.Application.Accounts
     /// </summary>
     public sealed class UserProfileDto
     {
+        /// <summary>Maximum number of algorithm skills (tags) shown on the profile.</summary>
+        public const int MaxSkillCount = 8;
+
+        public UserProfileDto()
+        {
+            Skills = Array.Empty<ProfileSkillDto>();
+        }
+
         public int UserId { get; set; }
 
         public string UserName { get; set; }
@@ -55,6 +63,12 @@ namespace BRIK.Application.Accounts
         public int OtherFailedSubmissions { get; set; }
 
         public int BestStreakDays { get; set; }
+
+        /// <summary>
+        /// Top tags of distinct problems solved via Accepted Submit, ordered by solved count desc then tag name asc,
+        /// capped at <see cref="MaxSkillCount"/>. Never null.
+        /// </summary>
+        public IReadOnlyList<ProfileSkillDto> Skills { get; set; }
 
         public double AcceptanceRatePercent
         {

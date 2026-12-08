@@ -193,6 +193,99 @@
         update();
     }
 
+    function initInfoTocScrollSpy() {
+        var tocs = document.querySelectorAll('.info-toc');
+        if (!tocs.length) {
+            return;
+        }
+
+        var entries = [];
+        Array.prototype.forEach.call(tocs, function (toc) {
+            var links = toc.querySelectorAll('.info-toc__link[href^="#"]');
+            var items = [];
+            Array.prototype.forEach.call(links, function (link) {
+                var hash = link.getAttribute('href');
+                if (!hash || hash.length < 2) {
+                    return;
+                }
+                var section = document.getElementById(hash.slice(1));
+                if (section) {
+                    items.push({ link: link, section: section, id: section.id });
+                }
+            });
+            if (items.length) {
+                entries.push({ toc: toc, items: items, activeId: null });
+            }
+        });
+
+        if (!entries.length) {
+            return;
+        }
+
+        function setActive(entry, nextId) {
+            if (entry.activeId === nextId) {
+                return;
+            }
+            entry.activeId = nextId;
+            var activeLink = null;
+            entry.items.forEach(function (item) {
+                var isMatch = item.id === nextId;
+                item.link.classList.toggle('is-active', isMatch);
+                if (isMatch) {
+                    item.link.setAttribute('aria-current', 'location');
+                    activeLink = item.link;
+                } else {
+                    item.link.removeAttribute('aria-current');
+                }
+            });
+
+            if (activeLink && entry.toc.scrollHeight > entry.toc.clientHeight) {
+                var tocRect = entry.toc.getBoundingClientRect();
+                var linkRect = activeLink.getBoundingClientRect();
+                if (linkRect.top < tocRect.top + 8) {
+                    entry.toc.scrollTop -= (tocRect.top + 8) - linkRect.top;
+                } else if (linkRect.bottom > tocRect.bottom - 8) {
+                    entry.toc.scrollTop += linkRect.bottom - (tocRect.bottom - 8);
+                }
+            }
+        }
+
+        function update() {
+            var docEl = document.documentElement;
+            var viewportH = window.innerHeight || docEl.clientHeight || 0;
+            var scrollY = currentScrollY();
+            var docHeight = Math.max(docEl.scrollHeight, document.body ? document.body.scrollHeight : 0);
+            var atBottom = scrollY > 0 && (scrollY + viewportH >= docHeight - 2);
+            var triggerLine = Math.min(130, Math.max(96, viewportH * 0.2));
+
+            entries.forEach(function (entry) {
+                var items = entry.items;
+                var nextId = items[0].id;
+
+                if (atBottom && items[items.length - 1].section.getBoundingClientRect().top < viewportH) {
+                    nextId = items[items.length - 1].id;
+                } else if (scrollY > 4) {
+                    for (var i = 0; i < items.length; i++) {
+                        if (items[i].section.getBoundingClientRect().top <= triggerLine) {
+                            nextId = items[i].id;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+
+                setActive(entry, nextId);
+            });
+        }
+
+        onScrollFrame(update);
+        window.addEventListener('resize', update, { passive: true });
+        window.addEventListener('hashchange', function () {
+            window.requestAnimationFrame(update);
+        });
+        update();
+    }
+
     function initAutoHideAlerts() {
         var elements = document.querySelectorAll('[data-autohide-ms]');
         if (!elements.length) {
@@ -1865,6 +1958,7 @@
     onReady(initTheme);
     onReady(initSmartHeader);
     onReady(initBackToTop);
+    onReady(initInfoTocScrollSpy);
     onReady(initAutoHideAlerts);
     onReady(initValidationHighlight);
     onReady(initValidationSummaryIcons);

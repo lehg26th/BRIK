@@ -112,21 +112,6 @@ namespace BRIK.Admin
             }
         }
 
-        protected static string GetStatusIconName(ProblemStatus status)
-        {
-            switch (status)
-            {
-                case ProblemStatus.Published:
-                    return "check";
-                case ProblemStatus.Draft:
-                    return "file-text";
-                case ProblemStatus.Archived:
-                    return "archive";
-                default:
-                    return "file-text";
-            }
-        }
-
         protected static string GetStatusLabel(ProblemStatus status)
         {
             switch (status)

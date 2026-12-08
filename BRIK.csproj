@@ -202,6 +202,11 @@
     <Content Include="Default.aspx" />
     <Content Include="Leaderboard.aspx" />
     <Content Include="Content\css\leaderboard.css" />
+    <Content Include="Sitemap.aspx" />
+    <Content Include="Terms.aspx" />
+    <Content Include="Privacy.aspx" />
+    <Content Include="Help.aspx" />
+    <Content Include="Content\css\info-pages.css" />
     <Content Include="Controls\StreakBadge.ascx" />
     <Content Include="Controls\UserMenu.ascx" />
     <Content Include="Content\css\tokens.css" />
@@ -445,6 +450,34 @@
     </Compile>
     <Compile Include="Leaderboard.aspx.designer.cs">
       <DependentUpon>Leaderboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Sitemap.aspx.cs">
+      <DependentUpon>Sitemap.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Sitemap.aspx.designer.cs">
+      <DependentUpon>Sitemap.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Terms.aspx.cs">
+      <DependentUpon>Terms.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Terms.aspx.designer.cs">
+      <DependentUpon>Terms.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Privacy.aspx.cs">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Privacy.aspx.designer.cs">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Help.aspx.cs">
+      <DependentUpon>Help.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Help.aspx.designer.cs">
+      <DependentUpon>Help.aspx</DependentUpon>
     </Compile>
     <Compile Include="Controls\StreakBadge.ascx.cs">
       <DependentUpon>StreakBadge.ascx</DependentUpon>

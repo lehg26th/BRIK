@@ -100,8 +100,8 @@ namespace BRIK.Controls
             if (!view.CanComment)
             {
                 litReadOnlyNotice.Text = view.IsAuthenticated
-                    ? "Chỉ người dùng đã đạt kết quả Accepted (AC) đối với bài tập này mới được phép viết bình luận và trả lời (BR-14). Bạn vẫn có thể xem toàn bộ thảo luận bên dưới."
-                    : "Vui lòng đăng nhập và đạt kết quả Accepted (AC) cho bài tập này để viết bình luận hoặc trả lời.";
+                    ? "Giải đúng (Accepted) bài này để mở khóa bình luận và trả lời. Bạn vẫn xem được toàn bộ thảo luận bên dưới."
+                    : "Đăng nhập và giải đúng (Accepted) bài này để tham gia bình luận.";
             }
 
             phNoComments.Visible = view.Thread.RootComments.Count == 0;

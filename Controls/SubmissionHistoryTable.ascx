@@ -37,11 +37,6 @@
                     <option value="Cpp">C++</option>
                     <option value="Python">Python</option>
                 </select>
-                <select class="pl-select" data-subs-kind aria-label="Lọc theo loại nộp">
-                    <option value="">Tất cả loại</option>
-                    <option value="Submit">Nộp bài</option>
-                    <option value="Run">Chạy thử</option>
-                </select>
                 <button id="btnRefresh" type="button" runat="server" causesvalidation="false" onserverclick="BtnRefresh_Click"
                     class="sub-filter-reset" data-subs-refresh="true" title="Làm mới lịch sử và bộ lọc" aria-label="Làm mới lịch sử và bộ lọc">
                     <i data-lucide="rotate-cw" aria-hidden="true"></i>
@@ -55,8 +50,7 @@
                     <tr>
                         <th class="col-id">Mã</th>
                         <th>Bài tập</th>
-                        <th>Loại</th>
-                        <th>Ngôn ngữ</th>
+                        <th class="col-lang">Ngôn ngữ</th>
                         <th>Kết quả</th>
                         <th class="col-metric">Test cases</th>
                         <th class="col-metric">Thời gian</th>
@@ -72,8 +66,7 @@
                                 data-subs-row
                                 data-title="<%#: (Item.ProblemTitle ?? string.Empty).ToLowerInvariant() %>"
                                 data-verdict="<%#: SubmissionDisplay.GetVerdictState(Item.Status, Item.Verdict) %>"
-                                data-lang="<%#: Item.Language %>"
-                                data-kind="<%#: Item.Kind %>">
+                                data-lang="<%#: Item.Language %>">
                                 <td class="col-id">#<%#: Item.Id.ToString(CultureInfo.InvariantCulture) %></td>
                                 <td>
                                     <a href="<%#: ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(Item.ProblemSlug ?? string.Empty)) %>"
@@ -81,12 +74,7 @@
                                         <%#: Item.ProblemTitle %>
                                     </a>
                                 </td>
-                                <td>
-                                    <span class="sub-kind-pill <%#: Item.Kind == SubmissionKind.Submit ? "sub-kind-pill--submit" : string.Empty %>">
-                                        <%#: SubmissionDisplay.FormatKind(Item.Kind) %>
-                                    </span>
-                                </td>
-                                <td>
+                                <td class="col-lang">
                                     <span class="sub-lang-pill"><%#: SubmissionDisplay.FormatLanguage(Item.Language) %></span>
                                 </td>
                                 <td>

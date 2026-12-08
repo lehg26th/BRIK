@@ -133,6 +133,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 from s in _db.Submissions.AsNoTracking()
                 join p in _db.Problems.AsNoTracking() on s.ProblemId equals p.Id
                 where s.UserId == userId
+                    && s.Kind == SubmissionKind.Submit
                 orderby s.CreatedAt descending, s.Id descending
                 select new
                 {

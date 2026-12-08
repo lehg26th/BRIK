@@ -110,7 +110,6 @@
                             </td>
                             <td>
                                 <span class="badge-status <%#: GetStatusCssClass(Item.Status) %>">
-                                    <i data-lucide="<%#: GetStatusIconName(Item.Status) %>" aria-hidden="true"></i>
                                     <span><%#: GetStatusLabel(Item.Status) %></span>
                                 </span>
                             </td>

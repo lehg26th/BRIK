@@ -386,6 +386,27 @@
         } else {
             activateCase(0);
         }
+
+        if (hasResultBanner) {
+            announceResult(panelPane.querySelector('.pd-result-box'));
+        }
+    }
+
+    function announceResult(box) {
+        if (!box || !window.BRIK || typeof window.BRIK.toast !== 'function') return;
+        var msg = box.querySelector('.pd-result-box__msg');
+        var text = (msg ? msg.textContent : box.textContent).replace(/\s+/g, ' ').trim();
+        if (!text) return;
+
+        var link = box.querySelector('a[href]');
+        var key = link ? link.getAttribute('href') : text;
+        try {
+            if (window.sessionStorage.getItem('brik-pd-last-toast') === key) return;
+            window.sessionStorage.setItem('brik-pd-last-toast', key);
+        } catch (e) {
+        }
+
+        window.BRIK.toast(text, box.classList.contains('pd-result-box--error') ? 'error' : 'success');
     }
 
     function initSplitResizers() {

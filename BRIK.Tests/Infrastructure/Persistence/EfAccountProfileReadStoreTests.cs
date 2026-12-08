@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using BRIK.Application.Abstractions;
@@ -7,6 +9,7 @@ using BRIK.Domain.Entities;
 using BRIK.Domain.Enums;
 using BRIK.Domain.ValueObjects;
 using BRIK.Infrastructure;
+using BRIK.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -309,6 +312,258 @@ namespace BRIK.Tests.Infrastructure.Persistence
                     Assert.False(afterExpiry.IsLocked);
                 }
             }
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_CountsEachProblemOncePerTagDespiteRepeatedAccepts()
+        {
+            string p = DatabaseFixture.Unique("sk1-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                Tag tag = SaveTag(db, p + "-dp");
+                db.SaveChanges();
+                Problem problem = SaveProblem(db, ProblemStatus.Published, tag);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            ProfileSkillDto skill = Assert.Single(profile.Skills);
+            Assert.Equal(p + "-dp", skill.TagName);
+            Assert.Equal(1, skill.SolvedCount);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_IgnoresRunDraftWrongAnswerAndPendingSubmissions()
+        {
+            string p = DatabaseFixture.Unique("sk2-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                Tag tag = SaveTag(db, p + "-x");
+                db.SaveChanges();
+                Problem runOnly = SaveProblem(db, ProblemStatus.Published, tag);
+                Problem draft = SaveProblem(db, ProblemStatus.Draft, tag);
+                Problem wrong = SaveProblem(db, ProblemStatus.Published, tag);
+                Problem pending = SaveProblem(db, ProblemStatus.Published, tag);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, runOnly.Id, SubmissionKind.Run, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, draft.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, wrong.Id, SubmissionKind.Submit, Verdict.WrongAnswer));
+                db.Submissions.Add(Submission.Create(userId, pending.Id, Language.Python, SubmissionKind.Submit, "code", Now));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            Assert.NotNull(profile.Skills);
+            Assert.Empty(profile.Skills);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_CountsArchivedProblems()
+        {
+            string p = DatabaseFixture.Unique("sk3-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                Tag tag = SaveTag(db, p + "-arch");
+                db.SaveChanges();
+                Problem archived = SaveProblem(db, ProblemStatus.Archived, tag);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, archived.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            ProfileSkillDto skill = Assert.Single(profile.Skills);
+            Assert.Equal(p + "-arch", skill.TagName);
+            Assert.Equal(1, skill.SolvedCount);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_ProblemWithMultipleTagsCountsOnceForEachTag()
+        {
+            string p = DatabaseFixture.Unique("sk4-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                Tag a = SaveTag(db, p + "-a");
+                Tag b = SaveTag(db, p + "-b");
+                Tag c = SaveTag(db, p + "-c");
+                db.SaveChanges();
+                Problem problem = SaveProblem(db, ProblemStatus.Published, a, b, c);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, problem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            Assert.Equal(3, profile.Skills.Count);
+            Assert.All(profile.Skills, s => Assert.Equal(1, s.SolvedCount));
+            Assert.Equal(new[] { p + "-a", p + "-b", p + "-c" }, profile.Skills.Select(s => s.TagName).ToArray());
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_OrdersBySolvedCountDescendingThenTagNameAscending()
+        {
+            string p = DatabaseFixture.Unique("sk5-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                Tag alpha = SaveTag(db, p + "-alpha");
+                Tag beta = SaveTag(db, p + "-beta");
+                Tag gamma = SaveTag(db, p + "-gamma");
+                Tag delta = SaveTag(db, p + "-delta");
+                db.SaveChanges();
+                // gamma: 3, beta: 2, delta: 2, alpha: 1
+                Problem p1 = SaveProblem(db, ProblemStatus.Published, gamma, beta, delta, alpha);
+                Problem p2 = SaveProblem(db, ProblemStatus.Published, gamma, beta, delta);
+                Problem p3 = SaveProblem(db, ProblemStatus.Published, gamma);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, p1.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, p2.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, p3.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            Assert.Equal(
+                new[] { p + "-gamma", p + "-beta", p + "-delta", p + "-alpha" },
+                profile.Skills.Select(s => s.TagName).ToArray());
+            Assert.Equal(new[] { 3, 2, 2, 1 }, profile.Skills.Select(s => s.SolvedCount).ToArray());
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_ReturnsOnlyTopEightByOrdering()
+        {
+            string p = DatabaseFixture.Unique("sk6-");
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                var tags = new List<Tag>();
+                for (int i = 1; i <= 10; i++)
+                {
+                    tags.Add(SaveTag(db, p + "-t" + i.ToString("00")));
+                }
+
+                db.SaveChanges();
+                // One problem carrying all 10 tags (each count 1), plus one extra problem boosting t10 to 2.
+                Problem all = SaveProblem(db, ProblemStatus.Published, tags.ToArray());
+                Problem extra = SaveProblem(db, ProblemStatus.Published, tags[9]);
+                userId = user.Id;
+                db.Submissions.Add(CompletedSubmission(userId, all.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(userId, extra.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            Assert.Equal(UserProfileDto.MaxSkillCount, profile.Skills.Count);
+            // t10 (count 2) first, then t01..t07 (count 1, name ascending); t08, t09 cut off.
+            string[] expected = new[] { "t10", "t01", "t02", "t03", "t04", "t05", "t06", "t07" }
+                .Select(n => p + "-" + n).ToArray();
+            Assert.Equal(expected, profile.Skills.Select(s => s.TagName).ToArray());
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_IsEmptyNotNullWhenUserHasNoAcceptedSubmit()
+        {
+            int userId;
+            using (var db = _fx.CreateContext())
+            {
+                User user = DatabaseFixture.NewUser();
+                db.Users.Add(user);
+                db.SaveChanges();
+                userId = user.Id;
+            }
+
+            UserProfileDto profile = await GetProfile(userId);
+
+            Assert.NotNull(profile);
+            Assert.NotNull(profile.Skills);
+            Assert.Empty(profile.Skills);
+        }
+
+        [Fact]
+        public async Task GetProfileAsync_Skills_DoesNotIncludeOtherUsersAcceptedProblems()
+        {
+            string p = DatabaseFixture.Unique("sk8-");
+            int ownerId;
+            int otherId;
+            using (var db = _fx.CreateContext())
+            {
+                User owner = DatabaseFixture.NewUser();
+                User other = DatabaseFixture.NewUser();
+                db.Users.Add(owner);
+                db.Users.Add(other);
+                Tag mine = SaveTag(db, p + "-mine");
+                Tag theirs = SaveTag(db, p + "-theirs");
+                db.SaveChanges();
+                Problem ownerProblem = SaveProblem(db, ProblemStatus.Published, mine);
+                Problem otherProblem = SaveProblem(db, ProblemStatus.Published, theirs, mine);
+                ownerId = owner.Id;
+                otherId = other.Id;
+                db.Submissions.Add(CompletedSubmission(ownerId, ownerProblem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.Submissions.Add(CompletedSubmission(otherId, otherProblem.Id, SubmissionKind.Submit, Verdict.Accepted));
+                db.SaveChanges();
+            }
+
+            UserProfileDto ownerProfile = await GetProfile(ownerId);
+            UserProfileDto otherProfile = await GetProfile(otherId);
+
+            ProfileSkillDto only = Assert.Single(ownerProfile.Skills);
+            Assert.Equal(p + "-mine", only.TagName);
+            Assert.Equal(1, only.SolvedCount);
+            Assert.Equal(2, otherProfile.Skills.Count);
+        }
+
+        private async Task<UserProfileDto> GetProfile(int userId)
+        {
+            var services = new ServiceCollection();
+            services.AddInfrastructure(_fx.Database.ConnectionString);
+            using (var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true }))
+            using (var scope = provider.CreateScope())
+            {
+                var store = scope.ServiceProvider.GetRequiredService<IAccountProfileReadStore>();
+                return await store.GetProfileAsync(userId, CancellationToken.None);
+            }
+        }
+
+        private static Tag SaveTag(AppDbContext db, string name)
+        {
+            Tag tag = Tag.Create(name, Now);
+            db.Tags.Add(tag);
+            return tag;
+        }
+
+        private static Problem SaveProblem(AppDbContext db, ProblemStatus status, params Tag[] tags)
+        {
+            Problem problem = CreateProblem("Skill Prob", DatabaseFixture.Unique("skp-"), Difficulty.Easy, status);
+            problem.SetTags(tags);
+            db.Problems.Add(problem);
+            db.SaveChanges();
+            return problem;
         }
 
         private sealed class StubClock : IClock
