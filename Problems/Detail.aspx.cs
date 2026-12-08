@@ -25,7 +25,8 @@ namespace BRIK.Problems
     /// </summary>
     public partial class Detail : Page
     {
-        private const string PickStatusMessage = "Đã tạo submission #{0} ở trạng thái Pending.";
+        private const string RunQueuedMessage = "Đang chạy thử #{0} trên test mẫu.";
+        private const string SubmitQueuedMessage = "Đã nộp bài #{0}, đang chấm trên toàn bộ test.";
 
         private readonly IProblemWorkspaceQueries _workspace;
         private readonly IProblemQueries _problemQueries;
@@ -219,7 +220,7 @@ namespace BRIK.Problems
             if (result.IsSuccess)
             {
                 ShowSubmissionFeedback(
-                    string.Format(CultureInfo.InvariantCulture, PickStatusMessage, result.Value.Id),
+                    string.Format(CultureInfo.InvariantCulture, kind == SubmissionKind.Run ? RunQueuedMessage : SubmitQueuedMessage, result.Value.Id),
                     true,
                     result.Value.Id);
             }
