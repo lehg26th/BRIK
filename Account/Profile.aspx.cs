@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -20,7 +21,6 @@ namespace BRIK.Account
     /// Ignores any query-string id/userId: ownership is enforced exclusively via <see cref="IAccountProfileService"/>.
     /// </summary>
     // TODO(T37): bind the leaderboard rank (data-slot="t37-rank", litRank shows "--" until then).
-    // TODO(T37): fill the algorithm skill breakdown (data-slot="t37-skills").
     public partial class Profile : Page
     {
         private const string PasswordSuccessMessage = "Đổi mật khẩu thành công.";
@@ -197,6 +197,20 @@ namespace BRIK.Account
             SetBarWidth(vbWa, profile.WrongAnswerSubmissions, profile.TotalSubmissions);
             SetBarWidth(vbTle, profile.TimeLimitSubmissions, profile.TotalSubmissions);
             SetBarWidth(vbOther, profile.OtherFailedSubmissions, profile.TotalSubmissions);
+
+            BindSkills(profile.Skills);
+        }
+
+        private void BindSkills(IReadOnlyList<ProfileSkillDto> skills)
+        {
+            bool hasSkills = skills != null && skills.Count > 0;
+            rptSkills.Visible = hasSkills;
+            phNoSkills.Visible = !hasSkills;
+            if (hasSkills)
+            {
+                rptSkills.DataSource = skills;
+                rptSkills.DataBind();
+            }
         }
 
         protected void ucSubmissionHistory_RefreshRequested(object sender, EventArgs e)

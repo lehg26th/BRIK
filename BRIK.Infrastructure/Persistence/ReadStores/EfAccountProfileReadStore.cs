@@ -91,6 +91,31 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
+            // Algorithm skills: tags of distinct non-draft problems accepted by Submit (same criteria as solved count).
+            IQueryable<int> acceptedProblemIds = _db.Submissions
+                .AsNoTracking()
+                .Where(s => s.UserId == userId
+                    && s.Kind == SubmissionKind.Submit
+                    && s.Status == SubmissionStatus.Completed
+                    && s.Verdict == Verdict.Accepted)
+                .Select(s => s.ProblemId);
+
+            var skillRows = await _db.Problems
+                .AsNoTracking()
+                .Where(p => p.Status != ProblemStatus.Draft && acceptedProblemIds.Contains(p.Id))
+                .SelectMany(p => p.TagSet)
+                .GroupBy(t => new { t.Id, t.Name })
+                .Select(g => new { g.Key.Name, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .ThenBy(x => x.Name)
+                .Take(UserProfileDto.MaxSkillCount)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            List<ProfileSkillDto> skills = skillRows
+                .Select(x => new ProfileSkillDto { TagName = x.Name, SolvedCount = x.Count })
+                .ToList();
+
             // Completed Submit breakdown by verdict (excludes InternalError per GĐ-24).
             var verdictCounts = await _db.Submissions
                 .AsNoTracking()
@@ -149,7 +174,8 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 WrongAnswerSubmissions = waSubmissions,
                 TimeLimitSubmissions = tleSubmissions,
                 OtherFailedSubmissions = otherFailed,
-                BestStreakDays = streak.BestStreakDays
+                BestStreakDays = streak.BestStreakDays,
+                Skills = skills
             };
         }
 
