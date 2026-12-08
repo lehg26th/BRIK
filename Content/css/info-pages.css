@@ -111,13 +111,18 @@
 
 .info-callout {
     margin-bottom: 8px;
-    padding: 16px 18px;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-neutral-100);
+    padding: 16px 20px;
+    border: 0;
+    border-left: 3px solid var(--color-action-primary);
+    border-radius: 0 8px 8px 0;
+    background: rgba(47, 102, 208, 0.06);
     color: var(--color-text-primary);
     font-size: 14.5px;
     line-height: 1.7;
+}
+
+:root[data-theme="dark"] .info-callout {
+    background: rgba(70, 128, 224, 0.1);
 }
 
 .info-callout p {
