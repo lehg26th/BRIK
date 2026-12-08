@@ -1,6 +1,6 @@
 # Checklist kiểm thử thủ công — T24: Hồ sơ cá nhân, Đổi mật khẩu & Phân quyền khu `/Admin`
 
-- **Môi trường:** IIS Express (`https://localhost:44391/`), DB `BRIK` đã seed (có tài khoản `admin` / `Admin@123456` và 1 tài khoản `User` thường tự đăng ký).
+- **Môi trường:** IIS Express (`https://localhost:44391/`), DB `BRIK` đã seed (có tài khoản `admin`, mật khẩu admin theo `Seed:AdminPassword` trong `AppSettings.secrets.config` (không ghi vào tài liệu), và 1 tài khoản `User` thường tự đăng ký).
 - **Phạm vi SRS:** `F-05` (phân quyền `/Admin` & trang bảo vệ), `F-06` (xem hồ sơ), `F-07` (đổi mật khẩu), `F-09` (hủy phiên user bị khóa), `F-33` (thống kê cá nhân), `GĐ-01`, `GĐ-04`, `GĐ-05`.
 
 ## A. Bảo vệ trang & Phân quyền khu `/Admin` (`F-05`)
