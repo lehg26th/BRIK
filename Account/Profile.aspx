@@ -264,7 +264,6 @@
                                             </a>
                                             <div class="pf-recent-meta">
                                                 <span class="sub-lang-pill"><%#: SubmissionDisplay.FormatLanguage(Item.Language) %></span>
-                                                <span class="sub-kind-pill <%#: Item.Kind == SubmissionKind.Submit ? "sub-kind-pill--submit" : string.Empty %>"><%#: SubmissionDisplay.FormatKind(Item.Kind) %></span>
                                                 <span class="sub-runtime-val <%#: Item.RuntimeMs.HasValue ? string.Empty : "d-none" %>"><%#: SubmissionDisplay.FormatRuntime(Item.RuntimeMs) %></span>
                                                 <span class="sub-date-val"><%#: SubmissionDisplay.FormatTimestamp(Item.CreatedAt) %></span>
                                             </div>
@@ -303,7 +302,7 @@
                         runat="server"
                         DetailFrom="profile"
                         HeaderTitle="Lịch sử nộp bài"
-                        HeaderSubtitle="Theo dõi các lần nộp và chạy thử code gần đây của bạn."
+                        HeaderSubtitle="Theo dõi các lần nộp bài gần đây của bạn."
                         EmptyDescription="Bạn chưa nộp lời giải nào cho các bài tập. Hãy thử sức ngay với kho bài toán của BRIK!"
                         OnRefreshRequested="ucSubmissionHistory_RefreshRequested" />
                 </div>

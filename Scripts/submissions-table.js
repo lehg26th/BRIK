@@ -21,7 +21,6 @@
         var searchEl = root.querySelector('[data-subs-search]');
         var verdictEl = root.querySelector('[data-subs-verdict]');
         var langEl = root.querySelector('[data-subs-lang]');
-        var kindEl = root.querySelector('[data-subs-kind]');
         var countEl = root.querySelector('[data-subs-count]');
         var tableWrap = root.querySelector('[data-subs-table-wrap]');
         var noMatchEl = root.querySelector('[data-subs-no-match]');
@@ -44,8 +43,7 @@
             return Boolean(
                 (searchEl && searchEl.value.trim()) ||
                 (verdictEl && verdictEl.value) ||
-                (langEl && langEl.value) ||
-                (kindEl && kindEl.value)
+                (langEl && langEl.value)
             );
         }
 
@@ -53,12 +51,10 @@
             var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
             var v = verdictEl ? verdictEl.value : '';
             var l = langEl ? langEl.value : '';
-            var k = kindEl ? kindEl.value : '';
 
             if (q && (row.getAttribute('data-title') || '').indexOf(q) === -1) return false;
             if (v && row.getAttribute('data-verdict') !== v) return false;
             if (l && row.getAttribute('data-lang') !== l) return false;
-            if (k && row.getAttribute('data-kind') !== k) return false;
             return true;
         }
 
@@ -188,7 +184,6 @@
         }
         if (verdictEl) verdictEl.addEventListener('change', function () { render(true); });
         if (langEl) langEl.addEventListener('change', function () { render(true); });
-        if (kindEl) kindEl.addEventListener('change', function () { render(true); });
         if (sizeEl) {
             sizeEl.addEventListener('change', function () {
                 pageSize = parseInt(sizeEl.value, 10) || 10;

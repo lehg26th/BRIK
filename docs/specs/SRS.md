@@ -198,7 +198,7 @@ Giao diện là các trang `.aspx` dùng chung `Site.Master` (Bootstrap 5), User
 | `/Default.aspx` | Mọi người | Xem; liên kết tới bài | Trang chủ, danh sách bài nổi bật; toast cảnh báo khi User bị chuyển về từ `/Admin` (F-05 AC2) | UC-04, UC-13 | [R §Sơ đồ trang]; GĐ-31 |
 | `/Problems/Default.aspx?difficulty=&tag=&q=&page=` | Mọi người | Chọn bộ lọc độ khó, tag, ô tìm tiêu đề; DataPager | Bảng bài Published, badge độ khó, cột Đã giải/Đã thử (User) | UC-04 | [R §Sơ đồ trang], [CT §10b] |
 | `/Problems/Detail.aspx?slug=` | Mọi người; nộp bài cần đăng nhập | Chọn ngôn ngữ; nút **Chạy thử**, **Nộp bài**; form bình luận | Đề, ví dụ, ràng buộc, editor có hàm mẫu; chuyển tới trang kết quả; danh sách bình luận | UC-05, UC-06 | [R §Sơ đồ trang] |
-| `/Submissions/Default.aspx` | User (chỉ của mình) | DataPager | Lịch sử nộp bài của chính mình | UC-09 | [R §Sơ đồ trang] |
+| `/Submissions/Default.aspx` | User (chỉ của mình) | DataPager | Lịch sử nộp bài của chính mình, chỉ gồm lần Nộp bài (`Kind = Submit`, GĐ-14) | UC-09 | [R §Sơ đồ trang] |
 | `/Submissions/Detail.aspx?id=` | Chủ submission, Admin | Timer tự hỏi lại 2s | Code, verdict, test qua/tổng, runtime, % nhanh hơn, test sai đầu tiên (chỉ khi là test mẫu), thông báo CE | UC-08 | [R §Sơ đồ trang], [CT §10a] |
 | `/Leaderboard.aspx` | Mọi người | DataPager | Bảng xếp hạng theo điểm | — (F-34, Should) | [R §Sơ đồ trang] |
 | `/Account/Register.aspx` | Guest | Nút **Đăng ký** | Tạo tài khoản; lỗi validation trên form | UC-01 | [R §Sơ đồ trang] |
@@ -441,11 +441,16 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 - AC4 (XSS): Given code hoặc output chứa `<script>alert(1)</script>`, Then trang hiển thị nguyên văn dạng text, không có script chạy.
 
 **F-29 — Lịch sử nộp bài của mình** · Must · User · [TK] · [R §Tính năng], [R §Sơ đồ trang]
-- Phát biểu: Hệ thống phải hiển thị trên `/Submissions/Default.aspx` danh sách submission **của chính người đăng nhập**, mới nhất trước, có phân trang, mỗi dòng gồm bài, ngôn ngữ, loại (GĐ-14), verdict/trạng thái, runtime, thời điểm và liên kết tới trang chi tiết.
-- Quyền dữ liệu: lọc theo `ICurrentUser.UserId`; mọi tham số `userId` trên query string bị bỏ qua.
-- AC1: Given `alice` có 3 submission, `bob` có 2, When `alice` mở trang, Then thấy đúng 3 dòng của mình.
+- Phát biểu: Hệ thống phải hiển thị trên `/Submissions/Default.aspx` và tab **Lịch sử nộp bài** của `/Account/Profile.aspx` (`#submissions`) danh sách submission `Kind = Submit` **của chính người đăng nhập**, mới nhất trước, có phân trang, mỗi dòng gồm bài, ngôn ngữ, verdict/trạng thái, runtime, thời điểm và liên kết tới trang chi tiết. Lần Chạy thử (`Kind = Run`) **không** xuất hiện trong danh sách; danh sách không có cột và bộ lọc "Loại" (GĐ-14, đã chốt 2026-12-08). Admin vẫn thấy cả Run và Submit trên `/Admin/Submissions.aspx` (F-43).
+- Quyền dữ liệu: lọc theo `ICurrentUser.UserId` và `Kind = Submit`; mọi tham số `userId` trên query string bị bỏ qua.
+- Hiện trạng code (2026-12-08): **chưa theo quyết định**: User Control `Controls/SubmissionHistoryTable.ascx` (dùng ở cả hai trang) còn cột "Loại" và hiển thị cả Run.
+- AC1: Given `alice` có 3 submission `Kind = Submit`, `bob` có 2, When `alice` mở trang, Then thấy đúng 3 dòng của mình.
 - AC2 (IDOR): When `alice` mở `/Submissions/Default.aspx?userId=<id của bob>`, Then vẫn chỉ thấy 3 dòng của `alice`.
 - AC3: Given user chưa nộp bài nào, Then hiện "Bạn chưa nộp bài nào."
+- AC4 (chỉ Submit): Given `alice` có 2 lần Nộp bài và 3 lần Chạy thử, When mở `/Submissions/Default.aspx` hoặc tab `#submissions` của `/Account/Profile.aspx`, Then thấy đúng 2 dòng, không có cột/bộ lọc "Loại".
+- AC5 (Run vẫn xem được): Given `alice` vừa bấm **Chạy thử** và được chuyển tới `/Submissions/Detail.aspx?id=<run>`, When mở lại liên kết đó, Then trang chi tiết vẫn hiển thị kết quả chạy thử (theo quyền F-28), dù lần chạy này không có trong lịch sử.
+- AC6 (Admin): Given như AC4, When Admin mở `/Admin/Submissions.aspx`, Then thấy cả 5 submission của `alice` (Run và Submit).
+- AC7 (chỉ có Run): Given user chỉ từng Chạy thử, chưa Nộp bài, Then lịch sử hiện "Bạn chưa nộp bài nào."
 
 **F-30 — Runtime và % nhanh hơn** · Should · User (chủ), Admin · [TK] · [R §Tính năng]
 - Phát biểu: Hệ thống phải hiển thị trên trang kết quả của một Submit Accepted: runtime (ms) và tỉ lệ % các bài nộp khác cùng ngôn ngữ mà bài này nhanh hơn (cách tính: GĐ-11, đã chốt 2026-12-07, T39).
@@ -527,6 +532,7 @@ Quy ước cho mỗi yêu cầu: **Mã — Tên** · Ưu tiên · Actor · Nhãn
 **F-43 — Xem mọi submission** · Should · Admin · [TK] · [R §Tính năng (Admin)], [R §Sơ đồ trang]
 - Phát biểu: Hệ thống phải hiển thị trên `/Admin/Submissions.aspx` mọi submission của mọi user, có phân trang, liên kết tới `/Submissions/Detail.aspx?id=` (Admin được xem theo F-28). Bộ lọc: Q-19.
 - AC1: Given 3 user mỗi người 2 submission, When Admin mở trang, Then thấy 6 dòng.
+- Ghi chú (2026-12-08): danh sách Admin gồm cả `Kind = Run` và `Kind = Submit` (khác lịch sử của User ở F-29, GĐ-14).
 
 **F-44 — Admin xóa bình luận** · Could · Admin · [TK] · [R §Tính năng (Admin)]
 - Phát biểu: Hệ thống phải cho Admin xóa bất kỳ bình luận nào trên `/Problems/Detail.aspx`; service kiểm tra role Admin. (Xử lý trả lời con: Q-10.)
@@ -1144,14 +1150,14 @@ flowchart LR
 | Mục | Nội dung |
 |---|---|
 | Actor chính | User |
-| Quyền dữ liệu | Chỉ submission của chính mình; tham số `userId` bị bỏ qua |
-| Trang | `/Submissions/Default.aspx` |
+| Quyền dữ liệu | Chỉ submission `Kind = Submit` của chính mình; tham số `userId` bị bỏ qua |
+| Trang | `/Submissions/Default.aspx`, `/Account/Profile.aspx#submissions` |
 | Mô tả | Xem lại các lần nộp |
 | Tiền điều kiện | Đã đăng nhập |
 | Kích hoạt | Liên kết **Bài nộp của tôi** |
-| Luồng chính | 1. Mở trang. 2. Service lọc theo `ICurrentUser.UserId`, mới nhất trước, phân trang. 3. Hiển thị bài, ngôn ngữ, loại, verdict/trạng thái, runtime, thời điểm. 4. Bấm một dòng → UC-08 |
+| Luồng chính | 1. Mở trang (`/Submissions/Default.aspx` hoặc tab `#submissions` của `/Account/Profile.aspx`). 2. Service lọc theo `ICurrentUser.UserId` và `Kind = Submit` (không gồm lần Chạy thử, GĐ-14), mới nhất trước, phân trang. 3. Hiển thị bài, ngôn ngữ, verdict/trạng thái, runtime, thời điểm (không có cột "Loại"). 4. Bấm một dòng → UC-08 |
 | Luồng thay thế | — |
-| Ngoại lệ | E1: Guest → `/Account/Login.aspx?ReturnUrl=…`. E2: chưa có submission → "Bạn chưa nộp bài nào.". E3: `?userId=` của người khác → bị bỏ qua, vẫn hiện của mình |
+| Ngoại lệ | E1: Guest → `/Account/Login.aspx?ReturnUrl=…`. E2: chưa có submission `Kind = Submit` (kể cả khi đã Chạy thử) → "Bạn chưa nộp bài nào.". E3: `?userId=` của người khác → bị bỏ qua, vẫn hiện của mình |
 | Hậu điều kiện | Không đổi dữ liệu |
 | Business rule | — |
 | Yêu cầu liên quan | F-29, NF-13, NF-24 |
@@ -1312,7 +1318,7 @@ Phương pháp theo ISO 29148: **I** = Inspection (rà soát code/cấu hình/t�
 | F-26 | T | `OutputNormalizerTests`; `OutputComparerTests` (đề xuất, T23: sai số `double`, output không parse được) |
 | F-27 | D, I | Checklist submissions #Tự cập nhật (DevTools Network); rà `Interval="2000"` |
 | F-28 | T, D | `SubmissionQueriesTests.GetDetail_OtherUser_NotFound`, `_Admin_Succeeds`; checklist IDOR |
-| F-29 | T, D | `SubmissionQueriesTests.GetMine_OnlyCurrentUser`; checklist |
+| F-29 | T, D | `SubmissionQueriesTests.GetMine_OnlyCurrentUser`, `SubmissionQueriesTests.GetMine_ExcludesRunSubmissions` (dự kiến); checklist |
 | F-30 | T | `SubmissionQueriesTests.FasterThanPercent_*` |
 | F-31 | T, D | `SubmissionTests.Requeue_*`; `SqlJudgeQueueTests.RequeueRunning_*`; demo tắt/bật worker |
 | F-32 | D, I | Chạy worker không có `Judge:RunnerUser`, đọc console; rà code khởi động |
@@ -1403,7 +1409,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | GĐ-11 | % nhanh hơn: chỉ tính khi submission đang xem là Submit, Completed, Accepted, có `RuntimeMs`. Tập so sánh = các Submit (`Kind = Submit`) Accepted cùng `ProblemId`, cùng `Language`, có `RuntimeMs`, trừ đúng submission đang xem (vẫn tính các Submit AC khác của chính người đó). % = số bài trong tập có `RuntimeMs` lớn hơn hẳn / tổng số bài trong tập × 100, làm tròn 1 chữ số thập phân; bằng nhau không tính là nhanh hơn. Tập rỗng → không hiện %, hiện "Bài AC đầu tiên bằng <ngôn ngữ>". Không thêm index/migration (index `(ProblemId, Verdict)` đủ cho dữ liệu demo) | [R §Tính năng] chỉ nói "các bài nộp khác cùng ngôn ngữ"; quyết định người dùng (T39) | F-30, Q-05 | **Đã chốt 2026-12-07** (T39) |
 | GĐ-12 | `RuntimeMs` = thời gian wall-clock lớn nhất trong các test đã chạy | [CAT §Submission "thời gian chạy lớn nhất"] | F-25, F-30 | Chờ xác nhận |
 | GĐ-13 | Điểm mỗi bài cộng một lần ở lần Submit AC đầu tiên; hòa điểm xếp theo thời điểm đạt tổng điểm sớm hơn | [CAT §Thống kê] | F-34, BR-13 | Chờ xác nhận |
-| GĐ-14 | Chạy thử cũng tạo `Submission(Kind = Run)`, chuyển tới `/Submissions/Detail.aspx?id=`; lịch sử hiển thị cả Run và Submit với cột "Loại" | [SBX "dùng chung pipeline"], [CT §5]; nơi hiển thị không có trong nguồn | F-22, F-29 | Chờ xác nhận |
+| GĐ-14 | (a) **Giữ nguyên:** Chạy thử cũng tạo `Submission(Kind = Run)`, được JudgeWorker chấm qua cùng pipeline với Nộp bài (bắt buộc vì chấm bất đồng bộ qua DB); sau khi bấm **Chạy thử** chuyển tới `/Submissions/Detail.aspx?id=`, trang chi tiết của lần chạy thử vẫn xem được qua liên kết đó (quyền theo F-28). (b) **Đổi 2026-12-08:** lịch sử nộp bài của User (`/Submissions/Default.aspx` và tab `#submissions` của `/Account/Profile.aspx`) **chỉ** hiển thị `Kind = Submit`; không còn cột/bộ lọc "Loại" (thay cho giả định cũ "hiển thị cả Run và Submit với cột Loại"). (c) `/Admin/Submissions.aspx` vẫn hiển thị cả Run và Submit. (d) Thống kê, bảng xếp hạng, % nhanh hơn vốn chỉ tính Submit (BR-10, GĐ-11), không đổi. **Hiện trạng code (2026-12-08):** `Controls/SubmissionHistoryTable.ascx` chưa theo (b) | [SBX "dùng chung pipeline"], [CT §5]; quyết định người dùng 2026-12-08 | F-22, F-29, F-43, UC-09 | **Đã xác nhận (2026-12-08)** |
 | GĐ-15 | Rate limit 5 lần/phút tính chung Run và Submit | [CT §5 `CountSinceAsync` đếm mọi submission] | F-23, BR-07 | Chờ xác nhận |
 | GĐ-16 | ~~Mỗi user like một bình luận tối đa 1 lần; bấm lại để bỏ like~~ | Nguồn chỉ nói "like" | F-40 | **Đã chốt 2026-11-29: không áp dụng** (F-40 Won't, không có `CommentLike`) |
 | GĐ-17 | Nội dung bình luận không rỗng, ≤ 2000 ký tự (sau trim), văn bản thuần (không Markdown); `Tag.Name` ≤ 50 ký tự | Nguồn không nêu; quyết định người dùng | F-37, F-41, BR-03 | **Đã chốt 2026-11-29** |
@@ -1460,7 +1466,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | Q-22 | Giảng viên có yêu cầu ngưỡng hiệu năng cụ thể không? | NF-08 – NF-10, GĐ-20 | Người dùng / giảng viên |
 | Q-23 | Có cần quên mật khẩu/xác nhận email không? (cần SMTP, hiện Out of scope) | Phạm vi | Người dùng |
 | Q-24 | Internal Error hiển thị thế nào với người dùng và có tính "Đã thử" không? | F-25, GĐ-24 | Người dùng |
-| Q-25 | Lịch sử nộp bài có hiển thị cả lần Chạy thử không? | F-29, GĐ-14 | Người dùng |
+| Q-25 | ~~Lịch sử nộp bài có hiển thị cả lần Chạy thử không?~~ **Đã trả lời 2026-12-08: Không. Lịch sử của User (`/Submissions/Default.aspx`, `/Account/Profile.aspx#submissions`) chỉ hiển thị `Kind = Submit`, không có cột/bộ lọc "Loại"; lần Chạy thử vẫn tạo `Submission(Kind = Run)`, vẫn xem được trang chi tiết qua liên kết sau khi bấm Chạy thử; Admin vẫn thấy cả Run và Submit (GĐ-14, F-29).** | F-29, GĐ-14 | — |
 | Q-26 | Có yêu cầu kiểm tra phiên bản thư viện (Bootstrap, CodeMirror, NuGet) có lỗ hổng đã biết không (OWASP A06)? | 3.7 | Người dùng |
 | Q-27 | Phiên bản chuẩn ngôn ngữ dùng để chấm: C++ (C++17/20?), C# (phiên bản ngôn ngữ của `csc` trong toolchain)? | F-24, F-25 | Người dùng |
 | Q-28 | Xóa tag đang được bài sử dụng: chặn hay gỡ khỏi bài? | F-41 | Người dùng |
@@ -1468,6 +1474,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | Q-31 | ~~Khi Admin lưu test case, service có kiểm tra Input/ExpectedOutput đúng BR-25 (đủ số dòng, mỗi dòng parse được JSON đúng kiểu tham số, expected đúng kiểu `returns`) và báo lỗi cạnh trường không, hay chỉ phát hiện lúc chấm (khi đó submission nhận IE)? Khi sửa chữ ký hàm của bài đã có test thì xử lý thế nào?~~ **Đã chốt 2026-12-05 (T27): phương án (1). (a) Khi Admin lưu test case (gắn ở T30), service dùng `TestCaseFormatValidator` kiểm tra `Input` và `ExpectedOutput` theo BR-25; (b) Khi Admin sửa chữ ký hàm trên `/Admin/ProblemEdit.aspx` (T27) mà nội dung chữ ký thay đổi trên bài đã có test case, service kiểm tra toàn bộ test hiện có bằng `TestCaseFormatValidator` và chặn lưu nếu có test không khớp.** | F-17, F-19, UC-10, UC-12 | — |
 | Q-32 | ~~Output kiểu `double` so thế nào giữa 3 ngôn ngữ (C#, Python 3, C++ in số thực khác nhau, ví dụ `0.1+0.2`, `1.0` vs `1`, số mũ): (a) so theo chuỗi sau BR-23 như các kiểu khác, yêu cầu driver mỗi ngôn ngữ in cùng một định dạng; hay (b) parse output và ExpectedOutput thành giá trị JSON rồi so có sai số (ví dụ tuyệt đối/tương đối 1e-6)? Cần chốt trước T23~~ **Đã chốt 2026-12-04: phương án (b). Khi `returns` là `double`, parse output và ExpectedOutput thành số, Accept khi \|a − b\| ≤ 1e-6 · max(1, \|b\|); output không parse được → Wrong Answer. Kiểu khác vẫn so chuỗi sau BR-23. Driver in `double` dạng round-trip. Hiện thực: `OutputComparer` ở Application (T23) — BR-25.** | F-24, F-26, BR-23, BR-25 | — |
 | Q-30 | Thống kê đã tính trực tiếp từ `Submissions` (không có bảng riêng). Vậy handler của `SubmissionJudgedEvent` làm gì để pattern Domain Event (DC-20, NF-41) vẫn có ý nghĩa: (a) chỉ ghi log "đã chấm xong", (b) xóa cache leaderboard/thống kê nếu có cache, (c) không có handler (chỉ giữ event trong Domain)? | F-35, DC-20, NF-41 | Người dùng |
+| Q-33 | Khối "bài nộp gần đây" trên tab Tổng quan của `/Account/Profile.aspx` (`rptRecentSubmissions`, hiện còn nhãn loại Run/Submit) có áp dụng quy tắc "chỉ Submit" của GĐ-14 không? | F-06, F-29, GĐ-14 | Người dùng |
 ### Phụ lục C. Ma trận truy vết
 
 > **Cột Domain đã khớp code `BRIK.Domain` (2026-11-29).** Các cột Application/Trang/Test vẫn là **DỰ KIẾN** vì chưa có code; cập nhật lại theo code thật ở quy trình Q6. Tên class trong Application theo [CT], [SBX], [EF].
@@ -1502,7 +1509,7 @@ Trạng thái: **Chờ xác nhận**, hoặc **Đã chốt <ngày>** (người d
 | F-26 Chuẩn hóa output | UC-07 | — | `OutputNormalizer`, `OutputComparer` (đề xuất, T23) | — | `OutputNormalizerTests`, `OutputComparerTests` (đề xuất) |
 | F-27 Tự cập nhật | UC-08 | `SubmissionStatus` | `ISubmissionQueries.GetDetailAsync` | `/Submissions/Detail.aspx` (upResult, tmrPoll) | checklist submissions |
 | F-28 Chi tiết + quyền | UC-08 | `Submission.IsOwnedBy` | `ISubmissionQueries.GetDetailAsync` | `/Submissions/Detail.aspx` | `SubmissionQueriesTests` |
-| F-29 Lịch sử | UC-09 | `Submission` | `ISubmissionQueries.GetMineAsync` | `/Submissions/Default.aspx` | `SubmissionQueriesTests` |
+| F-29 Lịch sử | UC-09 | `Submission`, `SubmissionKind.Submit` | `ISubmissionQueries.GetMineAsync` (lọc `Kind = Submit`) | `/Submissions/Default.aspx`, `/Account/Profile.aspx#submissions` (`Controls/SubmissionHistoryTable.ascx`) | `SubmissionQueriesTests` |
 | F-30 % nhanh hơn | UC-08 | `Submission.RuntimeMs` | `ISubmissionQueries` | `/Submissions/Detail.aspx` | `SubmissionQueriesTests` |
 | F-31 Requeue | UC-14 | `Submission.Requeue` | `IJudgeQueue.RequeueRunningAsync` | `/Submissions/Detail.aspx` (quan sát) | `SubmissionTests`, `SqlJudgeQueueTests` |
 | F-32 DEMO MODE | UC-14 | — | — (JudgeWorker `Program`) | — (console) | checklist judge |
@@ -1538,3 +1545,4 @@ Yêu cầu thiếu UC chi tiết (là Should/Could, đặc tả bằng AC): F-06
 | v0.2.5 | 2026-12-04 | main agent | Quyết định người dùng 2026-12-04 (GĐ-32, đã chốt): đổi mật khẩu chỉ ở tab Cài đặt của `/Account/Profile.aspx`; `/Account/ChangePassword.aspx` chỉ chuyển hướng tới `#settings`. Sửa F-07, sơ đồ trang 3.1.1, Phụ lục C |
 | v0.2.6 | 2026-12-05 | main agent | Đóng Q-31 (phương án 1: kiểm `TestCaseFormatValidator` khi sửa chữ ký bài đã có test ở T27 và khi lưu test ở T30) và cập nhật GĐ-06/BR-03a/F-17 (nút *"Tự sinh slug"* bấm tay phía client ở `ProblemEdit`) |
 | v0.2.7 | 2026-12-07 | spec-analyst | Quyết định người dùng T39: chốt GĐ-11 và đóng Q-05 (cách tính % nhanh hơn). F-30: thêm mục "Cách tính", sửa dữ liệu AC1 (bộ cũ 100/120/150/80 ms cho ra 2/4 = 50%, không phải 75%; đổi thành 120/130/150/80 ms để giữ kết quả "Nhanh hơn 75,0%"), mở rộng AC2, thêm AC3 (runtime bằng nhau) và AC4 (tập rỗng). Không thêm index/migration |
+| v0.2.8 | 2026-12-08 | spec-analyst | Quyết định người dùng 2026-12-08: lịch sử nộp bài của User (`/Submissions/Default.aspx`, tab `#submissions` của `/Account/Profile.aspx`) chỉ hiển thị `Kind = Submit`, bỏ cột/bộ lọc "Loại"; Chạy thử vẫn tạo `Submission(Kind = Run)` qua cùng pipeline và vẫn xem được trang chi tiết; Admin vẫn thấy cả hai; thống kê/xếp hạng/% nhanh hơn không đổi. Xác nhận GĐ-14 (tách phần giữ nguyên/phần đổi), đóng Q-25. Cập nhật F-29 (phát biểu, quyền dữ liệu, hiện trạng code, AC4–AC7), F-43 (ghi chú), UC-09 (quyền dữ liệu, trang, luồng chính, E2), sơ đồ trang 3.1.1, ma trận kiểm chứng và ma trận truy vết dòng F-29 |

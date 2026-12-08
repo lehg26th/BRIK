@@ -24,6 +24,10 @@ namespace BRIK.Application.Abstractions
             int runtimeMs,
             CancellationToken cancellationToken);
 
+        /// <summary>
+        /// Returns the user's most recent <see cref="SubmissionKind.Submit"/> submissions, newest first.
+        /// Run (try-out) submissions are excluded: they are judged but never listed in the history.
+        /// </summary>
         Task<IReadOnlyList<UserSubmissionItemDto>> GetUserSubmissionsAsync(
             int userId,
             int take,

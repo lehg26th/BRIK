@@ -213,7 +213,8 @@
     text-align: right;
 }
 
-.sub-table .col-metric {
+.sub-table .col-metric,
+.sub-table .col-lang {
     text-align: center;
 }
 
