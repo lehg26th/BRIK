@@ -6,12 +6,24 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using BRIK.Application.Comments;
 using BRIK.Application.Common;
+using BRIK.Common;
 
 namespace BRIK.Controls
 {
     public partial class ProblemDiscussion : UserControl
     {
+        private const string CommentPostedMessage = "Đã đăng bình luận.";
+        private const string ReplyPostedMessage = "Đã gửi trả lời.";
+        private const string CommentEditedMessage = "Đã lưu chỉnh sửa.";
+        private const string CommentDeletedMessage = "Đã xóa bình luận.";
+        private const string DiscussionFragment = "discussion";
+
         private readonly ICommentService _commentService;
+
+        private int? _replyDraftCommentId;
+        private string _replyDraft;
+        private int? _editDraftCommentId;
+        private string _editDraft;
 
         protected ProblemDiscussion()
         {
@@ -31,6 +43,12 @@ namespace BRIK.Controls
                 return val is int ? (int)val : 0;
             }
             set { ViewState["ProblemId"] = value; }
+        }
+
+        private string PageUrl
+        {
+            get { return (ViewState["PageUrl"] as string) ?? string.Empty; }
+            set { ViewState["PageUrl"] = value; }
         }
 
         protected int? EditingCommentId
@@ -75,9 +93,12 @@ namespace BRIK.Controls
             }
         }
 
-        public void Initialize(ICommentService commentService, int problemId)
+        public void Initialize(ICommentService commentService, int problemId, string pageUrl)
         {
+            if (string.IsNullOrEmpty(pageUrl)) throw new ArgumentException("Page URL is required.", "pageUrl");
+
             ProblemId = problemId;
+            PageUrl = pageUrl;
         }
 
         public async Task BindAsync(CancellationToken cancellationToken)
@@ -162,16 +183,11 @@ namespace BRIK.Controls
             Result<int> result = await _commentService.CreateAsync(ProblemId, body, cancellationToken);
             if (result.IsSuccess)
             {
-                txtNewComment.Text = string.Empty;
-                EditingCommentId = null;
-                ReplyingToCommentId = null;
-                HideFeedback();
-            }
-            else
-            {
-                ShowFeedback(result.Error.Message);
+                RedirectAfterWrite(CommentPostedMessage, CommentFragment(result.Value));
+                return;
             }
 
+            ShowFeedback(result.Error.Message);
             await BindAndScrollAsync(cancellationToken);
         }
 
@@ -199,13 +215,13 @@ namespace BRIK.Controls
                     Result<int> replyResult = await _commentService.ReplyAsync(commentId, replyBody, cancellationToken);
                     if (replyResult.IsSuccess)
                     {
-                        ReplyingToCommentId = null;
-                        HideFeedback();
+                        RedirectAfterWrite(ReplyPostedMessage, CommentFragment(replyResult.Value));
+                        return;
                     }
-                    else
-                    {
-                        ShowFeedback(replyResult.Error.Message);
-                    }
+
+                    _replyDraftCommentId = commentId;
+                    _replyDraft = replyBody;
+                    ShowFeedback(replyResult.Error.Message);
                     break;
 
                 case "StartEdit":
@@ -223,31 +239,50 @@ namespace BRIK.Controls
                     Result editResult = await _commentService.EditAsync(commentId, editBody, cancellationToken);
                     if (editResult.IsSuccess)
                     {
-                        EditingCommentId = null;
-                        HideFeedback();
+                        RedirectAfterWrite(CommentEditedMessage, CommentFragment(commentId));
+                        return;
                     }
-                    else
-                    {
-                        ShowFeedback(editResult.Error.Message);
-                    }
+
+                    _editDraftCommentId = commentId;
+                    _editDraft = editBody;
+                    ShowFeedback(editResult.Error.Message);
                     break;
 
                 case "DeleteComment":
                     Result deleteResult = await _commentService.DeleteAsync(commentId, cancellationToken);
                     if (deleteResult.IsSuccess)
                     {
-                        if (EditingCommentId == commentId) EditingCommentId = null;
-                        if (ReplyingToCommentId == commentId) ReplyingToCommentId = null;
-                        HideFeedback();
+                        RedirectAfterWrite(CommentDeletedMessage, DiscussionFragment);
+                        return;
                     }
-                    else
-                    {
-                        ShowFeedback(deleteResult.Error.Message);
-                    }
+
+                    ShowFeedback(deleteResult.Error.Message);
                     break;
             }
 
             await BindAndScrollAsync(cancellationToken);
+        }
+
+        private void RedirectAfterWrite(string successMessage, string fragment)
+        {
+            Flash.Set(Context, FlashType.Success, successMessage);
+            Response.Redirect(PageUrl + "#" + fragment, false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        private static string CommentFragment(int commentId)
+        {
+            return "comment-" + commentId.ToString(CultureInfo.InvariantCulture);
+        }
+
+        protected string ReplyDraftFor(int commentId)
+        {
+            return _replyDraftCommentId == commentId ? _replyDraft : string.Empty;
+        }
+
+        protected string EditDraftFor(int commentId, string body)
+        {
+            return _editDraftCommentId == commentId ? _editDraft : body;
         }
 
         private async Task BindAndScrollAsync(CancellationToken cancellationToken)
