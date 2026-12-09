@@ -625,6 +625,11 @@
                 return;
             }
 
+            if (confirmBtn._brikConfirmBypass) {
+                delete confirmBtn._brikConfirmBypass;
+                return;
+            }
+
             if (confirmBtn.disabled || confirmBtn.getAttribute('aria-disabled') === 'true' || confirmBtn.classList.contains('disabled')) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -632,6 +637,31 @@
             }
 
             var message = confirmBtn.getAttribute('data-adm-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+            if (window.BRIK && typeof window.BRIK.confirm === 'function') {
+                e.preventDefault();
+                var dropdown = confirmBtn.closest ? confirmBtn.closest('.adm-action-dropdown') : null;
+                var focusTarget = (dropdown && dropdown.querySelector('.adm-action-dropdown__trigger')) || confirmBtn;
+
+                window.BRIK.confirm({
+                    title: confirmBtn.getAttribute('data-adm-confirm-title') || 'Xác nhận thao tác?',
+                    message: message,
+                    confirmText: confirmBtn.getAttribute('data-adm-confirm-ok') || 'Xác nhận',
+                    icon: confirmBtn.getAttribute('data-adm-confirm-icon') || 'alert-triangle',
+                    tone: confirmBtn.getAttribute('data-adm-confirm-tone') || 'danger',
+                    returnFocus: focusTarget,
+                    disableOnConfirm: true,
+                    onConfirm: function () {
+                        if (typeof window.BRIK.triggerAction === 'function') {
+                            window.BRIK.triggerAction(confirmBtn);
+                            return;
+                        }
+                        confirmBtn._brikConfirmBypass = true;
+                        confirmBtn.click();
+                    }
+                });
+                return;
+            }
+
             if (!window.confirm(message)) {
                 e.preventDefault();
                 e.stopPropagation();

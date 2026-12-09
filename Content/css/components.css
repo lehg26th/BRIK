@@ -861,6 +861,11 @@ html.brik-modal-open body {
     color: #f87171;
 }
 
+.brik-confirm-icon--primary {
+    background: var(--color-brand-soft);
+    color: var(--color-action-primary);
+}
+
 .brik-confirm-dialog .brik-auth-title {
     margin-bottom: 6px;
 }
@@ -926,6 +931,15 @@ html.brik-modal-open body {
 
 .brik-confirm-btn--danger:hover {
     background: #dc2626;
+}
+
+.brik-confirm-btn--primary {
+    background: var(--color-action-primary-solid);
+    color: #ffffff;
+}
+
+.brik-confirm-btn--primary:hover {
+    background: var(--color-action-primary-solid-hover);
 }
 
 @media (max-width: 575.98px) {
@@ -1210,5 +1224,48 @@ html.brik-modal-open body {
     .brik-select__menu,
     .brik-select__option {
         transition: none;
+    }
+}
+
+.brik-skel {
+    display: block;
+    height: 12px;
+    border-radius: 9999px;
+    background-color: var(--color-neutral-100);
+    background-image: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-200) 37%, var(--color-neutral-100) 63%);
+    background-size: 400% 100%;
+    animation: brik-skel-shimmer 1.4s ease infinite;
+}
+
+.brik-skel--dot {
+    width: 16px;
+    height: 16px;
+    margin: 0 auto;
+}
+
+@keyframes brik-skel-shimmer {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0 50%;
+    }
+}
+
+@keyframes brik-skel-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brik-skel {
+        animation: none;
     }
 }

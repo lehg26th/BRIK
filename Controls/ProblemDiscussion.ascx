@@ -113,7 +113,10 @@
                                     CssClass="brik-comment-action-btn brik-comment-action-btn--icon brik-comment-action-btn--danger"
                                     Visible="<%# Item.CanDelete %>" CausesValidation="false"
                                     ToolTip="Xóa" aria-label="Xóa bình luận"
-                                    OnClientClick="return confirm('Bạn có chắc muốn xóa bình luận này?');">
+                                    data-brik-confirm="Bạn có chắc chắn muốn xóa bình luận này?"
+                                    data-brik-confirm-title="Xóa bình luận?"
+                                    data-brik-confirm-ok="Xóa"
+                                    data-brik-confirm-icon="trash-2">
                                     <i data-lucide="trash-2" aria-hidden="true"></i>
                                 </asp:LinkButton>
                             </div>
@@ -182,7 +185,10 @@
                                                                 CssClass="brik-comment-action-btn brik-comment-action-btn--icon brik-comment-action-btn--danger"
                                                                 Visible="<%# Item.CanDelete %>" CausesValidation="false"
                                                                 ToolTip="Xóa" aria-label="Xóa trả lời"
-                                                                OnClientClick="return confirm('Bạn có chắc muốn xóa trả lời này?');">
+                                                                data-brik-confirm="Bạn có chắc chắn muốn xóa trả lời này?"
+                                                                data-brik-confirm-title="Xóa trả lời?"
+                                                                data-brik-confirm-ok="Xóa"
+                                                                data-brik-confirm-icon="trash-2">
                                                                 <i data-lucide="trash-2" aria-hidden="true"></i>
                                                             </asp:LinkButton>
                                                         </div>

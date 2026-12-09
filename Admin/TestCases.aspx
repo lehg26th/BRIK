@@ -286,6 +286,10 @@
                                             CommandArgument='<%#: Item.Id %>'
                                             CssClass="adm-btn-chip adm-btn-chip--danger"
                                             data-adm-confirm="Bạn có chắc chắn muốn xóa test case này không?"
+                                            data-adm-confirm-title="Xóa test case?"
+                                            data-adm-confirm-ok="Xóa"
+                                            data-adm-confirm-icon="trash-2"
+                                            data-adm-confirm-tone="danger"
                                             ToolTip="Xóa test case">
                                             <i data-lucide="trash-2" aria-hidden="true"></i>
                                             <span>Xóa</span>
