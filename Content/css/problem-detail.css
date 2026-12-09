@@ -821,6 +821,31 @@ html:root .pd-editor-menu .brik-select__check {
     background-color: #1E1E1E;
 }
 
+.pd-editor .brik-editor-container::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    height: 160px;
+    background-image:
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32),
+        linear-gradient(#2E2E32, #2E2E32);
+    background-repeat: no-repeat;
+    background-size: 44% 9px, 30% 9px, 56% 9px, 38% 9px, 48% 9px, 18% 9px, 8% 9px;
+    background-position: 0 0, 28px 22px, 28px 44px, 56px 66px, 56px 88px, 28px 110px, 0 132px;
+    animation: brik-skel-pulse 1.4s ease-in-out infinite;
+}
+
+.pd-editor .brik-editor-container:has(.CodeMirror)::before {
+    display: none;
+}
+
 .pd-editor .brik-editor-container .CodeMirror {
     position: absolute;
     inset: 0;
@@ -1564,5 +1589,11 @@ html:root .pd-editor-menu .brik-select__check {
     .ws-drawer,
     .ws-drawer-backdrop {
         transition: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pd-editor .brik-editor-container::before {
+        animation: none;
     }
 }
