@@ -319,10 +319,20 @@
         tabDisc.addEventListener('click', function () { activate('discussion'); });
         wireTablistKeyboard(tabDesc.parentElement);
 
-        var initialKey = window.location.hash === '#discussion'
+        var hash = window.location.hash || '';
+        var anchor = hash === '#discussion' || /^#comment-\d+$/.test(hash)
+            ? document.getElementById(hash.slice(1))
+            : null;
+        var initialKey = anchor
             ? 'discussion'
             : (hfTab && hfTab.value === 'discussion' ? 'discussion' : 'desc');
         activate(initialKey);
+
+        if (anchor && paneDisc.contains(anchor)) {
+            window.setTimeout(function () {
+                anchor.scrollIntoView({ block: anchor.id === 'discussion' ? 'start' : 'center' });
+            }, 0);
+        }
     }
 
     function initRightTabs() {

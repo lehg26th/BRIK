@@ -207,10 +207,19 @@ namespace BRIK.Admin
                     CultureInfo.InvariantCulture,
                     "Bạn có chắc chắn muốn hạ quyền Admin của tài khoản \"{0}\" xuống User?",
                     item.UserName);
+                button.Attributes["data-adm-confirm-title"] = "Hạ quyền Admin?";
+                button.Attributes["data-adm-confirm-ok"] = "Hạ User";
+                button.Attributes["data-adm-confirm-icon"] = "user-minus";
+                button.Attributes["data-adm-confirm-tone"] = "danger";
                 button.ToolTip = "Hạ vai trò xuống User";
             }
             else
             {
+                button.Attributes.Remove("data-adm-confirm");
+                button.Attributes.Remove("data-adm-confirm-title");
+                button.Attributes.Remove("data-adm-confirm-ok");
+                button.Attributes.Remove("data-adm-confirm-icon");
+                button.Attributes.Remove("data-adm-confirm-tone");
                 button.ToolTip = "Nâng vai trò lên Admin";
             }
         }
@@ -281,6 +290,11 @@ namespace BRIK.Admin
 
             if (item.IsLocked)
             {
+                button.Attributes.Remove("data-adm-confirm");
+                button.Attributes.Remove("data-adm-confirm-title");
+                button.Attributes.Remove("data-adm-confirm-ok");
+                button.Attributes.Remove("data-adm-confirm-icon");
+                button.Attributes.Remove("data-adm-confirm-tone");
                 button.ToolTip = "Mở khóa tài khoản";
             }
             else
@@ -289,6 +303,10 @@ namespace BRIK.Admin
                     CultureInfo.InvariantCulture,
                     "Bạn có chắc chắn muốn khóa tài khoản \"{0}\"?",
                     item.UserName);
+                button.Attributes["data-adm-confirm-title"] = "Khóa tài khoản?";
+                button.Attributes["data-adm-confirm-ok"] = "Khóa";
+                button.Attributes["data-adm-confirm-icon"] = "lock";
+                button.Attributes["data-adm-confirm-tone"] = "danger";
                 button.ToolTip = "Khóa tài khoản";
             }
         }
@@ -299,6 +317,10 @@ namespace BRIK.Admin
             button.CssClass = disabledCssClass;
             button.Attributes["aria-disabled"] = "true";
             button.Attributes.Remove("data-adm-confirm");
+            button.Attributes.Remove("data-adm-confirm-title");
+            button.Attributes.Remove("data-adm-confirm-ok");
+            button.Attributes.Remove("data-adm-confirm-icon");
+            button.Attributes.Remove("data-adm-confirm-tone");
             button.ToolTip = tooltip;
         }
 

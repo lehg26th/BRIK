@@ -61,9 +61,10 @@
 
 .info-toc {
     padding: 14px 16px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-toc__title {
@@ -111,13 +112,18 @@
 
 .info-callout {
     margin-bottom: 8px;
-    padding: 16px 18px;
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    background: var(--color-neutral-100);
+    padding: 16px 20px;
+    border: 0;
+    border-left: 3px solid var(--color-action-primary);
+    border-radius: 0 8px 8px 0;
+    background: rgba(47, 102, 208, 0.06);
     color: var(--color-text-primary);
     font-size: 14.5px;
     line-height: 1.7;
+}
+
+:root[data-theme="dark"] .info-callout {
+    background: rgba(70, 128, 224, 0.1);
 }
 
 .info-callout p {
@@ -330,9 +336,10 @@
 .info-tile {
     min-width: 0;
     padding: 16px 18px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-tile__head {
@@ -388,12 +395,13 @@
 .info-table {
     width: 100%;
     margin: 4px 0 0;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     border-collapse: separate;
     border-spacing: 0;
     overflow: hidden;
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
     font-size: 14px;
 }
 
@@ -445,14 +453,15 @@
 }
 
 .info-faq details {
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
-    transition: border-color 150ms ease;
+    box-shadow: var(--shadow-surface);
+    transition: box-shadow 150ms ease;
 }
 
 .info-faq details[open] {
-    border-color: var(--color-border-input);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-faq summary {
@@ -530,9 +539,10 @@
     flex-direction: column;
     min-width: 0;
     padding: 16px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .sm-card__head {

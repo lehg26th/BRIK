@@ -135,14 +135,20 @@ namespace BRIK.Admin
                 button.ToolTip = "Xuất bản bài toán";
                 if (item.SampleTestCount >= 1 && item.HiddenTestCount >= 1)
                 {
-                    button.Attributes["data-adm-confirm"] = string.Format(
-                        CultureInfo.InvariantCulture,
-                        "Bạn có chắc chắn muốn xuất bản bài toán \"{0}\"? Sau khi xuất bản, người dùng có thể xem và nộp bài.",
-                        item.Title);
+                    SetConfirmAttributes(
+                        button,
+                        string.Format(
+                            CultureInfo.InvariantCulture,
+                            "Bạn có chắc chắn muốn xuất bản bài toán \"{0}\"? Sau khi xuất bản, người dùng có thể xem và nộp bài.",
+                            item.Title),
+                        "Xuất bản bài toán?",
+                        "Xuất bản",
+                        "send",
+                        "primary");
                 }
                 else
                 {
-                    button.Attributes.Remove("data-adm-confirm");
+                    ClearConfirmAttributes(button);
                 }
 
                 return;
@@ -152,15 +158,45 @@ namespace BRIK.Admin
             {
                 button.Visible = true;
                 button.ToolTip = "Lưu trữ bài toán";
-                button.Attributes["data-adm-confirm"] = string.Format(
-                    CultureInfo.InvariantCulture,
-                    "Lưu trữ là trạng thái cuối và không thể xuất bản lại. Bạn có chắc chắn muốn lưu trữ bài toán \"{0}\"?",
-                    item.Title);
+                SetConfirmAttributes(
+                    button,
+                    string.Format(
+                        CultureInfo.InvariantCulture,
+                        "Lưu trữ là trạng thái cuối và không thể xuất bản lại. Bạn có chắc chắn muốn lưu trữ bài toán \"{0}\"?",
+                        item.Title),
+                    "Lưu trữ bài toán?",
+                    "Lưu trữ",
+                    "archive",
+                    "danger");
                 return;
             }
 
             button.Visible = false;
+            ClearConfirmAttributes(button);
+        }
+
+        private static void SetConfirmAttributes(
+            LinkButton button,
+            string message,
+            string title,
+            string okText,
+            string icon,
+            string tone)
+        {
+            button.Attributes["data-adm-confirm"] = message;
+            button.Attributes["data-adm-confirm-title"] = title;
+            button.Attributes["data-adm-confirm-ok"] = okText;
+            button.Attributes["data-adm-confirm-icon"] = icon;
+            button.Attributes["data-adm-confirm-tone"] = tone;
+        }
+
+        private static void ClearConfirmAttributes(LinkButton button)
+        {
             button.Attributes.Remove("data-adm-confirm");
+            button.Attributes.Remove("data-adm-confirm-title");
+            button.Attributes.Remove("data-adm-confirm-ok");
+            button.Attributes.Remove("data-adm-confirm-icon");
+            button.Attributes.Remove("data-adm-confirm-tone");
         }
 
         private async Task LoadProblemsAsync(CancellationToken cancellationToken, bool preserveError)

@@ -257,7 +257,7 @@ namespace BRIK.Problems
             List<ProblemListItemDto> allProblems = await LoadAllPublishedAsync(cancellationToken);
 
             Bind(result.Value, allProblems);
-            ucDiscussion.Initialize(_commentService, result.Value.Detail.Id);
+            ucDiscussion.Initialize(_commentService, result.Value.Detail.Id, BuildProblemUrl(result.Value.Detail.Slug));
             if (!IsPostBack)
             {
                 await ucDiscussion.BindAsync(cancellationToken);
@@ -394,12 +394,17 @@ namespace BRIK.Problems
 
             string prefix = isPrevious ? "Bài trước: " : "Bài tiếp: ";
             string label = prefix + target.Id.ToString(CultureInfo.InvariantCulture) + ". " + (target.Title ?? target.Slug);
-            link.HRef = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(target.Slug));
+            link.HRef = BuildProblemUrl(target.Slug);
             link.Attributes["class"] = "ws-nav__step";
             link.Attributes.Remove("aria-disabled");
             link.Attributes.Remove("role");
             link.Attributes["title"] = label;
             link.Attributes["aria-label"] = label;
+        }
+
+        private string BuildProblemUrl(string slug)
+        {
+            return ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(slug ?? string.Empty));
         }
     }
 }

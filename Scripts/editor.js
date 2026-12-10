@@ -114,27 +114,101 @@
             });
         }
 
+        function applyLanguage(nextLang) {
+            currentLang = nextLang;
+            host.setAttribute('data-language', nextLang);
+            loadTemplate(nextLang);
+        }
+
+        function askConfirm(options, onConfirm) {
+            if (window.BRIK && typeof window.BRIK.confirm === 'function') {
+                window.BRIK.confirm({
+                    title: options.title,
+                    message: options.message,
+                    confirmText: options.confirmText,
+                    icon: options.icon,
+                    tone: 'danger',
+                    returnFocus: options.returnFocus,
+                    onConfirm: onConfirm
+                });
+                return;
+            }
+            if (window.confirm(options.message)) {
+                onConfirm();
+            }
+        }
+
         if (languageSelect && !isReadOnly) {
+            var suppressingLangChange = false;
+
+            function setLanguageSelectValue(lang) {
+                suppressingLangChange = true;
+                languageSelect.value = lang;
+                var ev;
+                if (typeof window.Event === 'function') {
+                    ev = new window.Event('change', { bubbles: true });
+                } else {
+                    ev = document.createEvent('HTMLEvents');
+                    ev.initEvent('change', true, false);
+                }
+                languageSelect.dispatchEvent(ev);
+                suppressingLangChange = false;
+            }
+
+            function languageFocusTarget() {
+                var wrap = languageSelect.closest ? languageSelect.closest('.brik-select') : null;
+                return (wrap && wrap.querySelector('.brik-select__trigger')) || languageSelect;
+            }
+
             languageSelect.addEventListener('change', function () {
+                if (suppressingLangChange) return;
                 var nextLang = languageSelect.value;
                 if (nextLang === currentLang) return;
 
-                if (isDirty() && !window.confirm(CONFIRM_SWITCH)) {
-                    languageSelect.value = currentLang;   // cancelled: keep language and code
+                if (!isDirty()) {
+                    applyLanguage(nextLang);
                     return;
                 }
 
-                currentLang = nextLang;
-                host.setAttribute('data-language', nextLang);
-                loadTemplate(nextLang);
+                // Revert UI immediately while waiting for confirmation; commit only if accepted.
+                setLanguageSelectValue(currentLang);
+                askConfirm(
+                    {
+                        title: 'Đổi ngôn ngữ?',
+                        message: CONFIRM_SWITCH,
+                        confirmText: 'Đổi ngôn ngữ',
+                        icon: 'code-2',
+                        returnFocus: languageFocusTarget()
+                    },
+                    function () {
+                        setLanguageSelectValue(nextLang);
+                        applyLanguage(nextLang);
+                        cm.focus();
+                    }
+                );
             });
         }
 
         var resetButton = findInRoot(host, '[data-editor-reset]');
         if (resetButton && !isReadOnly) {
             resetButton.addEventListener('click', function () {
-                if (isDirty() && !window.confirm(CONFIRM_RESET)) return;
-                loadTemplate(currentLang);
+                if (!isDirty()) {
+                    loadTemplate(currentLang);
+                    return;
+                }
+                askConfirm(
+                    {
+                        title: 'Khôi phục hàm mẫu?',
+                        message: CONFIRM_RESET,
+                        confirmText: 'Khôi phục',
+                        icon: 'rotate-ccw',
+                        returnFocus: resetButton
+                    },
+                    function () {
+                        loadTemplate(currentLang);
+                        cm.focus();
+                    }
+                );
             });
         }
 

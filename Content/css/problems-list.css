@@ -98,8 +98,9 @@
 .pl-panel.card {
     background-color: var(--color-bg-surface);
     color: inherit;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-surface);
 }
 
 .pl-tag-bar {
@@ -403,15 +404,48 @@
 
 .pl-table tbody tr {
     border-top: 1px solid var(--color-border-subtle);
-    transition: background-color 150ms ease;
-}
-
-.pl-table tbody tr:hover {
-    background-color: var(--color-neutral-100);
 }
 
 .pl-table .is-end {
     text-align: right;
+}
+
+.pl-skeleton {
+    overflow-x: auto;
+}
+
+.pl-skel-title {
+    width: 46%;
+    height: 14px;
+}
+
+.pl-skeleton tbody tr:nth-child(2n) .pl-skel-title {
+    width: 34%;
+}
+
+.pl-skeleton tbody tr:nth-child(3n) .pl-skel-title {
+    width: 54%;
+}
+
+.pl-skel-slug {
+    width: 22%;
+    height: 10px;
+    margin-top: 8px;
+}
+
+.pl-skel-tags {
+    width: 60%;
+}
+
+.pl-skel-ac {
+    width: 40px;
+    margin-left: auto;
+}
+
+.pl-skel-badge {
+    width: 64px;
+    height: 22px;
+    margin-left: auto;
 }
 
 .pl-col-status {

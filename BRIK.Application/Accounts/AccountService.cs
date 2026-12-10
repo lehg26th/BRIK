@@ -32,6 +32,8 @@ namespace BRIK.Application.Accounts
             MaxPasswordLength);
         public const int MaxLoginAttemptsPerIp = 20;
         public static readonly TimeSpan LoginIpWindow = TimeSpan.FromMinutes(15);
+        public const int MaxRegistrationsPerIp = 5;
+        public static readonly TimeSpan RegisterIpWindow = TimeSpan.FromHours(1);
 
         private static readonly Regex UserNamePattern = new Regex(
             AccountInputPatterns.UserName,
@@ -107,6 +109,15 @@ namespace BRIK.Application.Accounts
                     "Mật khẩu xác nhận không khớp."));
             }
 
+            // Counted only once the input is well-formed (typos do not burn a slot) and before any DB lookup
+            // or PBKDF2 work; duplicate username/email attempts keep their slot to slow down enumeration.
+            if (!_rateLimiter.TryAcquire(IpKey("register:ip:", request.IpAddress), MaxRegistrationsPerIp, RegisterIpWindow))
+            {
+                return Result<int>.Failure(Error.RateLimited(
+                    AccountErrorCodes.RateLimited,
+                    "Bạn đã đăng ký quá nhiều tài khoản. Vui lòng thử lại sau."));
+            }
+
             if (await _users.ExistsByUserNameAsync(userName, cancellationToken).ConfigureAwait(false))
             {
                 return Result<int>.Failure(Error.Conflict(
@@ -152,9 +163,7 @@ namespace BRIK.Application.Accounts
 
         public async Task<Result<AuthenticatedUserDto>> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
         {
-            string ipKey = "login:ip:" + (request != null && !string.IsNullOrWhiteSpace(request.IpAddress)
-                ? request.IpAddress.Trim()
-                : "unknown");
+            string ipKey = IpKey("login:ip:", request != null ? request.IpAddress : null);
 
             // Check and count atomically before any expensive work (PBKDF2), so parallel requests cannot
             // exceed the limit. Failed attempts keep their slot; a successful sign-in gives it back below.
@@ -215,6 +224,11 @@ namespace BRIK.Application.Accounts
 
             return Result<AuthenticatedUserDto>.Success(
                 new AuthenticatedUserDto(user.Id, user.UserName, user.Role, request.RememberMe));
+        }
+
+        private static string IpKey(string prefix, string ipAddress)
+        {
+            return prefix + (string.IsNullOrWhiteSpace(ipAddress) ? "unknown" : ipAddress.Trim());
         }
 
         private static Error InvalidCredentialsError()

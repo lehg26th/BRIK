@@ -26,7 +26,7 @@ namespace BRIK.Tests.Application.Accounts
             var service = CreateService(users, hasher, uow, clock);
 
             var result = await service.RegisterAsync(
-                new RegisterRequest("  coder_01  ", "  Coder.01@Example.COM ", "example-pass-1", "example-pass-1"),
+                new RegisterRequest("  coder_01  ", "  Coder.01@Example.COM ", "example-pass-1", "example-pass-1", "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsSuccess);
@@ -50,7 +50,7 @@ namespace BRIK.Tests.Application.Accounts
             var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(now));
 
             var result = await service.RegisterAsync(
-                new RegisterRequest("Coder_01", "new@example.com", "example-pass-1", "example-pass-1"),
+                new RegisterRequest("Coder_01", "new@example.com", "example-pass-1", "example-pass-1", "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsFailure);
@@ -70,7 +70,7 @@ namespace BRIK.Tests.Application.Accounts
             var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(now));
 
             var result = await service.RegisterAsync(
-                new RegisterRequest("second_user", "  TAKEN@Example.com ", "example-pass-1", "example-pass-1"),
+                new RegisterRequest("second_user", "  TAKEN@Example.com ", "example-pass-1", "example-pass-1", "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsFailure);
@@ -116,7 +116,7 @@ namespace BRIK.Tests.Application.Accounts
             var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
 
             var result = await service.RegisterAsync(
-                new RegisterRequest(userName, email, password, confirmPassword),
+                new RegisterRequest(userName, email, password, confirmPassword, "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsFailure);
@@ -148,7 +148,7 @@ namespace BRIK.Tests.Application.Accounts
             string password = new string('a', length);
 
             var result = await service.RegisterAsync(
-                new RegisterRequest("coder_01", "coder@example.com", password, password),
+                new RegisterRequest("coder_01", "coder@example.com", password, password, "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsFailure);
@@ -172,7 +172,7 @@ namespace BRIK.Tests.Application.Accounts
             string password = new string('a', length);
 
             var result = await service.RegisterAsync(
-                new RegisterRequest("coder_01", "coder@example.com", password, password),
+                new RegisterRequest("coder_01", "coder@example.com", password, password, "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsSuccess);
@@ -317,7 +317,7 @@ namespace BRIK.Tests.Application.Accounts
             var service = CreateService(users, new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
 
             var result = await service.RegisterAsync(
-                new RegisterRequest(userName, email, "example-pass-1", "example-pass-1"),
+                new RegisterRequest(userName, email, "example-pass-1", "example-pass-1", "127.0.0.1"),
                 CancellationToken.None);
 
             Assert.True(result.IsFailure);
@@ -334,7 +334,7 @@ namespace BRIK.Tests.Application.Accounts
                 new InMemoryUserRepository(), new StubPasswordHasher(), uow, new StubClock(DateTime.UtcNow));
 
             await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterAsync(
-                new RegisterRequest("coder_01", "a@b.com", "example-pass-1", "example-pass-1"),
+                new RegisterRequest("coder_01", "a@b.com", "example-pass-1", "example-pass-1", "127.0.0.1"),
                 CancellationToken.None));
         }
 

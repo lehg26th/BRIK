@@ -286,6 +286,104 @@
         update();
     }
 
+    var REVEAL_DURATION_MS = 560;
+    var REVEAL_STAGGER_MS = 70;
+    var REVEAL_MAX_DELAY_MS = 350;
+
+    function initScrollReveal() {
+        var elements = document.querySelectorAll('[data-reveal]');
+        if (!elements.length || prefersReducedMotion() || typeof window.IntersectionObserver !== 'function') {
+            return;
+        }
+
+        var viewportH = window.innerHeight || root.clientHeight || 0;
+        var pending = [];
+        Array.prototype.forEach.call(elements, function (el) {
+            if (el.getBoundingClientRect().top < viewportH) {
+                el.classList.add('is-revealed');
+            } else {
+                pending.push(el);
+            }
+        });
+
+        if (!pending.length) {
+            return;
+        }
+
+        var observer = null;
+
+        function finishReveal(el) {
+            if (el._brikRevealTimer) {
+                window.clearTimeout(el._brikRevealTimer);
+                el._brikRevealTimer = 0;
+            }
+            el.classList.remove('is-revealing');
+            el.style.removeProperty('--reveal-delay');
+        }
+
+        function showNow(el) {
+            observer.unobserve(el);
+            finishReveal(el);
+            el.classList.add('is-revealed');
+        }
+
+        function reveal(el, delay) {
+            observer.unobserve(el);
+            if (el.classList.contains('is-revealed')) {
+                return;
+            }
+            if (delay > 0) {
+                el.style.setProperty('--reveal-delay', delay + 'ms');
+            }
+            el.classList.add('is-revealing', 'is-revealed');
+            el._brikRevealTimer = window.setTimeout(function () {
+                el._brikRevealTimer = 0;
+                finishReveal(el);
+            }, REVEAL_DURATION_MS + delay + 80);
+        }
+
+        function revealGroup(el) {
+            var parent = el.parentElement;
+            return parent && parent.closest ? parent.closest('[data-reveal-group]') : null;
+        }
+
+        observer = new window.IntersectionObserver(function (entries) {
+            var batch = [];
+            entries.forEach(function (entry) {
+                var el = entry.target;
+                if (entry.isIntersecting) {
+                    var group = revealGroup(el);
+                    var index = 0;
+                    if (group) {
+                        for (var i = 0; i < batch.length; i++) {
+                            if (batch[i] === group) {
+                                index++;
+                            }
+                        }
+                        batch.push(group);
+                    }
+                    reveal(el, Math.min(index * REVEAL_STAGGER_MS, REVEAL_MAX_DELAY_MS));
+                } else if (entry.boundingClientRect.bottom <= 0) {
+                    showNow(el);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+        pending.forEach(function (el) {
+            observer.observe(el);
+        });
+
+        document.addEventListener('focusin', function (event) {
+            var target = event.target;
+            var el = target && target.closest ? target.closest('[data-reveal]') : null;
+            if (el && !el.classList.contains('is-revealed')) {
+                showNow(el);
+            }
+        });
+
+        root.classList.add('js-reveal');
+    }
+
     function initAutoHideAlerts() {
         var elements = document.querySelectorAll('[data-autohide-ms]');
         if (!elements.length) {
@@ -1557,30 +1655,19 @@
         });
     }
 
-    function initLogoutConfirm() {
+    var openConfirm = (function () {
         var modal = null;
         var dialog = null;
+        var iconBox = null;
+        var titleEl = null;
+        var subEl = null;
         var cancelBtn = null;
         var confirmBtn = null;
-        var inertTargets = document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top');
         var opened = false;
         var hideTimer = 0;
         var pressedOnBackdrop = false;
-        var pendingTrigger = null;
-        var returnFocus = null;
-        var confirmedTrigger = null;
-
-        function hideDropdown(trigger) {
-            var wrap = trigger && trigger.closest ? trigger.closest('.brik-user') : null;
-            var toggle = wrap ? wrap.querySelector('[data-bs-toggle="dropdown"]') : null;
-            if (toggle && window.bootstrap && window.bootstrap.Dropdown) {
-                var instance = window.bootstrap.Dropdown.getOrCreateInstance(toggle);
-                if (instance && typeof instance.hide === 'function') {
-                    instance.hide();
-                }
-            }
-            return toggle;
-        }
+        var activeInertTargets = null;
+        var currentOptions = null;
 
         function ensureModal() {
             if (modal) {
@@ -1588,7 +1675,7 @@
             }
 
             modal = document.createElement('div');
-            modal.id = 'brikLogoutModal';
+            modal.id = 'brikConfirmModal';
             modal.className = 'brik-modal';
             modal.hidden = true;
 
@@ -1596,32 +1683,29 @@
             dialog.className = 'brik-modal__dialog brik-confirm-dialog';
             dialog.setAttribute('role', 'dialog');
             dialog.setAttribute('aria-modal', 'true');
-            dialog.setAttribute('aria-labelledby', 'brikLogoutModalTitle');
-            dialog.setAttribute('aria-describedby', 'brikLogoutModalSub');
+            dialog.setAttribute('aria-labelledby', 'brikConfirmModalTitle');
+            dialog.setAttribute('aria-describedby', 'brikConfirmModalSub');
             dialog.setAttribute('tabindex', '-1');
 
             var closeBtn = document.createElement('button');
             closeBtn.type = 'button';
             closeBtn.className = 'brik-modal__close';
-            closeBtn.setAttribute('data-logout-close', 'true');
+            closeBtn.setAttribute('data-brik-confirm-close', 'true');
             closeBtn.setAttribute('aria-label', 'Đóng');
             closeBtn.setAttribute('title', 'Đóng');
             closeBtn.appendChild(createLucideIcon('x', ''));
 
-            var iconBox = document.createElement('div');
+            iconBox = document.createElement('div');
             iconBox.className = 'brik-confirm-icon';
             iconBox.setAttribute('aria-hidden', 'true');
-            iconBox.appendChild(createLucideIcon('log-out', ''));
 
-            var title = document.createElement('h2');
-            title.id = 'brikLogoutModalTitle';
-            title.className = 'brik-auth-title';
-            title.textContent = 'Đăng xuất?';
+            titleEl = document.createElement('h2');
+            titleEl.id = 'brikConfirmModalTitle';
+            titleEl.className = 'brik-auth-title';
 
-            var sub = document.createElement('p');
-            sub.id = 'brikLogoutModalSub';
-            sub.className = 'brik-auth-sub';
-            sub.textContent = 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản BRIK không?';
+            subEl = document.createElement('p');
+            subEl.id = 'brikConfirmModalSub';
+            subEl.className = 'brik-auth-sub';
 
             var actions = document.createElement('div');
             actions.className = 'brik-confirm-actions';
@@ -1629,26 +1713,23 @@
             cancelBtn = document.createElement('button');
             cancelBtn.type = 'button';
             cancelBtn.className = 'brik-confirm-btn brik-confirm-btn--cancel';
-            cancelBtn.setAttribute('data-logout-close', 'true');
-            cancelBtn.textContent = 'Hủy';
+            cancelBtn.setAttribute('data-brik-confirm-close', 'true');
 
             confirmBtn = document.createElement('button');
             confirmBtn.type = 'button';
             confirmBtn.className = 'brik-confirm-btn brik-confirm-btn--danger';
-            confirmBtn.setAttribute('data-logout-confirm', 'true');
-            confirmBtn.textContent = 'Đăng xuất';
+            confirmBtn.setAttribute('data-brik-confirm-ok', 'true');
 
             actions.appendChild(cancelBtn);
             actions.appendChild(confirmBtn);
 
             dialog.appendChild(closeBtn);
             dialog.appendChild(iconBox);
-            dialog.appendChild(title);
-            dialog.appendChild(sub);
+            dialog.appendChild(titleEl);
+            dialog.appendChild(subEl);
             dialog.appendChild(actions);
             modal.appendChild(dialog);
             document.body.appendChild(modal);
-            renderIcons();
 
             modal.addEventListener('mousedown', function (event) {
                 pressedOnBackdrop = event.target === modal;
@@ -1662,45 +1743,44 @@
                     pressedOnBackdrop = false;
                     return;
                 }
-                if (event.target.closest && event.target.closest('[data-logout-close]')) {
+                if (event.target.closest && event.target.closest('[data-brik-confirm-close]')) {
                     close(false);
                     return;
                 }
-                if (event.target.closest && event.target.closest('[data-logout-confirm]')) {
-                    confirmLogout();
+                if (event.target.closest && event.target.closest('[data-brik-confirm-ok]')) {
+                    confirmSelection();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (!opened) {
+                    return;
+                }
+                if (event.key === 'Escape' || event.key === 'Esc') {
+                    event.preventDefault();
+                    close(false);
+                } else if (event.key === 'Tab') {
+                    trapModalTab(dialog, event);
                 }
             });
 
             return modal;
         }
 
-        function open(trigger, toggle) {
-            ensureModal();
-            window.clearTimeout(hideTimer);
-            pendingTrigger = trigger;
-            returnFocus = (toggle && isRendered(toggle)) ? toggle : trigger;
-            if (confirmBtn) {
-                confirmBtn.disabled = false;
-            }
-            if (!opened) {
-                opened = true;
-                modal.hidden = false;
-                root.classList.add('brik-modal-open');
-                setModalInert(inertTargets, true);
-                void modal.offsetWidth;
-                modal.classList.add('is-open');
-            }
-            focusElement(cancelBtn || dialog);
-        }
-
-        function close(skipRestoreFocus) {
+        function close(confirmed) {
             if (!opened) {
                 return;
             }
+            var opts = currentOptions;
+            currentOptions = null;
             opened = false;
             modal.classList.remove('is-open');
             root.classList.remove('brik-modal-open');
-            setModalInert(inertTargets, false);
+            if (activeInertTargets) {
+                setModalInert(activeInertTargets, false);
+                activeInertTargets = null;
+            }
+
             if (prefersReducedMotion()) {
                 modal.hidden = true;
             } else {
@@ -1710,37 +1790,100 @@
                     }
                 }, 220);
             }
-            var target = !skipRestoreFocus && returnFocus && document.body.contains(returnFocus)
-                ? returnFocus
-                : null;
-            pendingTrigger = null;
-            returnFocus = null;
-            if (target) {
-                focusElement(target);
+
+            if (!confirmed && opts) {
+                var target = opts.returnFocus && document.body.contains(opts.returnFocus)
+                    ? opts.returnFocus
+                    : null;
+                if (target) {
+                    focusElement(target);
+                }
+                if (typeof opts.onCancel === 'function') {
+                    opts.onCancel();
+                }
             }
         }
 
-        function confirmLogout() {
-            var trigger = pendingTrigger;
-            if (!trigger) {
+        function confirmSelection() {
+            var opts = currentOptions;
+            if (!opts) {
                 close(false);
                 return;
             }
-            if (confirmBtn) {
+            if (confirmBtn && opts.disableOnConfirm) {
                 confirmBtn.disabled = true;
             }
-            clearWorkspaceArea();
             close(true);
+            if (typeof opts.onConfirm === 'function') {
+                opts.onConfirm();
+            }
+        }
 
-            var href = trigger.getAttribute('href') || '';
-            var postBackMatch = href.match(/^javascript:\s*__doPostBack\(\s*'([^']+)'\s*,\s*'([^']*)'\s*\)\s*;?$/);
-            if (postBackMatch && typeof window.__doPostBack === 'function') {
-                window.__doPostBack(postBackMatch[1], postBackMatch[2]);
-                return;
+        return function (options) {
+            ensureModal();
+            window.clearTimeout(hideTimer);
+
+            var opts = options || {};
+            currentOptions = opts;
+
+            var isPrimary = opts.tone === 'primary';
+            iconBox.className = isPrimary ? 'brik-confirm-icon brik-confirm-icon--primary' : 'brik-confirm-icon';
+            while (iconBox.firstChild) {
+                iconBox.removeChild(iconBox.firstChild);
+            }
+            iconBox.appendChild(createLucideIcon(opts.icon || 'alert-triangle', ''));
+
+            titleEl.textContent = opts.title || 'Xác nhận thao tác?';
+            subEl.textContent = opts.message || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+            cancelBtn.textContent = opts.cancelText || 'Hủy';
+            confirmBtn.textContent = opts.confirmText || 'Xác nhận';
+            confirmBtn.className = isPrimary
+                ? 'brik-confirm-btn brik-confirm-btn--primary'
+                : 'brik-confirm-btn brik-confirm-btn--danger';
+            confirmBtn.disabled = false;
+
+            renderIcons();
+
+            activeInertTargets = document.querySelectorAll('.brik-skip, .app-header, .app-main, .app-footer, .back-to-top');
+            if (!opened) {
+                opened = true;
+                modal.hidden = false;
+                root.classList.add('brik-modal-open');
+                setModalInert(activeInertTargets, true);
+                void modal.offsetWidth;
+                modal.classList.add('is-open');
             }
 
-            confirmedTrigger = trigger;
-            trigger.click();
+            focusElement(cancelBtn || dialog);
+        };
+    })();
+
+    function triggerAction(trigger) {
+        if (!trigger) {
+            return;
+        }
+        var href = trigger.getAttribute('href') || '';
+        var postBackMatch = href.match(/^javascript:\s*__doPostBack\(\s*'([^']+)'\s*,\s*'([^']*)'\s*\)\s*;?$/);
+        if (postBackMatch && typeof window.__doPostBack === 'function') {
+            window.__doPostBack(postBackMatch[1], postBackMatch[2]);
+            return;
+        }
+
+        trigger._brikConfirmBypass = true;
+        trigger.click();
+    }
+
+    function initLogoutConfirm() {
+        function hideDropdown(trigger) {
+            var wrap = trigger && trigger.closest ? trigger.closest('.brik-user') : null;
+            var toggle = wrap ? wrap.querySelector('[data-bs-toggle="dropdown"]') : null;
+            if (toggle && window.bootstrap && window.bootstrap.Dropdown) {
+                var instance = window.bootstrap.Dropdown.getOrCreateInstance(toggle);
+                if (instance && typeof instance.hide === 'function') {
+                    instance.hide();
+                }
+            }
+            return toggle;
         }
 
         document.addEventListener('click', function (event) {
@@ -1753,8 +1896,8 @@
             if (!logoutLink) {
                 return;
             }
-            if (confirmedTrigger && confirmedTrigger === logoutLink) {
-                confirmedTrigger = null;
+            if (logoutLink._brikConfirmBypass) {
+                delete logoutLink._brikConfirmBypass;
                 return;
             }
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -1764,19 +1907,55 @@
             event.preventDefault();
             event.stopPropagation();
             var toggle = hideDropdown(logoutLink);
-            open(logoutLink, toggle);
+            openConfirm({
+                icon: 'log-out',
+                title: 'Đăng xuất?',
+                message: 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản BRIK không?',
+                confirmText: 'Đăng xuất',
+                tone: 'danger',
+                disableOnConfirm: true,
+                returnFocus: (toggle && isRendered(toggle)) ? toggle : logoutLink,
+                onConfirm: function () {
+                    clearWorkspaceArea();
+                    triggerAction(logoutLink);
+                }
+            });
         });
+    }
 
-        document.addEventListener('keydown', function (event) {
-            if (!opened) {
+    function initConfirmLinks() {
+        document.addEventListener('click', function (event) {
+            var trigger = event.target && event.target.closest ? event.target.closest('[data-brik-confirm]') : null;
+            if (!trigger) {
                 return;
             }
-            if (event.key === 'Escape' || event.key === 'Esc') {
-                event.preventDefault();
-                close(false);
-            } else if (event.key === 'Tab') {
-                trapModalTab(dialog, event);
+            if (trigger._brikConfirmBypass) {
+                delete trigger._brikConfirmBypass;
+                return;
             }
+            if (trigger.disabled || trigger.getAttribute('aria-disabled') === 'true' || trigger.classList.contains('disabled')) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            openConfirm({
+                icon: trigger.getAttribute('data-brik-confirm-icon') || 'alert-triangle',
+                title: trigger.getAttribute('data-brik-confirm-title') || 'Xác nhận thao tác?',
+                message: trigger.getAttribute('data-brik-confirm') || 'Bạn có chắc chắn muốn thực hiện thao tác này?',
+                confirmText: trigger.getAttribute('data-brik-confirm-ok') || 'Xác nhận',
+                tone: trigger.getAttribute('data-brik-confirm-tone') || 'danger',
+                disableOnConfirm: true,
+                returnFocus: trigger,
+                onConfirm: function () {
+                    triggerAction(trigger);
+                }
+            });
         });
     }
 
@@ -1955,6 +2134,7 @@
 
     var hasServerToast = initServerToasts();
     onReady(renderIcons);
+    onReady(initScrollReveal);
     onReady(initTheme);
     onReady(initSmartHeader);
     onReady(initBackToTop);
@@ -1965,6 +2145,7 @@
     onReady(initCustomSelects);
     onReady(initAuthModal);
     onReady(initLogoutConfirm);
+    onReady(initConfirmLinks);
     onReady(function () {
         initAreaTransitionToast(hasServerToast);
     });
@@ -1981,6 +2162,8 @@
         focusElement: focusElement,
         trapModalTab: trapModalTab,
         setModalInert: setModalInert,
+        confirm: openConfirm,
+        triggerAction: triggerAction,
         toast: toast,
         dismissToasts: dismissToasts
     };

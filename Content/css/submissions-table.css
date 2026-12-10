@@ -1,9 +1,9 @@
 .sub-table-card {
     background: var(--color-bg-surface);
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.04);
+    box-shadow: var(--shadow-surface);
 }
 
 .sub-table-header-bar {

@@ -131,6 +131,64 @@
                 </asp:ListView>
             </div>
 
+            <div class="pl-skeleton" data-pl-skeleton="true" hidden="hidden" aria-hidden="true">
+                <table class="pl-table">
+                    <thead>
+                        <tr>
+                            <th class="pl-col-status">Trạng thái</th>
+                            <th>Tiêu đề</th>
+                            <th>Tag</th>
+                            <th class="is-end">Tỉ lệ AC</th>
+                            <th class="is-end">Độ khó</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                        <tr>
+                            <td class="pl-cell-status"><span class="brik-skel brik-skel--dot"></span></td>
+                            <td><span class="brik-skel pl-skel-title"></span><span class="brik-skel pl-skel-slug"></span></td>
+                            <td><span class="brik-skel pl-skel-tags"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-ac"></span></td>
+                            <td class="is-end"><span class="brik-skel pl-skel-badge"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
             <asp:PlaceHolder ID="phPager" runat="server">
                 <div id="divPager" runat="server" class="pl-pager">
                     <nav aria-label="Phân trang" class="pg">
@@ -290,6 +348,9 @@
             if (!input || typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') return;
 
             var DEBOUNCE_MS = 280;
+            var SKELETON_DELAY_MS = 150;
+            var skeleton = document.querySelector('[data-pl-skeleton="true"]');
+            var skeletonTimer = null;
             var timerId = null;
             var isComposing = false;
             var activeController = null;
@@ -312,6 +373,25 @@
                 if (cur && next && cur.parentNode) {
                     cur.parentNode.replaceChild(document.importNode(next, true), cur);
                 }
+            }
+
+            function showSkeleton() {
+                skeletonTimer = null;
+                var wrap = document.querySelector('.pl-table-wrap');
+                if (!skeleton || !wrap) return;
+                wrap.hidden = true;
+                skeleton.hidden = false;
+            }
+
+            function hideSkeleton() {
+                if (skeletonTimer) {
+                    window.clearTimeout(skeletonTimer);
+                    skeletonTimer = null;
+                }
+                if (!skeleton) return;
+                skeleton.hidden = true;
+                var wrap = document.querySelector('.pl-table-wrap');
+                if (wrap) wrap.hidden = false;
             }
 
             function syncPager(mainEl, nextDoc) {
@@ -339,6 +419,8 @@
                 var targetUrl = buildSearchUrl(query);
                 var tableWrap = document.querySelector('.pl-table-wrap');
                 if (tableWrap) tableWrap.setAttribute('aria-busy', 'true');
+                if (skeletonTimer) window.clearTimeout(skeletonTimer);
+                skeletonTimer = window.setTimeout(showSkeleton, SKELETON_DELAY_MS);
 
                 window.fetch(targetUrl, {
                     credentials: 'same-origin',
@@ -374,6 +456,7 @@
                 }).finally(function () {
                     if (mySeq === requestSeq) {
                         activeController = null;
+                        hideSkeleton();
                         var curWrap = document.querySelector('.pl-table-wrap');
                         if (curWrap) curWrap.removeAttribute('aria-busy');
                     }
