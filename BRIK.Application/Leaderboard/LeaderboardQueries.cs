@@ -6,9 +6,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Leaderboard
 {
-    /// <summary>
-    /// Coordinates leaderboard pagination and current-user rank lookup (F-34, GĐ-13).
-    /// </summary>
     public sealed class LeaderboardQueries : ILeaderboardQueries
     {
         public const int DefaultPageSize = 10;

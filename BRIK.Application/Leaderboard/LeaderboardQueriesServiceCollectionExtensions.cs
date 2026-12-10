@@ -3,10 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BRIK.Application.Leaderboard
 {
-    /// <summary>
-    /// Additive DI registration for <see cref="ILeaderboardQueries"/>.
-    /// Requires <see cref="ILeaderboardReadStore"/> and <see cref="Abstractions.ICurrentUser"/>.
-    /// </summary>
+    /// <summary>Requires <see cref="ILeaderboardReadStore"/> and <see cref="Abstractions.ICurrentUser"/> registrations.</summary>
     public static class LeaderboardQueriesServiceCollectionExtensions
     {
         public static IServiceCollection AddLeaderboardQueries(this IServiceCollection services)

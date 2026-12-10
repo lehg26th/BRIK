@@ -14,10 +14,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin problem management list page (/Admin/Problems.aspx, F-16, F-18, UC-11).
-    /// Thin UI code-behind delegating reads, status transitions, and authorization checks to Application services.
-    /// </summary>
     public partial class Problems : Page
     {
         protected const string CommandPublishProblem = "PublishProblem";

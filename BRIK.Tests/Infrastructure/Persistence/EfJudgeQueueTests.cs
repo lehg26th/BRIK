@@ -15,7 +15,7 @@ using Xunit;
 namespace BRIK.Tests.Infrastructure.Persistence
 {
     /// <summary>
-    /// T29 / F-24 / F-31 / NF-15 against LocalDB. Own database (not the shared "Database" collection) because these
+    /// Against LocalDB. Own database (not the shared "Database" collection) because these
     /// tests count rows by status; every test starts from an empty Submissions table.
     /// </summary>
     [Trait("Category", "Database")]
@@ -76,8 +76,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 return db.Submissions.AsNoTracking().ToDictionary(s => s.Id, s => s.Status);
             }
         }
-
-        // ---------- ClaimPendingAsync ----------
 
         [Fact]
         public async Task Claim_ReturnsOldestFirstByIdAndMarksRunning()
@@ -214,8 +212,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             Assert.All(Statuses().Values, s => Assert.Equal(SubmissionStatus.Running, s));
         }
 
-        // ---------- RequeueRunningAsync ----------
-
         [Fact]
         public async Task RequeueRunning_ReturnsCountAndOnlyTouchesRunning()
         {
@@ -243,8 +239,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Empty(db.ChangeTracker.Entries().Where(e => e.State != EntityState.Unchanged));
             }
         }
-
-        // ---------- RequeueAsync(ids) ----------
 
         [Fact]
         public async Task Requeue_OnlyRequeuesIdsStillRunning()

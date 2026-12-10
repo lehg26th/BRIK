@@ -3,7 +3,7 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Accounts
 {
     /// <summary>
-    /// Minimal user state checked per request to revoke sessions of locked accounts (F-09, GĐ-04)
+    /// Minimal user state checked per request to revoke sessions of locked accounts
     /// and reflect server-side role changes immediately.
     /// </summary>
     public sealed class ActiveUserStateDto

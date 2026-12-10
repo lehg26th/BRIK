@@ -6,7 +6,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin read queries for viewing a problem's full test cases including hidden tests (F-19, BR-19).</summary>
     public sealed class AdminTestCaseQueries : IAdminTestCaseQueries
     {
         private readonly ICurrentUser _currentUser;

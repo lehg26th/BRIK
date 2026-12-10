@@ -57,8 +57,6 @@ namespace BRIK.Tests.Domain
                 () => Comment.Create(1, Author, new string('x', 2001), T0));
         }
 
-        // ---- Reply BR-15 ----
-
         [Fact]
         public void Reply_ToSavedRoot_SetsParentAndInheritsProblem()
         {
@@ -103,8 +101,6 @@ namespace BRIK.Tests.Domain
         {
             DomainTestHelper.AssertCode(DomainErrorCodes.InvalidValue, () => Root().Reply(0, "x", T0));
         }
-
-        // ---- Edit ----
 
         [Fact]
         public void Edit_ByAuthor_UpdatesBodyAndEditedAt()
@@ -151,11 +147,9 @@ namespace BRIK.Tests.Domain
         [Fact]
         public void Edit_AdminWhoIsNotAuthor_IsStillForbidden()
         {
-            // Only the author edits (BR-16); Edit has no admin override.
+            // Only the author edits; Edit has no admin override.
             DomainTestHelper.AssertCode(DomainErrorCodes.CommentNotAuthor, () => Root().Edit(999, "x", T0));
         }
-
-        // ---- Delete ----
 
         [Fact]
         public void Delete_ByAuthor_SoftDeletes()

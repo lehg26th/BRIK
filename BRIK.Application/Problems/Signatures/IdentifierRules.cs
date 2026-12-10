@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 namespace BRIK.Application.Problems.Signatures
 {
     /// <summary>
-    /// BR-24 rules for function/parameter names. These names are pasted into generated C#, Python 3 and
-    /// C++ source (F-14 templates, F-24 judge driver), so this is the code-injection boundary:
+    /// Rules for function/parameter names. These names are pasted into generated C#, Python 3 and
+    /// C++ source (starter code, judge driver), so this is the code-injection boundary:
     /// <list type="bullet">
     /// <item><c>^[A-Za-z][A-Za-z0-9_]*$</c>, 1..50 chars, no <c>__</c>. No leading <c>_</c> because C++ reserves
     /// <c>_X</c>/<c>__</c>; as a bonus, generators may use <c>_brik...</c> names for their own locals without clashes.</item>
@@ -51,23 +51,23 @@ namespace BRIK.Application.Problems.Signatures
             "requires", "signed", "static_assert", "static_cast", "template", "thread_local", "typedef",
             "typeid", "typename", "union", "unsigned", "wchar_t", "xor", "xor_eq", "NULL",
 
-            // Names used by the generated templates / judge drivers (F-14, F-24)
+            // Names used by the generated templates / judge drivers
             "Solution", "Program", "Main", "main", "self", "cls", "std", "vector", "cin", "cout", "endl",
             "List", "json", "sys", "System", "Console", "String",
 
-            // Python builtins/modules (audit M-2): a parameter with this name shadows a builtin the
+            // Python builtins/modules: a parameter with this name shadows a builtin the
             // generated driver or the user's code relies on, or an imported module.
             "len", "str", "int", "float", "list", "dict", "set", "tuple", "range", "input", "open", "eval",
             "exec", "print", "map", "filter", "sum", "min", "max", "abs", "sorted", "object", "type", "id",
             "iter", "next", "os", "sys", "subprocess", "builtins", "math",
 
-            // C/C++ library functions, macros and typedefs (audit M-2): with <bits/stdc++.h>/<cstdio> and
+            // C/C++ library functions, macros and typedefs: with <bits/stdc++.h>/<cstdio> and
             // "using namespace std" these names clash or are macros, so the generated program would not compile.
             "printf", "scanf", "puts", "gets", "system", "exit", "abort", "malloc", "free", "stdin", "stdout",
             "stderr", "size_t", "int64_t", "int32_t", "EOF", "INT_MAX", "INT_MIN", "LLONG_MAX", "LLONG_MIN",
             "assert", "string", "map", "set",
 
-            // C# BCL types and object members (audit M-2): hide types the driver uses or members of Solution.
+            // C# BCL types and object members: hide types the driver uses or members of Solution.
             "Math", "Object", "Array", "Exception", "Equals", "ToString", "GetHashCode", "GetType", "Linq"
         };
 

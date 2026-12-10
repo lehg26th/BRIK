@@ -3,7 +3,7 @@ using BRIK.Application.Abstractions;
 namespace BRIK.Application.Common
 {
     /// <summary>
-    /// Shared defense-in-depth Admin role guard for Application services (F-05 AC3, NF-25).
+    /// Defense-in-depth Admin role guard shared by Application services.
     /// Web.config &lt;location path="Admin"&gt; is layer 1; every Admin service calls this as layer 2.
     /// </summary>
     public static class AdminAuthorization

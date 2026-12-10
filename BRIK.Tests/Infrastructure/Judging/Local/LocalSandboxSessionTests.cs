@@ -208,7 +208,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             finally { s.Dispose(); }
         }
 
-        // ---- IsOutOfMemory decision table (limit 1000 => threshold 900) ----
+        // IsOutOfMemory decision table (limit 1000 => threshold 900)
         [Theory]
         [InlineData(true, 137, 1000, false)]   // timed out
         [InlineData(false, 0, 1000, false)]    // clean exit
@@ -227,7 +227,6 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             Assert.False(LocalSandboxSession.IsOutOfMemory(false, 1, 100, 0));
         }
 
-        // ---- SanitizeCompilerMessage ----
         private const string SlotPath = @"C:\brik-judge\slots\0";
         private const string RootPath = @"C:\brik-judge";
 

@@ -26,8 +26,8 @@ namespace BRIK.Application.Judging
     /// <item>stdin/stdout use binary mode with raw UTF-8 bytes so Vietnamese/emoji and <c>\n</c> are not altered by
     /// the Windows CRT text mode. Both <c>std::cout</c> and C <c>stdout</c> are redirected to <c>stderr</c> while
     /// the user's method runs, so stdout carries only the result line.</item>
-    /// <item>Driver identifiers live in <c>namespace _brik_driver</c> with <c>_brik_</c> prefixes, which BR-24
-    /// forbids in user signatures.</item>
+    /// <item>Driver identifiers live in <c>namespace _brik_driver</c> with <c>_brik_</c> prefixes, which the
+    /// signature rules forbid in user names.</item>
     /// </list>
     /// </summary>
     internal sealed class CppJudgeDriverStrategy : IJudgeDriverStrategy

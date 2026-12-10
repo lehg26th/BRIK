@@ -6,7 +6,6 @@ using Xunit;
 
 namespace BRIK.Tests.Application.Judging
 {
-    /// <summary>BR-11 verdict priority, BR-23 / Q-32 comparison as used by the judge template.</summary>
     public class JudgeTemplateClassifyTests
     {
         private static RunResult Run(bool timedOut = false, bool oom = false, int exit = 0,

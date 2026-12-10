@@ -5,7 +5,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin read-side use cases for listing and editing problems (F-16, F-17).</summary>
     public interface IAdminProblemQueries
     {
         Task<Result<IReadOnlyList<AdminProblemListItemDto>>> GetProblemsAsync(CancellationToken cancellationToken);

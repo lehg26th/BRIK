@@ -34,8 +34,6 @@ namespace BRIK.Tests.Domain
             return p;
         }
 
-        // ---- Create / Update ----
-
         [Fact]
         public void Create_Valid_StartsAsDraftWithDetails()
         {
@@ -162,8 +160,6 @@ namespace BRIK.Tests.Domain
                 () => NewProblem().Update("t", Slug.Create("a"), "d", Difficulty.Easy, "{}", 0, 256));
         }
 
-        // ---- Lifecycle BR-17 ----
-
         [Fact]
         public void Publish_DraftWithSampleAndHidden_BecomesPublished()
         {
@@ -249,8 +245,6 @@ namespace BRIK.Tests.Domain
             p.Archive();
             DomainTestHelper.AssertCode(DomainErrorCodes.ProblemInvalidTransition, () => p.Archive());
         }
-
-        // ---- Test cases BR-18 ----
 
         [Fact]
         public void AddTestCase_Valid_AddedAndCounted()
@@ -479,8 +473,6 @@ namespace BRIK.Tests.Domain
             Assert.Equal(2, p.HiddenTestCount);
         }
 
-        // ---- Tags ----
-
         private static Tag NewTag(string name, int id)
         {
             return Tag.Create(name, T0).WithId(id);
@@ -615,8 +607,6 @@ namespace BRIK.Tests.Domain
             p.SetTags(null);
             Assert.Empty(p.Tags);
         }
-
-        // ---- Tag entity ----
 
         [Fact]
         public void Tag_Create_TrimsAndEnforcesLength()

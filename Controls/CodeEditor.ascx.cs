@@ -8,15 +8,15 @@ using BRIK.Domain.Enums;
 namespace BRIK.Controls
 {
     /// <summary>
-    /// CodeMirror 5 editor with a C# / Python 3 / C++ dropdown (F-14). Switching language happens on the client
+    /// CodeMirror 5 editor with a C# / Python 3 / C++ dropdown. Switching language happens on the client
     /// (Scripts/editor.js): the starter code of every language is embedded in data-templates, and the editor asks
-    /// for confirmation before overwriting code the user has edited (GĐ-30). The code is posted through a
+    /// for confirmation before overwriting code the user has edited. The code is posted through a
     /// HiddenField; the selected language through the dropdown.
     /// </summary>
     /// <remarks>
     /// Properties are applied at PreRenderComplete, i.e. after the page's RegisterAsyncTask work has loaded the data.
     /// Set <see cref="ReadOnly"/> + <see cref="InitialCode"/> + <see cref="DefaultLanguage"/> to show a stored
-    /// submission (T28).
+    /// submission.
     /// </remarks>
     public partial class CodeEditor : UserControl
     {
@@ -52,7 +52,7 @@ namespace BRIK.Controls
 
         public string MissingStarterCodeMessage { get; set; }
 
-        /// <summary>Code posted by the user (raw, not validated). The service checks emptiness and length (GĐ-29).</summary>
+        /// <summary>Code posted by the user (raw, not validated). The service checks emptiness and length.</summary>
         public string SourceCode
         {
             get { return hfSource.Value ?? string.Empty; }

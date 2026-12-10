@@ -9,8 +9,8 @@ namespace BRIK.Domain.Entities
 {
     /// <summary>
     /// Problem aggregate root. Owns its <see cref="TestCase"/>s and its tag set (ProblemTags).
-    /// Enforces lengths (BR-03), limits, lifecycle (BR-17) and test Order uniqueness (BR-18).
-    /// Slug uniqueness (BR-01) is a DB/Application rule.
+    /// Enforces lengths, limits, lifecycle and test Order uniqueness.
+    /// Slug uniqueness is a DB/Application rule.
     /// </summary>
     public class Problem : BaseEntity
     {
@@ -18,12 +18,12 @@ namespace BRIK.Domain.Entities
         public const int MaxSlugLength = ValueObjects.Slug.MaxLength;
         public const int MaxFunctionSignatureLength = 2000;
 
-        public const int DefaultTimeLimitMs = 2000;    // GĐ-07
-        public const int DefaultMemoryLimitMb = 256;   // GĐ-07
+        public const int DefaultTimeLimitMs = 2000;
+        public const int DefaultMemoryLimitMb = 256;
         public const int MinTimeLimitMs = 1;
-        public const int MaxTimeLimitMs = 10000;       // assumption, Q-14
+        public const int MaxTimeLimitMs = 10000;
         public const int MinMemoryLimitMb = 1;
-        public const int MaxMemoryLimitMb = 1024;      // assumption, Q-14
+        public const int MaxMemoryLimitMb = 1024;
 
         private Slug _slug;
 
@@ -53,7 +53,7 @@ namespace BRIK.Domain.Entities
 
         public Difficulty Difficulty { get; private set; }
 
-        /// <summary>JSON function signature; its schema is validated in Application (Q-16).</summary>
+        /// <summary>JSON function signature; its schema is validated in Application.</summary>
         public string FunctionSignature { get; private set; }
 
         public int TimeLimitMs { get; private set; }
@@ -68,14 +68,14 @@ namespace BRIK.Domain.Entities
 
         /// <summary>
         /// ALL test cases (sample AND hidden), ordered by <see cref="TestCase.Order"/>.
-        /// For Admin and JudgeWorker only; public pages must use <see cref="SampleTests"/> (BR-19).
+        /// For Admin and JudgeWorker only; public pages must use <see cref="SampleTests"/>.
         /// </summary>
         public IReadOnlyCollection<TestCase> TestCases
         {
             get { return TestCaseSet.OrderBy(t => t.Order).ToList().AsReadOnly(); }
         }
 
-        /// <summary>Sample (non-hidden) tests only, ordered by Order. Safe for public pages (BR-19).</summary>
+        /// <summary>Sample (non-hidden) tests only, ordered by Order. Safe for public pages.</summary>
         public IReadOnlyCollection<TestCase> SampleTests
         {
             get { return TestCaseSet.Where(t => !t.IsHidden).OrderBy(t => t.Order).ToList().AsReadOnly(); }
@@ -101,13 +101,12 @@ namespace BRIK.Domain.Entities
             get { return TestCaseSet.Count(t => t.IsHidden); }
         }
 
-        /// <summary>True when the test set satisfies BR-17 (≥ 1 sample and ≥ 1 hidden).</summary>
+        /// <summary>Publish requirement: at least one sample and one hidden test.</summary>
         public bool HasRequiredTests
         {
             get { return SampleTestCount >= 1 && HiddenTestCount >= 1; }
         }
 
-        /// <summary>New problems always start as <see cref="ProblemStatus.Draft"/> (F-17).</summary>
         public static Problem Create(string title, Slug slug, string description, Difficulty difficulty,
                                      string functionSignature, int timeLimitMs, int memoryLimitMb, DateTime now)
         {
@@ -123,7 +122,7 @@ namespace BRIK.Domain.Entities
             ApplyDetails(title, slug, description, difficulty, functionSignature, timeLimitMs, memoryLimitMb);
         }
 
-        /// <summary>Draft → Published; requires ≥ 1 sample and ≥ 1 hidden test (BR-17, GĐ-08).</summary>
+        /// <summary>Draft → Published; requires ≥ 1 sample and ≥ 1 hidden test.</summary>
         public void Publish()
         {
             if (Status != ProblemStatus.Draft)
@@ -134,7 +133,7 @@ namespace BRIK.Domain.Entities
             Status = ProblemStatus.Published;
         }
 
-        /// <summary>Published → Archived. Archived is terminal (Q-07).</summary>
+        /// <summary>Published → Archived. Archived is terminal.</summary>
         public void Archive()
         {
             if (Status != ProblemStatus.Published)
@@ -147,7 +146,6 @@ namespace BRIK.Domain.Entities
             return TestCaseSet.FirstOrDefault(t => t.Id == testCaseId && testCaseId != 0);
         }
 
-        /// <summary>Adds a test; Order must be unique within the problem (BR-18).</summary>
         public TestCase AddTestCase(string input, string expectedOutput, bool isHidden, int order, DateTime now)
         {
             EnsureOrderIsFree(order, null);
@@ -156,9 +154,7 @@ namespace BRIK.Domain.Entities
             return testCase;
         }
 
-        /// <summary>
-        /// Updates a test. Keeps Order unique (BR-18) and, if published, keeps ≥ 1 sample and ≥ 1 hidden (GĐ-08).
-        /// </summary>
+        /// <summary>If published, the update must keep ≥ 1 sample and ≥ 1 hidden test.</summary>
         public void UpdateTestCase(int testCaseId, string input, string expectedOutput, bool isHidden, int order)
         {
             var testCase = GetTestCase(testCaseId);

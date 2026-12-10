@@ -2,7 +2,7 @@ using System;
 
 namespace BRIK.Application.Problems.Signatures
 {
-    /// <summary>The 7 value types allowed by BR-24 for <c>params[].type</c> and <c>returns</c>. There is no void.</summary>
+    /// <summary>The 7 value types allowed for <c>params[].type</c> and <c>returns</c>. There is no void.</summary>
     public enum SignatureType
     {
         Int = 1,
@@ -15,7 +15,7 @@ namespace BRIK.Application.Problems.Signatures
     }
 
     /// <summary>
-    /// Two-way mapping between <see cref="SignatureType"/> and its BR-24 spelling (<c>"int[]"</c> ↔
+    /// Two-way mapping between <see cref="SignatureType"/> and its JSON spelling (<c>"int[]"</c> ↔
     /// <see cref="SignatureType.IntArray"/>). Matching is ordinal: case-sensitive and not trimmed.
     /// </summary>
     public static class SignatureTypeNames
@@ -28,7 +28,7 @@ namespace BRIK.Application.Problems.Signatures
         public const string IntArray = "int[]";
         public const string StringArray = "string[]";
 
-        /// <summary>The BR-24 spelling, e.g. <c>"string[]"</c>.</summary>
+        /// <summary>The JSON spelling, e.g. <c>"string[]"</c>.</summary>
         public static string ToName(SignatureType type)
         {
             switch (type)
@@ -44,7 +44,7 @@ namespace BRIK.Application.Problems.Signatures
             }
         }
 
-        /// <summary>False for anything that is not exactly one of the 7 BR-24 names (e.g. "Int", " int", "float").</summary>
+        /// <summary>False for anything that is not exactly one of the 7 type names (e.g. "Int", " int", "float").</summary>
         public static bool TryParse(string name, out SignatureType type)
         {
             switch (name)
@@ -60,7 +60,6 @@ namespace BRIK.Application.Problems.Signatures
             }
         }
 
-        /// <summary>True for <c>int[]</c> and <c>string[]</c>.</summary>
         public static bool IsArray(SignatureType type)
         {
             return type == SignatureType.IntArray || type == SignatureType.StringArray;

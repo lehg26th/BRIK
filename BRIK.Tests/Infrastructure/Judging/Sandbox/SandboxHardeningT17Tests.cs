@@ -12,7 +12,7 @@ using Xunit;
 
 namespace BRIK.Tests.Infrastructure.Judging.Sandbox
 {
-    /// <summary>T17-M1: the sandboxed child never inherits the worker's environment.</summary>
+    /// <summary>The sandboxed child never inherits the worker's environment.</summary>
     public sealed class ProcessRunnerEnvironmentTests : IDisposable
     {
         private static readonly string[] Whitelist =
@@ -124,7 +124,6 @@ namespace BRIK.Tests.Infrastructure.Judging.Sandbox
         }
     }
 
-    /// <summary>T17-M3: UI restrictions of the job.</summary>
     public sealed class JobObjectUiRestrictionsTests
     {
         [DllImport("kernel32.dll", SetLastError = true)]
@@ -163,7 +162,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Sandbox
         }
     }
 
-    /// <summary>T17-M4 data carrier. The drain timeout itself cannot be reproduced inside a Job (see report).</summary>
+    /// <summary>The drain timeout itself cannot be reproduced inside a Job.</summary>
     public sealed class ProcessResultOutputIncompleteTests
     {
         [Fact]

@@ -11,8 +11,8 @@ using BRIK.Domain.Enums;
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
     /// <summary>
-    /// EF6 read-only store for user profile, personal statistics (F-06, F-33, GĐ-05)
-    /// and lightweight session lock/role checks (F-09, GĐ-04).
+    /// Read-only store for user profile, personal statistics
+    /// and lightweight session lock/role checks.
     /// </summary>
     internal sealed class EfAccountProfileReadStore : IAccountProfileReadStore
     {
@@ -56,7 +56,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            // Distinct problems accepted by Submit (BR-10, BR-13, GĐ-09: Archived problems retain earned credit).
+            // Distinct problems accepted by Submit (Archived problems retain earned credit).
             List<Difficulty> solvedDifficulties = await _db.Submissions
                 .AsNoTracking()
                 .Where(s => s.UserId == userId
@@ -73,7 +73,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            // Distinct problems solved per language (BR-10).
+            // Distinct problems solved per language.
             var solvedByLanguage = await _db.Submissions
                 .AsNoTracking()
                 .Where(s => s.UserId == userId
@@ -116,7 +116,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 .Select(x => new ProfileSkillDto { TagName = x.Name, SolvedCount = x.Count })
                 .ToList();
 
-            // Completed Submit breakdown by verdict (excludes InternalError per GĐ-24).
+            // Completed Submit breakdown by verdict (excludes InternalError).
             var verdictCounts = await _db.Submissions
                 .AsNoTracking()
                 .Where(s => s.UserId == userId

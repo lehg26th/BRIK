@@ -5,12 +5,11 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Accounts
 {
     /// <summary>
-    /// Signed-in user's profile and personal statistics (F-06, F-33, GĐ-05).
+    /// Signed-in user's profile and personal statistics.
     /// Statistics count only completed <see cref="SubmissionKind.Submit"/> rows on non-draft problems.
     /// </summary>
     public sealed class UserProfileDto
     {
-        /// <summary>Maximum number of algorithm skills (tags) shown on the profile.</summary>
         public const int MaxSkillCount = 8;
 
         public UserProfileDto()

@@ -10,7 +10,7 @@ using BRIK.Security;
 namespace BRIK.Controls
 {
     /// <summary>
-    /// Sign-in form (UC-02) shared by /Account/Login.aspx and the auth modal of Site.Master.
+    /// Sign-in form shared by /Account/Login.aspx and the auth modal of Site.Master.
     /// The host page must be Async="true" because the submit runs through RegisterAsyncTask.
     /// </summary>
     /// <remarks>

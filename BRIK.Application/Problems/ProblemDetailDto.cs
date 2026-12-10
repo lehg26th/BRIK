@@ -3,9 +3,7 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Problems
 {
-    /// <summary>
-    /// Public problem detail DTO (F-13, F-20). Contains sample tests only — never hidden tests (BR-19).
-    /// </summary>
+    /// <summary>Public problem detail. Contains sample tests only — never hidden tests.</summary>
     public sealed class ProblemDetailDto
     {
         public int Id { get; set; }

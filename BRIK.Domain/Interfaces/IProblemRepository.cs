@@ -7,7 +7,7 @@ namespace BRIK.Domain.Interfaces
 {
     /// <summary>
     /// Write-side access to the Problem aggregate (Problem + TestCases + tag set).
-    /// Loaded aggregates contain HIDDEN tests: never map them to public pages (BR-19);
+    /// Loaded aggregates contain HIDDEN tests: never map them to public pages;
     /// public pages use read queries that project sample tests only.
     /// </summary>
     public interface IProblemRepository
@@ -16,10 +16,10 @@ namespace BRIK.Domain.Interfaces
         /// <returns>Null when not found.</returns>
         Task<Problem> GetForUpdateAsync(int id, CancellationToken cancellationToken);
 
-        /// <summary>BR-01 pre-check. <paramref name="excludeProblemId"/> skips the problem being edited.</summary>
+        /// <summary>Slug uniqueness pre-check. <paramref name="excludeProblemId"/> skips the problem being edited.</summary>
         Task<bool> ExistsBySlugAsync(Slug slug, int? excludeProblemId, CancellationToken cancellationToken);
 
-        /// <summary>BR-06: only published problems accept Run/Submit.</summary>
+        /// <summary>Only published problems accept Run/Submit.</summary>
         Task<bool> IsPublishedAsync(int id, CancellationToken cancellationToken);
 
         void Add(Problem problem);

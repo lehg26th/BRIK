@@ -4,7 +4,7 @@ using System.Web.UI;
 namespace BRIK.Controls
 {
     /// <summary>
-    /// Sign-in / registration modal of Site.Master (UC-01, UC-02), shown to guests only.
+    /// Sign-in / registration modal of Site.Master, shown to guests only.
     /// Hosts <see cref="LoginForm"/> and <see cref="RegisterForm"/>; Scripts/site.js opens it from the
     /// header links that carry data-auth-modal and re-opens it from data-auto-open after a postback.
     /// </summary>

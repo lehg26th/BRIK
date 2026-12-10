@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace BRIK.Application.Problems.Templates
 {
     /// <summary>
-    /// DI registration for <see cref="ICodeTemplateGenerator"/> and its language strategies (F-14).
+    /// DI registration for <see cref="ICodeTemplateGenerator"/> and its language strategies.
     /// Idempotent: calling it more than once registers nothing twice.
     /// </summary>
     public static class CodeTemplateServiceCollectionExtensions

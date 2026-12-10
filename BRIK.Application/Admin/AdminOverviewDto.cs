@@ -2,9 +2,6 @@ using System;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>
-    /// Aggregate platform metrics and database/queue health summary for /Admin/Default.aspx.
-    /// </summary>
     public sealed class AdminOverviewDto
     {
         public int TotalProblems { get; set; }

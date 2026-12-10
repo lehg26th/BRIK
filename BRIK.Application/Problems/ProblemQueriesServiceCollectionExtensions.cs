@@ -6,7 +6,7 @@ namespace BRIK.Application.Problems
 {
     /// <summary>
     /// DI registration for the problem read use cases: <see cref="IProblemQueries"/> (list/detail)
-    /// and <see cref="IProblemWorkspaceQueries"/> (detail + starter code, UC-05).
+    /// and <see cref="IProblemWorkspaceQueries"/> (detail + starter code).
     /// Requires an <see cref="IProblemReadStore"/> and an <see cref="Abstractions.ICurrentUser"/> registration.
     /// </summary>
     public static class ProblemQueriesServiceCollectionExtensions

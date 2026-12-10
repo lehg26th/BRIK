@@ -32,7 +32,7 @@ namespace BRIK.Infrastructure.Judging
         /// <summary>Per-process CPU backstop beyond the time limit; the wall-clock timeout is the real limit.</summary>
         internal const int RunCpuBackstopExtraMs = 1000;
 
-        /// <summary>Stderr characters written to the worker log for a start-up failure (N1).</summary>
+        /// <summary>Stderr characters written to the worker log for a start-up failure.</summary>
         internal const int MaxDiagnosticStderrLength = 300;
 
         private const string TruncationMarker = "\n... (truncated)";
@@ -93,7 +93,7 @@ namespace BRIK.Infrastructure.Judging
 
             if (result.TimedOut) return new CompileResult(false, CompileTimedOutMessage);
 
-            // N1: the compiler process could not start (host problem): not a user compilation error.
+            // The compiler process could not start (host problem): not a user compilation error.
             // The exception becomes InternalError in JudgeService; the slot is still released by Dispose.
             if (InfrastructureExitCodes.IsInfrastructureFailure(result.ExitCode))
             {
@@ -128,7 +128,7 @@ namespace BRIK.Infrastructure.Judging
 
             var outOfMemory = IsOutOfMemory(result.TimedOut, result.ExitCode, result.PeakMemoryBytes, memoryBytes);
 
-            // N1 diagnostics only (JudgeTemplate decides the verdict): stderr is not part of RunResult.
+            // Diagnostics only (JudgeTemplate decides the verdict): stderr is not part of RunResult.
             if (!result.TimedOut && !outOfMemory && InfrastructureExitCodes.IsInfrastructureFailure(result.ExitCode))
                 TraceStartFailure("Program", result);
             else if (!result.TimedOut && result.ExitCode != 0)
@@ -136,7 +136,7 @@ namespace BRIK.Infrastructure.Judging
                     InfrastructureExitCodes.ToHex(result.ExitCode), _slot, result.ElapsedMs,
                     StderrHead(result.Stderr, _slotDir, _options.JudgeRoot, MaxDiagnosticStderrLength));
 
-            // T17-M4: output that never reached EOF is only partial, so it is judged like cut output (never AC).
+            // Output that never reached EOF is only partial, so it is judged like cut output (never AC).
             if (result.OutputIncomplete)
                 Trace.TraceWarning("Program output in slot {0} did not reach EOF after the process ended; judged as truncated.", _slot);
 

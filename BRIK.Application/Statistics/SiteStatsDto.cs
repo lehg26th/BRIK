@@ -2,9 +2,6 @@ using System.Collections.Generic;
 
 namespace BRIK.Application.Statistics
 {
-    /// <summary>
-    /// Aggregate platform counters displayed in the home-page statistics bar.
-    /// </summary>
     public sealed class SiteStatsDto
     {
         public int TotalProblems { get; set; }

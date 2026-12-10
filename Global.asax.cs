@@ -7,10 +7,6 @@ using BRIK.Security;
 
 namespace BRIK
 {
-    /// <summary>
-    /// Application events: DI container lifecycle (T08), global error handling (T10),
-    /// Forms Auth principal restoration (T21), and locked-account session revocation (T24, F-09).
-    /// </summary>
     public class Global : HttpApplication
     {
         public override void Init()

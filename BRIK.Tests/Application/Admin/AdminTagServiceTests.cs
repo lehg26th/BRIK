@@ -17,8 +17,6 @@ namespace BRIK.Tests.Application.Admin
     {
         private static readonly DateTime Now = DomainTestHelper.Now;
 
-        // ---------- CreateAsync ----------
-
         [Fact]
         public async Task CreateAsync_WhenRegularUser_ReturnsForbiddenWithoutTouchingPersistence()
         {
@@ -186,8 +184,6 @@ namespace BRIK.Tests.Application.Admin
             await Assert.ThrowsAsync<InvalidOperationException>(
                 () => service.CreateAsync(new SaveAdminTagRequest("Graph"), CancellationToken.None));
         }
-
-        // ---------- RenameAsync ----------
 
         [Fact]
         public async Task RenameAsync_WhenRegularUser_ReturnsForbiddenWithoutTouchingPersistence()
@@ -364,8 +360,6 @@ namespace BRIK.Tests.Application.Admin
             Assert.Equal(ErrorType.Conflict, result.Error.Type);
             Assert.Equal(AdminTagErrorCodes.NameDuplicate, result.Error.Code);
         }
-
-        // ---------- DeleteAsync ----------
 
         [Fact]
         public async Task DeleteAsync_WhenNotAdmin_ReturnsForbiddenWithoutTouchingPersistence()

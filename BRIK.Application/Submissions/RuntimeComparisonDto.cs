@@ -1,8 +1,5 @@
 namespace BRIK.Application.Submissions
 {
-    /// <summary>
-    /// Result of the runtime comparison shown next to the runtime on the submission detail page.
-    /// </summary>
     public sealed class RuntimeComparisonDto
     {
         public RuntimeComparisonDto(int othersCount, double? fasterThanPercent)

@@ -103,7 +103,7 @@ namespace BRIK.Infrastructure.Judging
             services.AddSingleton<LanguageProfileFactory>();
             services.AddSingleton<ICodeRunner, LocalProcessCodeRunner>();
 
-            // Worker-only queue (F-24/F-31): never registered by AddInfrastructure, so the web cannot claim jobs.
+            // Worker-only queue: never registered by AddInfrastructure, so the web cannot claim jobs.
             services.AddScoped<IJudgeQueue, EfJudgeQueue>();
             services.TryAddSingleton(new JudgeWorkerOptions(JudgeWorkerOptions.DefaultPollIntervalMs));
             return services;

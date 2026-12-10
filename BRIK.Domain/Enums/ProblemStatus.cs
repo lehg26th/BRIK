@@ -1,6 +1,6 @@
 namespace BRIK.Domain.Enums
 {
-    /// <summary>Problem lifecycle Draft -> Published -> Archived (BR-17).</summary>
+    /// <summary>Problem lifecycle Draft -> Published -> Archived.</summary>
     public enum ProblemStatus
     {
         Draft = 0,

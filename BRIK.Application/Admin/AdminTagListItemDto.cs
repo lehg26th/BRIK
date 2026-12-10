@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Summary row of one tag in /Admin/Tags.aspx (F-41).</summary>
     public sealed class AdminTagListItemDto
     {
         private static readonly IReadOnlyList<string> EmptyTitles =

@@ -1,4 +1,4 @@
-/* Public leaderboard (/Leaderboard.aspx, F-34): BRIK-git two-column layout reusing problems-list.css primitives. */
+/* Public leaderboard (/Leaderboard.aspx): BRIK-git two-column layout reusing problems-list.css primitives. */
 
 .lb-filters {
     justify-content: space-between;

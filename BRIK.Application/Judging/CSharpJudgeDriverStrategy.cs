@@ -25,7 +25,7 @@ namespace BRIK.Application.Judging
     /// <item>stdin/stdout are wrapped in UTF-8 without BOM (redirected stdio uses the ANSI code page on
     /// .NET Framework; <c>Console.OutputEncoding</c> is deliberately not touched). <c>Console.Out</c> is pointed
     /// at stderr while the user's code runs, so stdout carries only the result line.</item>
-    /// <item>Driver names contain "__", which BR-24 forbids, and every BCL reference is <c>global::</c>-qualified,
+    /// <item>Driver names contain "__", which the signature rules forbid, and every BCL reference is <c>global::</c>-qualified,
     /// so a user type named e.g. <c>Console</c> or <c>List</c> cannot hijack the driver.</item>
     /// </list>
     /// </summary>
@@ -83,8 +83,8 @@ namespace BRIK.Application.Judging
         }
 
         /// <summary>
-        /// Same rule as the C# starter code (F-14 <c>CSharpCodeTemplateStrategy</c>): first letter upper-cased.
-        /// Duplicated on purpose (that class is private to T16); a test keeps both in sync.
+        /// Same rule as the C# starter code (<c>CSharpCodeTemplateStrategy</c>): first letter upper-cased.
+        /// Duplicated on purpose (that class is private); a test keeps both in sync.
         /// </summary>
         internal static string CSharpMethodName(string name)
         {
@@ -137,10 +137,10 @@ namespace BRIK.Application.Judging
 
         /// <summary>
         /// Fixed members of the driver class (C# 7.3, net4x only). Input: strict RFC 8259 values of the
-        /// 7 BR-24 types, JSON whitespace allowed around them; anything else throws FormatException (→ RE).
+        /// 7 signature types, JSON whitespace allowed around them; anything else throws FormatException (→ RE).
         /// Output: compact JSON; strings are escaped exactly like Python's <c>json.dumps(ensure_ascii=False)</c>
         /// (<c>\" \\ \n \r \t \b \f</c>, other control characters as lowercase <c>\u00xx</c>, everything else raw),
-        /// so both languages print the same text for the same value. Doubles use "R" (round-trip); BR-23/Q-32
+        /// so both languages print the same text for the same value. Doubles use "R" (round-trip); the judge
         /// compares doubles numerically anyway. A null string/array is printed as <c>null</c> (never expected → WA).
         /// </summary>
         internal const string Runtime = @"

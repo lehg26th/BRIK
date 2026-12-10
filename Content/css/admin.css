@@ -1916,7 +1916,7 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 /* ==========================================================================
-   TEST CASES MANAGEMENT (T30, inspired by BRIK-git layout)
+   TEST CASES MANAGEMENT
    ========================================================================== */
 
 .adm-tc-dropdown-wrap {
@@ -2284,7 +2284,7 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 /* ==========================================================================
-   USERS & TAGS MANAGEMENT (F-41, F-42)
+   USERS & TAGS MANAGEMENT
    ========================================================================== */
 
 .adm-user-name-row {

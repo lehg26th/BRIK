@@ -4,7 +4,7 @@ using BRIK.Domain.Entities;
 
 namespace BRIK.Application.Judging
 {
-    /// <summary>Chạy thử (Kind = Run): sample tests only, never the hidden ones (F-22, BR-19).</summary>
+    /// <summary>Chạy thử (Kind = Run): sample tests only, never the hidden ones.</summary>
     public sealed class RunJudge : JudgeTemplate
     {
         public RunJudge(ICodeRunner runner, IJudgeProgramBuilder programBuilder, FunctionSignatureParser signatureParser)

@@ -40,7 +40,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
     }
 
     /// <summary>
-    /// Starter code (T16) + solution + JudgeProgramBuilder (T23) + LocalProcessCodeRunner (T20, DEMO MODE),
+    /// Starter code + solution + JudgeProgramBuilder + LocalProcessCodeRunner (DEMO MODE),
     /// compared with OutputComparer. One class = tests run one after another, so slots are never contended.
     /// </summary>
     [Trait("Category", "Judge")]
@@ -83,7 +83,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             return "{\"name\":\"" + name + "\",\"type\":\"" + type + "\"}";
         }
 
-        /// <summary>Puts <paramref name="body"/> into the empty function of the T16 starter code.</summary>
+        /// <summary>Puts <paramref name="body"/> into the empty function of the starter code.</summary>
         private string Solution(string sigJson, Language language, string body)
         {
             var template = _templates.Generate(sigJson, language).Value;
@@ -319,7 +319,7 @@ namespace BRIK.Tests.Infrastructure.Judging.Local
             Assert.Equal(string.Empty, o.Run.Stdout.Trim());
         }
 
-        // Python's driver does not type-check input (json.loads then pass-through): BR-25 guarantees the
+        // Python's driver does not type-check input (json.loads then pass-through): authoring-time validation guarantees the
         // shape at authoring time (TestCaseFormatValidator), so only C# and C++ drivers are strict here.
         [DriverTheory]
         [InlineData(Language.CSharp)]

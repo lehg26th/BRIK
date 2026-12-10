@@ -7,10 +7,7 @@ using BRIK.Domain.ValueObjects;
 
 namespace BRIK.Application.Problems
 {
-    /// <summary>
-    /// Coordinates problem list/detail read queries, enforcing page size limits (NF-13),
-    /// current-user context (F-11), and visibility rules (GĐ-09, BR-19).
-    /// </summary>
+    /// <summary>Problem list/detail queries: clamps page size and applies the current user and visibility rules (unpublished problems, hidden tests).</summary>
     public sealed class ProblemQueries : IProblemQueries
     {
         public const int DefaultPageSize = 10;

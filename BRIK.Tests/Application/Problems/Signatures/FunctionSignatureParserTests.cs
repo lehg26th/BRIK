@@ -31,8 +31,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.StartsWith("Chữ ký hàm không hợp lệ", result.Error.Message);
         }
 
-        // ---------- OK ----------
-
         [Fact]
         public void Parse_TwoSumSample_ReturnsSignature()
         {
@@ -233,8 +231,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInvalid(Json("f", OneParam(name, "int"), "int"));
         }
 
-        // ---------- FAIL: input text ----------
-
         [Theory]
         [InlineData(null)]
         [InlineData("")]
@@ -332,8 +328,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInvalid("{\"name\":\"f\",\"params\":[{\"name\":\"a\",\"name\":\"b\",\"type\":\"int\"}],\"returns\":\"int\"}");
         }
 
-        // ---------- FAIL: shape ----------
-
         [Fact]
         public void Parse_ExtraTopLevelKey_Fails()
         {
@@ -404,8 +398,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInvalid(json);
         }
 
-        // ---------- FAIL: types ----------
-
         [Theory]
         [InlineData("float")]
         [InlineData("Int")]
@@ -435,8 +427,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             AssertInvalid(Json("f", OneParam("a", "int"), type));
         }
-
-        // ---------- FAIL: identifiers ----------
 
         [Theory]
         [InlineData("_f")]
@@ -509,8 +499,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.True(_parser.Parse(Json("f", ps, "int")).IsSuccess);
         }
 
-        // ---------- misc ----------
-
         [Fact]
         public void Parse_Failure_MessageEndsWithPeriod_AndIsValidationError()
         {
@@ -547,8 +535,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.All(failures, f => Assert.Equal(SignatureErrorCodes.SignatureInvalid, f));
         }
 
-        // ---------- SignatureTypeNames ----------
-
         [Theory]
         [InlineData(SignatureType.Int, "int", false)]
         [InlineData(SignatureType.Long, "long", false)]
@@ -584,8 +570,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => SignatureTypeNames.ToName((SignatureType)99));
         }
-
-        // ---------- SignatureText.Shorten (internal) ----------
 
         [Fact]
         public void Shorten_NullOrEmpty_ReturnsEmpty()

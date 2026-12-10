@@ -18,7 +18,7 @@ using BRIK.Security;
 namespace BRIK.Problems
 {
     /// <summary>
-    /// Problem workspace /Problems/Detail.aspx?slug= (UC-05, F-13, F-14, F-20). Thin code-behind: reads the slug,
+    /// Problem workspace /Problems/Detail.aspx?slug=. Thin code-behind: reads the slug,
     /// asks <see cref="IProblemWorkspaceQueries"/> and <see cref="IProblemQueries"/> and binds the DTOs;
     /// the statement Markdown is rendered to sanitized HTML by <see cref="IMarkdownRenderer"/>.
     /// Unknown, invalid or unpublished slugs → 404.
@@ -319,7 +319,7 @@ namespace BRIK.Problems
 
             ucEditor.StarterCodes = workspace.StarterCodes;
 
-            // Display only: T25 SubmissionService must still check sign-in and Published status on the server.
+            // Display only: SubmissionService still checks sign-in and Published status on the server.
             btnRunSubmission.Enabled = workspace.CanSubmit;
             btnSubmitSubmission.Enabled = workspace.CanSubmit;
             if (!workspace.IsAuthenticated)

@@ -9,9 +9,6 @@ using BRIK.Application.Admin;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for Admin tag listing with problem usage counts (F-41).
-    /// </summary>
     internal sealed class EfAdminTagReadStore : IAdminTagReadStore
     {
         private readonly AppDbContext _db;

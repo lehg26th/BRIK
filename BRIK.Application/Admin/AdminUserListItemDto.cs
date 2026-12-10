@@ -3,7 +3,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Summary row of one user account in /Admin/Users.aspx (F-42).</summary>
     public sealed class AdminUserListItemDto
     {
         public int Id { get; set; }

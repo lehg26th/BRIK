@@ -52,7 +52,7 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 // Two AC submits on easy1 (only counted once for solved & points; both count in submissions)
                 db.Submissions.Add(CompletedSubmission(aliceId, easy1.Id, SubmissionKind.Submit, Verdict.Accepted));
                 db.Submissions.Add(CompletedSubmission(aliceId, easy1.Id, SubmissionKind.Submit, Verdict.Accepted));
-                // One AC on easy2 (+1) and one AC on medium1 (+2) and one AC on archivedEasy (+1, GĐ-09 retains credit)
+                // One AC on easy2 (+1) and one AC on medium1 (+2) and one AC on archivedEasy (+1, retains credit)
                 db.Submissions.Add(CompletedSubmission(aliceId, easy2.Id, SubmissionKind.Submit, Verdict.Accepted));
                 db.Submissions.Add(CompletedSubmission(aliceId, medium1.Id, SubmissionKind.Submit, Verdict.Accepted));
                 db.Submissions.Add(CompletedSubmission(aliceId, archivedEasy.Id, SubmissionKind.Submit, Verdict.Accepted));
@@ -60,9 +60,9 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.WrongAnswer));
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.TimeLimitExceeded));
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.RuntimeError));
-                // One Run AC on hard1 (excluded from solved, points, and acceptance rate — BR-10, F-33 AC1)
+                // One Run AC on hard1 (excluded from solved, points, and acceptance rate)
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Run, Verdict.Accepted));
-                // One InternalError submit (excluded per GĐ-24) and one Pending submit (excluded)
+                // One InternalError submit (excluded) and one Pending submit (excluded)
                 db.Submissions.Add(CompletedSubmission(aliceId, hard1.Id, SubmissionKind.Submit, Verdict.InternalError));
                 db.Submissions.Add(Submission.Create(aliceId, hard1.Id, Language.Python, SubmissionKind.Submit, "code", Now));
                 db.SaveChanges();

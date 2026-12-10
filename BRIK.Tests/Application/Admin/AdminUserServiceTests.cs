@@ -19,8 +19,6 @@ namespace BRIK.Tests.Application.Admin
     {
         private static readonly DateTime Now = DomainTestHelper.Now;
 
-        // ---------- SetLockAsync ----------
-
         [Fact]
         public async Task SetLockAsync_WhenRegularUser_ReturnsForbiddenWithoutTouchingPersistence()
         {
@@ -273,8 +271,6 @@ namespace BRIK.Tests.Application.Admin
             Assert.Equal(1, uow.SaveCount);
         }
 
-        // ---------- ChangeRoleAsync ----------
-
         [Fact]
         public async Task ChangeRoleAsync_WhenRegularUser_ReturnsForbiddenWithoutTouchingPersistence()
         {
@@ -498,8 +494,6 @@ namespace BRIK.Tests.Application.Admin
             Assert.Equal(1, uow.SaveCount);
         }
 
-        // ---------- TemporaryLockAsync ----------
-
         [Fact]
         public async Task TemporaryLockAsync_WhenRegularUser_ReturnsForbiddenWithoutTouchingPersistence()
         {
@@ -715,8 +709,6 @@ namespace BRIK.Tests.Application.Admin
             Assert.Equal(0, users.CountActiveAdminsCalls);
             Assert.Equal(1, uow.SaveCount);
         }
-
-        // ---------- Interaction between temporary lock on Admin B and LastActiveAdmin guard on Admin A ----------
 
         [Fact]
         public async Task LastActiveAdmin_WhenSecondAdminHasActiveTemporaryLock_BlocksLockTempLockAndDemoteOfRemainingAdmin()

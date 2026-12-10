@@ -1,5 +1,5 @@
 <%@ Control Language="C#" AutoEventWireup="true" CodeBehind="CodeEditor.ascx.cs" Inherits="BRIK.Controls.CodeEditor" %>
-<%-- Reusable CodeMirror 5 editor (F-14). Renders the header (language + reset) and the editor body; the host page
+<%-- Reusable CodeMirror 5 editor. Renders the header (language + reset) and the editor body; the host page
      wraps it in .brik-editor-panel and adds its own footer. Scripts/editor.js reads every setting from data-*:
      no inline <script>, starter code travels HTML-encoded in data-templates (JSON). Everything editor.js looks
      up (notice, reset button, status) is scoped to the root element, so a page can host several editors. --%>

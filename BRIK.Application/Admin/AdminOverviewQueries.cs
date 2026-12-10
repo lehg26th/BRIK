@@ -6,10 +6,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>
-    /// Verifies <see cref="AdminAuthorization.RequireAdmin"/> before loading dashboard overview metrics
-    /// for /Admin/Default.aspx.
-    /// </summary>
     public sealed class AdminOverviewQueries : IAdminOverviewQueries
     {
         private readonly ICurrentUser _currentUser;

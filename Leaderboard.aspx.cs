@@ -132,9 +132,6 @@ namespace BRIK
             }
         }
 
-        /// <summary>
-        /// Model Binding SelectMethod: reads filter/sort parameters from query string and paging from DataPager (F-34).
-        /// </summary>
         public IEnumerable<LeaderboardEntryDto> GetLeaderboard(
             [QueryString("q")] string search,
             [QueryString("diff")] string rawDifficulty,

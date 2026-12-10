@@ -11,7 +11,7 @@ using BRIK.Domain.Enums;
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
     /// <summary>
-    /// EF6 read-only store for the public leaderboard (F-34, GĐ-13).
+    /// Read-only store for the public leaderboard.
     /// Counts only completed <see cref="SubmissionKind.Submit"/> rows with <see cref="Verdict.Accepted"/>
     /// on non-draft problems; each problem is counted once at its first Accepted timestamp.
     /// </summary>

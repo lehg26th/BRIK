@@ -5,7 +5,7 @@ using BRIK.Application.Abstractions;
 namespace BRIK.Account
 {
     /// <summary>
-    /// Stand-alone registration page (UC-01) and the no-JavaScript fallback of the header auth modal.
+    /// Stand-alone registration page and the no-JavaScript fallback of the header auth modal.
     /// The form itself is Controls/RegisterForm.ascx.
     /// </summary>
     public partial class Register : Page

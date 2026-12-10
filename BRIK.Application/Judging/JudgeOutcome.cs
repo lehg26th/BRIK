@@ -5,7 +5,7 @@ namespace BRIK.Application.Judging
 {
     /// <summary>
     /// Immutable result of one judge template run, mapped 1:1 onto <c>Submission.Complete(...)</c>.
-    /// Never carries the input/expected output of a test (BR-12, BR-19). Consistency (BR-09) is enforced
+    /// Never carries the input/expected output of a test. Result consistency is enforced
     /// by the Domain; the factories only prevent obvious misuse.
     /// </summary>
     public sealed class JudgeOutcome
@@ -28,10 +28,10 @@ namespace BRIK.Application.Judging
 
         public int TotalTests { get; private set; }
 
-        /// <summary>Max wall-clock time over the executed tests (GĐ-12); null for CE and IE.</summary>
+        /// <summary>Max wall-clock time over the executed tests; null for CE and IE.</summary>
         public int? RuntimeMs { get; private set; }
 
-        /// <summary>Order of the first failing test only when it is a sample test; null for a hidden test (BR-12).</summary>
+        /// <summary>Order of the first failing test only when it is a sample test; null for a hidden test.</summary>
         public int? FailedSampleOrder { get; private set; }
 
         /// <summary>Compiler message for CE (already sanitized by the session); null otherwise.</summary>
@@ -42,14 +42,13 @@ namespace BRIK.Application.Judging
         /// </summary>
         public string Diagnostic { get; private set; }
 
-        /// <summary>Every selected test passed.</summary>
         public static JudgeOutcome Accepted(int totalTests, int runtimeMs)
         {
             if (totalTests <= 0) throw new ArgumentOutOfRangeException("totalTests", totalTests, "Accepted requires at least one test.");
             return new JudgeOutcome(Verdict.Accepted, totalTests, totalTests, runtimeMs, null, null, null);
         }
 
-        /// <summary>Stopped at the first failing test (BR-12). <paramref name="verdict"/> is WA, TLE, MLE or RE.</summary>
+        /// <summary>Stopped at the first failing test. <paramref name="verdict"/> is WA, TLE, MLE or RE.</summary>
         public static JudgeOutcome Failed(Verdict verdict, int passedTests, int totalTests, int runtimeMs, int? failedSampleOrder)
         {
             if (verdict != Verdict.WrongAnswer && verdict != Verdict.TimeLimitExceeded
@@ -68,7 +67,7 @@ namespace BRIK.Application.Judging
         }
 
         /// <summary>
-        /// Judge failure, not the user's fault (NF-14, BR-09): 0/0, no runtime, no failed test, no compile output.
+        /// Judge failure, not the user's fault: 0/0, no runtime, no failed test, no compile output.
         /// <paramref name="diagnostic"/> is written to the server log only.
         /// </summary>
         public static JudgeOutcome InternalError(string diagnostic)

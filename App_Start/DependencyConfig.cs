@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BRIK
 {
     /// <summary>
-    /// Composition root of the web application (DC-10). Builds the container once in
+    /// Composition root of the web application. Builds the container once in
     /// Application_Start and opens one DI scope per HTTP request, so AppDbContext, the unit of work
     /// and the repositories are shared inside a request and disposed at EndRequest.
     /// Pages, user controls and master pages receive their services through the constructor
@@ -35,10 +35,10 @@ namespace BRIK
             var services = new ServiceCollection();
             services.AddApplication();
             services.AddInfrastructure(GetConnectionString());
-            services.AddProblemReadStore();   // IProblemReadStore (AsNoTracking projections, T19)
-            services.AddProblemQueries();     // IProblemQueries + IProblemWorkspaceQueries + code templates (T19, T22)
-            services.AddLeaderboardReadStore(); // ILeaderboardReadStore (F-34, GĐ-13)
-            services.AddLeaderboardQueries();   // ILeaderboardQueries (F-34)
+            services.AddProblemReadStore();
+            services.AddProblemQueries();
+            services.AddLeaderboardReadStore();
+            services.AddLeaderboardQueries();
             services.AddMarkdownRendering();  // IMarkdownRenderer: Markdig + HtmlSanitizer, singleton
             services.AddScoped<ICurrentUser, HttpCurrentUser>();
 

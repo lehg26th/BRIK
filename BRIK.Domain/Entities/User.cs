@@ -5,8 +5,8 @@ using BRIK.Domain.Enums;
 namespace BRIK.Domain.Entities
 {
     /// <summary>
-    /// Account aggregate root. Owns role changes (BR-21), admin lock and the
-    /// failed-login lockout policy (BR-20). Uniqueness of UserName/Email (BR-02) is a DB/Application rule.
+    /// Account aggregate root. Owns role changes, admin lock and the failed-login lockout policy.
+    /// Uniqueness of UserName/Email is a DB/Application rule.
     /// </summary>
     public class User : BaseEntity
     {
@@ -14,7 +14,7 @@ namespace BRIK.Domain.Entities
         public const int MaxEmailLength = 256;
         public const int MaxPasswordHashLength = 512;
 
-        /// <summary>Failed attempts inside <see cref="FailedLoginWindow"/> that trigger a lockout (BR-20).</summary>
+        /// <summary>Failed attempts inside <see cref="FailedLoginWindow"/> that trigger a lockout.</summary>
         public const int MaxFailedLoginAttempts = 5;
         public static readonly TimeSpan FailedLoginWindow = TimeSpan.FromMinutes(15);
         public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
@@ -31,13 +31,12 @@ namespace BRIK.Domain.Entities
 
         public Role Role { get; private set; }
 
-        /// <summary>Locked by an Admin (F-42); lasts until <see cref="Unlock"/>.</summary>
+        /// <summary>Locked by an Admin; lasts until <see cref="Unlock"/>.</summary>
         public bool IsLocked { get; private set; }
 
-        /// <summary>End of the temporary lockout after too many failed logins (BR-20).</summary>
+        /// <summary>End of the temporary lockout after too many failed logins.</summary>
         public DateTime? LockedUntil { get; private set; }
 
-        /// <summary>Failed attempts in the current window.</summary>
         public int FailedLoginCount { get; private set; }
 
         /// <summary>Time of the first failed attempt in the current window.</summary>
@@ -48,7 +47,7 @@ namespace BRIK.Domain.Entities
             get { return Role == Role.Admin; }
         }
 
-        /// <summary>Self-registration. Role is always <see cref="Enums.Role.User"/> (BR-21).</summary>
+        /// <summary>Self-registration. Role is always <see cref="Enums.Role.User"/>.</summary>
         public static User Register(string userName, string email, string passwordHash, DateTime now)
         {
             return new User
@@ -91,13 +90,11 @@ namespace BRIK.Domain.Entities
             }
         }
 
-        /// <summary>Clears the failed-login counter after a successful sign-in.</summary>
         public void RegisterSuccessfulLogin()
         {
             ResetFailedLoginCounter();
         }
 
-        /// <summary>True while the BR-20 temporary lockout is active.</summary>
         public bool IsTemporarilyLocked(DateTime now)
         {
             return LockedUntil.HasValue && LockedUntil.Value > now;
@@ -109,13 +106,12 @@ namespace BRIK.Domain.Entities
             return !IsLocked && !IsTemporarilyLocked(now);
         }
 
-        /// <summary>Admin lock (F-42). "Admin cannot lock self" (GĐ-18) is checked in Application.</summary>
+        /// <summary>Admin lock. "Admin cannot lock self" is checked in Application.</summary>
         public void Lock()
         {
             IsLocked = true;
         }
 
-        /// <summary>Admin temporary lock until <paramref name="lockedUntilUtc"/> (F-42).</summary>
         public void TemporaryLock(DateTime lockedUntilUtc, DateTime now)
         {
             if (lockedUntilUtc <= now)
@@ -136,7 +132,7 @@ namespace BRIK.Domain.Entities
             ResetFailedLoginCounter();
         }
 
-        /// <summary>The only way to change a role. "Admin cannot demote self" (GĐ-18) is checked in Application.</summary>
+        /// <summary>The only way to change a role. "Admin cannot demote self" is checked in Application.</summary>
         public void ChangeRole(Role newRole)
         {
             Role = Guard.DefinedEnum(newRole, "Role");

@@ -1,6 +1,5 @@
 namespace BRIK.Application.Admin
 {
-    /// <summary>Stable error codes for Admin user management use cases (F-42, Q-12, GĐ-18).</summary>
     public static class AdminUserErrorCodes
     {
         public const string UserNotFound = "AdminUser.UserNotFound";

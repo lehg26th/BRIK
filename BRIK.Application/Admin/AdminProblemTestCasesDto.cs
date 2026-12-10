@@ -3,9 +3,7 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>
-    /// Problem summary and full ordered test case list (sample + hidden) for Admin management only (F-19, BR-19).
-    /// </summary>
+    /// <summary>Full ordered test case list (sample + hidden) for Admin management only.</summary>
     public sealed class AdminProblemTestCasesDto
     {
         public int ProblemId { get; set; }

@@ -5,7 +5,6 @@ namespace BRIK.Domain.Common
     /// <summary>Small argument checks shared by entities; every failure is a <see cref="DomainException"/>.</summary>
     internal static class Guard
     {
-        /// <summary>Requires non-blank text no longer than <paramref name="maxLength"/>; returns it trimmed.</summary>
         public static string RequiredTrimmed(string value, int maxLength, string field)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -17,7 +16,6 @@ namespace BRIK.Domain.Common
             return trimmed;
         }
 
-        /// <summary>Requires non-blank text no longer than <paramref name="maxLength"/>; keeps it verbatim.</summary>
         public static string RequiredVerbatim(string value, int maxLength, string field)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -27,7 +25,6 @@ namespace BRIK.Domain.Common
             return value;
         }
 
-        /// <summary>Requires non-blank text of any length; keeps it verbatim.</summary>
         public static string RequiredVerbatim(string value, string field)
         {
             if (string.IsNullOrWhiteSpace(value))

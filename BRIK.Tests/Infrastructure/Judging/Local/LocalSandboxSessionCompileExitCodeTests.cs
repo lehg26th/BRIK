@@ -12,7 +12,7 @@ using Xunit;
 namespace BRIK.Tests.Infrastructure.Judging.Local
 {
     /// <summary>
-    /// Finding N1, compile step: a compiler process that dies with a Windows loader/infrastructure NTSTATUS is
+    /// A compiler process that dies with a Windows loader/infrastructure NTSTATUS is
     /// not a user compilation error. LocalSandboxSession must NOT report it as CompileResult(false, ...) (= CE);
     /// the test accepts any failure that surfaces as an exception (JudgeService turns it into InternalError).
     /// The "compiler" is cmd.exe /c exit N, so the test needs no toolchain (no Judge category).

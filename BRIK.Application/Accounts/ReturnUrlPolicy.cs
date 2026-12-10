@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace BRIK.Application.Accounts
 {
     /// <summary>
-    /// Validates post-sign-in redirect targets (anti open redirect, audit T40 M1) and recognises /Admin
-    /// targets regardless of percent-encoding (audit T40 L1). Pure string logic so it can be unit tested.
+    /// Validates post-sign-in redirect targets (anti open redirect) and recognises /Admin
+    /// targets regardless of percent-encoding. Pure string logic so it can be unit tested.
     /// </summary>
     public static class ReturnUrlPolicy
     {

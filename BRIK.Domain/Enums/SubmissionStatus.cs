@@ -1,6 +1,6 @@
 namespace BRIK.Domain.Enums
 {
-    /// <summary>Judging lifecycle (BR-08). Completed is terminal.</summary>
+    /// <summary>Judging lifecycle. Completed is terminal.</summary>
     public enum SubmissionStatus
     {
         Pending = 0,

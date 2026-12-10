@@ -39,10 +39,10 @@ namespace BRIK.Application
             services.AddScoped<SubmissionHistoryQueries>();
 
             // Domain event handlers: AddTransient (stateless); their dependencies are resolved from the
-            // current scope. Q-30: SubmissionJudgedEvent is only logged.
+            // current scope. SubmissionJudgedEvent is only logged.
             services.AddTransient<IDomainEventHandler<SubmissionJudgedEvent>, SubmissionJudgedLogHandler>();
 
-            // T09: BR-24 signature parser and BR-25 test case validator are stateless and deterministic,
+            // The signature parser and test case validator are stateless and deterministic,
             // so one instance is shared (no interface: tests use the real classes).
             services.AddSingleton<FunctionSignatureParser>();
             services.AddSingleton<TestCaseFormatValidator>();

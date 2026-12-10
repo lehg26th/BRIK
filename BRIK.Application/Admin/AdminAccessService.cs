@@ -8,7 +8,7 @@ using BRIK.Application.Statistics;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Verifies <see cref="AdminAuthorization.RequireAdmin"/> before returning admin overview metrics (F-05 AC3).
+    /// Verifies <see cref="AdminAuthorization.RequireAdmin"/> before returning admin overview metrics.
     /// Non-admin callers always receive <see cref="ErrorType.Forbidden"/> without touching persistence.
     /// </summary>
     public sealed class AdminAccessService : IAdminAccessService

@@ -43,8 +43,6 @@ namespace BRIK.Tests.Domain
             }
         }
 
-        // ---- Create ----
-
         [Fact]
         public void Create_Valid_IsPendingWithNoResult()
         {
@@ -125,8 +123,6 @@ namespace BRIK.Tests.Domain
             Assert.Equal(expected, Pending(kind).CountsTowardStatistics);
         }
 
-        // ---- State machine BR-08 ----
-
         [Theory]
         [InlineData(SubmissionStatus.Pending, true)]
         [InlineData(SubmissionStatus.Running, false)]
@@ -203,8 +199,6 @@ namespace BRIK.Tests.Domain
             Assert.Equal(SubmissionStatus.Running, s.Status);
         }
 
-        // ---- Complete: BR-09 / BR-12 ----
-
         [Fact]
         public void Complete_Accepted_StoresResult()
         {
@@ -272,7 +266,7 @@ namespace BRIK.Tests.Domain
         [Fact]
         public void Complete_WrongAnswerWithoutFailedSampleOrder_IsAllowed()
         {
-            // Failing on a hidden test: order is not revealed (BR-12).
+            // Failing on a hidden test: order is not revealed.
             var s = Running();
             s.Complete(Verdict.WrongAnswer, 1, 3, 5, null, null, T1);
             Assert.Null(s.FailedSampleOrder);
@@ -372,8 +366,6 @@ namespace BRIK.Tests.Domain
             Assert.Empty(s.DomainEvents);
         }
 
-        // ---- CompileOutput truncation ----
-
         [Theory]
         [InlineData(3999, 3999)]
         [InlineData(4000, 4000)]
@@ -404,8 +396,6 @@ namespace BRIK.Tests.Domain
             Assert.False(char.IsHighSurrogate(s.CompileOutput[s.CompileOutput.Length - 1]));
         }
 
-        // ---- Domain event BR-10 ----
-
         [Fact]
         public void Complete_Submit_RaisesJudgedEventWithData()
         {
@@ -435,8 +425,6 @@ namespace BRIK.Tests.Domain
             s.ClearDomainEvents();
             Assert.Empty(s.DomainEvents);
         }
-
-        // ---- Ownership ----
 
         [Theory]
         [InlineData(5, true)]

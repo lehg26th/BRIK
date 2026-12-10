@@ -10,10 +10,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin dashboard overview page (/Admin/Default.aspx).
-    /// Thin Web Forms code-behind delegating aggregate queries and authorization checks to Application.
-    /// </summary>
     public partial class Default : Page
     {
         private const int HighQueueThreshold = 10;

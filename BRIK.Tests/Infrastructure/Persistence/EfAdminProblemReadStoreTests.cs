@@ -191,7 +191,7 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Equal(AdminProblemErrorCodes.SlugDuplicate, dupResult.Error.Code);
             }
 
-            // Add test cases directly in DB, then verify Q-31 blocks breaking signature change while permitting valid update.
+            // Add test cases directly in DB, then verify the signature-change guard blocks breaking changes while permitting valid update.
             using (var db = _fx.CreateContext())
             {
                 Problem p = db.Problems.Find(createdId);
@@ -276,7 +276,7 @@ namespace BRIK.Tests.Infrastructure.Persistence
             await AssertVisibleInPublicSearchAsync(uniqueTitle, problemId, slug);
             await AssertAdminListStatusAsync(problemId, ProblemStatus.Published, expectedSamples: 1, expectedHidden: 1);
 
-            // Archive Published -> Archived (terminal per Q-07).
+            // Archive Published -> Archived (terminal).
             using (ServiceProvider adminProvider = BuildProvider())
             using (IServiceScope scope = adminProvider.CreateScope())
             {

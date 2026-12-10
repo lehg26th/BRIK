@@ -8,7 +8,7 @@ using Newtonsoft.Json.Linq;
 namespace BRIK.Application.Problems.Signatures
 {
     /// <summary>
-    /// The single place that decides what "valid JSON" means for BR-24 and BR-25: strict RFC 8259.
+    /// The single place that decides what "valid JSON" means for signatures and test cases: strict RFC 8259.
     /// <para>
     /// Newtonsoft.Json's reader is lenient (verified with 13.0.3): it accepts single-quoted and unquoted
     /// strings/keys, comments, NaN/Infinity, <c>undefined</c>, <c>new Date(1)</c>, hex (<c>0x1F</c>) and
@@ -23,7 +23,7 @@ namespace BRIK.Application.Problems.Signatures
     /// </summary>
     internal static class StrictJson
     {
-        /// <summary>BR-24 needs depth 3 (object → params array → param object); BR-25 values need 1.</summary>
+        /// <summary>Signatures need depth 3 (object → params array → param object); test values need 1.</summary>
         internal const int MaxDepth = 8;
 
         /// <summary>

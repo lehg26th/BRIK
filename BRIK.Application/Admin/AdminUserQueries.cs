@@ -7,7 +7,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin read queries for user management (/Admin/Users.aspx, F-42).</summary>
     public sealed class AdminUserQueries : IAdminUserQueries
     {
         private readonly ICurrentUser _currentUser;

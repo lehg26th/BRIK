@@ -1,9 +1,6 @@
 namespace BRIK.Application.Accounts
 {
-    /// <summary>
-    /// Input for changing the signed-in user's password (F-07, GĐ-01).
-    /// Target user is always taken from <see cref="Abstractions.ICurrentUser"/>, never from the request.
-    /// </summary>
+    /// <summary>Target user is always taken from <see cref="Abstractions.ICurrentUser"/>, never from the request.</summary>
     public sealed class ChangePasswordRequest
     {
         public ChangePasswordRequest(string currentPassword, string newPassword, string confirmNewPassword)

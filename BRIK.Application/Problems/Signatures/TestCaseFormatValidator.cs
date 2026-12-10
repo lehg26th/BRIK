@@ -9,26 +9,25 @@ using Newtonsoft.Json.Linq;
 namespace BRIK.Application.Problems.Signatures
 {
     /// <summary>
-    /// Checks the BR-25 test case format against a parsed BR-24 signature. It only checks: the stored text
+    /// Checks the test case format against a parsed signature. It only checks: the stored text
     /// is kept verbatim and never modified here.
     /// <list type="bullet">
     /// <item>Input: one JSON value per line, in <see cref="FunctionSignature.Parameters"/> order. CRLF, CR and LF
-    /// are line breaks; blank lines (only spaces/tabs) at the end are ignored (same spirit as BR-23); a blank
+    /// are line breaks; blank lines (only spaces/tabs) at the end are ignored (same spirit as output comparison); a blank
     /// line in the middle is an error. Spaces/tabs around a value are allowed.</item>
-    /// <item>Expected output: exactly one JSON value of the return type in COMPACT form (decided 2026-12): no
+    /// <item>Expected output: exactly one JSON value of the return type in COMPACT form: no
     /// whitespace or new line outside strings, e.g. <c>[0,1]</c> but not <c>[0, 1]</c>; only trailing
-    /// whitespace/new lines are allowed (BR-23 strips them). String escapes and number spelling are not normalized.</item>
-    /// <item>Each field is at most <see cref="MaxTextLength"/> characters, checked before parsing (audit M-1, NF-33).</item>
+    /// whitespace/new lines are allowed (output comparison strips them). String escapes and number spelling are not normalized.</item>
+    /// <item>Each field is at most <see cref="MaxTextLength"/> characters, checked before parsing.</item>
     /// <item>Types: int = JSON integer literal in Int32 (no <c>1.0</c>/<c>1e3</c>); long = integer literal in Int64;
     /// double = any finite JSON number; bool = true/false; string = JSON string; int[]/string[] = arrays
     /// (may be empty) of those. <c>null</c> is never accepted, not even as an array element.</item>
     /// </list>
     /// JSON strictness is the same as for signatures (<see cref="StrictJson"/>). Stateless and thread-safe.
-    /// Q-31: not wired into any save use case yet (T30 decides).
     /// </summary>
     public sealed class TestCaseFormatValidator
     {
-        /// <summary>Upper bound for Input and ExpectedOutput (matches the 1 MB request limit of NF-33).</summary>
+        /// <summary>Upper bound for Input and ExpectedOutput (matches the 1 MB request limit).</summary>
         public const int MaxTextLength = 1000000;
 
         private static readonly string[] LineBreaks = { "\r\n", "\r", "\n" };
@@ -48,7 +47,7 @@ namespace BRIK.Application.Problems.Signatures
                 lines.RemoveAt(lines.Count - 1);
             }
 
-            // A FunctionSignature always has 1..10 parameters (BR-24), so an empty input fails the count check.
+            // A FunctionSignature always has 1..10 parameters, so an empty input fails the count check.
             var parameters = signature.Parameters;
 
             for (var i = 0; i < lines.Count; i++)
@@ -215,7 +214,7 @@ namespace BRIK.Application.Problems.Signatures
         }
 
         /// <summary>
-        /// Index of the first JSON whitespace outside a string, ignoring the trailing run (BR-23 strips it);
+        /// Index of the first JSON whitespace outside a string, ignoring the trailing run (output comparison strips it);
         /// -1 when the text is compact. Only called on text that <see cref="StrictJson"/> accepted.
         /// </summary>
         private static int FindWhitespaceOutsideStrings(string json)

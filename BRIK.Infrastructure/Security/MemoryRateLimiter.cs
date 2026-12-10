@@ -7,7 +7,7 @@ using BRIK.Application.Abstractions;
 namespace BRIK.Infrastructure.Security
 {
     /// <summary>
-    /// Thread-safe in-memory fixed-window rate limiter (F-08) using IClock for deterministic testing.
+    /// Thread-safe in-memory fixed-window rate limiter using IClock for deterministic testing.
     /// Check and count happen under the bucket lock, so concurrent callers can never exceed the limit.
     /// Expired buckets are pruned only when the dictionary grows past a threshold, and at most once per
     /// <see cref="PruneInterval"/>, so a large dictionary is not scanned on every request.

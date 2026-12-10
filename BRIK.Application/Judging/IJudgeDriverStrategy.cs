@@ -13,7 +13,7 @@ namespace BRIK.Application.Judging
         Language Language { get; }
 
         /// <summary>
-        /// The complete source file. <paramref name="signature"/> is already BR-24 valid (safe identifiers),
+        /// The complete source file. <paramref name="signature"/> is already validated (safe identifiers),
         /// so names can be pasted into code; <paramref name="userCode"/> is never interpreted, only embedded.
         /// </summary>
         string BuildProgram(FunctionSignature signature, string userCode);

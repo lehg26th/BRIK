@@ -5,7 +5,7 @@ using BRIK.Application.Abstractions;
 namespace BRIK.Infrastructure.Security
 {
     /// <summary>
-    /// PBKDF2-SHA256 password hasher (A02 / NF-19): 16-byte random salt,
+    /// PBKDF2-SHA256 password hasher: 16-byte random salt,
     /// >= 100,000 iterations, 32-byte subkey, constant-time verification.
     /// </summary>
     public sealed class Pbkdf2PasswordHasher : IPasswordHasher

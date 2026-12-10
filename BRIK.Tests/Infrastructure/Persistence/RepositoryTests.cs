@@ -82,8 +82,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- ProblemRepository ----------
-
         [Fact]
         public async Task GetForUpdateAsync_LoadsTestCasesAndTags()
         {
@@ -249,8 +247,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- UserRepository ----------
-
         [Fact]
         public async Task UserRepository_ExistsAndGetByUserName()
         {
@@ -359,8 +355,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- SubmissionRepository ----------
-
         private int NewPublishableProblemId()
         {
             return SaveProblemWithTests(DatabaseFixture.Unique("p-"), 1, 1);
@@ -438,8 +432,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- TagRepository ----------
-
         [Fact]
         public async Task TagRepository_ExistsByNameAsync_WithExclusion_AndTrim()
         {
@@ -498,8 +490,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.False(db.Tags.Any(t => t.Id == tag));
             }
         }
-
-        // ---------- UnitOfWork ----------
 
         private async Task<int> SaveRunningSubmission(IServiceProvider sp, int userId, int problemId, SubmissionKind kind)
         {

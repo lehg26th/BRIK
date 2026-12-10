@@ -5,7 +5,7 @@ namespace BRIK.Domain.Entities
 {
     /// <summary>
     /// Test case owned by the <see cref="Problem"/> aggregate. Created and changed only through
-    /// Problem methods, which enforce Order uniqueness (BR-18) and the publish invariant (BR-17).
+    /// Problem methods, which enforce Order uniqueness and the publish invariant.
     /// </summary>
     public class TestCase : BaseEntity
     {
@@ -19,10 +19,10 @@ namespace BRIK.Domain.Entities
         public string Input { get; private set; }
         public string ExpectedOutput { get; private set; }
 
-        /// <summary>Hidden tests are visible only to Admin and the judge (BR-19).</summary>
+        /// <summary>Hidden tests are visible only to Admin and the judge.</summary>
         public bool IsHidden { get; private set; }
 
-        /// <summary>Execution/display order, unique within a problem (BR-18).</summary>
+        /// <summary>Execution/display order, unique within a problem.</summary>
         public int Order { get; private set; }
 
         public bool IsSample

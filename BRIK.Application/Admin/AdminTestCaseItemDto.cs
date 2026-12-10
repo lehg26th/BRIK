@@ -3,7 +3,7 @@ using System;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Single test case row (sample or hidden) for Admin management only (/Admin/TestCases.aspx, F-19, BR-19).
+    /// Single test case row (sample or hidden) for Admin management only.
     /// Never expose to public pages or non-Admin DTOs.
     /// </summary>
     public sealed class AdminTestCaseItemDto

@@ -17,10 +17,10 @@ using BRIK.Domain.Enums;
 namespace BRIK.Account
 {
     /// <summary>
-    /// Signed-in user's own profile, personal statistics (F-06, F-33, GĐ-05) and inline password change (F-07, GĐ-01).
+    /// Signed-in user's own profile, personal statistics and inline password change.
     /// Ignores any query-string id/userId: ownership is enforced exclusively via <see cref="IAccountProfileService"/>.
     /// </summary>
-    // TODO(T37): bind the leaderboard rank (data-slot="t37-rank", litRank shows "--" until then).
+    // TODO: bind the leaderboard rank (litRank shows "--" until then).
     public partial class Profile : Page
     {
         private const string PasswordSuccessMessage = "Đổi mật khẩu thành công.";

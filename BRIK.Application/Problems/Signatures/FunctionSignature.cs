@@ -6,9 +6,9 @@ using System.Linq;
 namespace BRIK.Application.Problems.Signatures
 {
     /// <summary>
-    /// Parsed BR-24 function signature, shared by the code template generator (F-14) and the judge
-    /// driver generator (F-24). Immutable; the only way to get one is <see cref="FunctionSignatureParser.Parse"/>,
-    /// so every instance satisfies BR-24 (safe names, supported types, 1..10 distinct parameters).
+    /// Parsed function signature, shared by the code template generator and the judge
+    /// driver generator. Immutable; the only way to get one is <see cref="FunctionSignatureParser.Parse"/>,
+    /// so every instance is valid (safe names, supported types, 1..10 distinct parameters).
     /// </summary>
     public sealed class FunctionSignature
     {
@@ -23,7 +23,7 @@ namespace BRIK.Application.Problems.Signatures
 
         public string Name { get; }
 
-        /// <summary>In declaration order, which is also the line order of a test case input (BR-25).</summary>
+        /// <summary>In declaration order, which is also the line order of a test case input.</summary>
         public IReadOnlyList<FunctionParameter> Parameters { get; }
 
         public SignatureType ReturnType { get; }

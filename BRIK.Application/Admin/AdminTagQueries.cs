@@ -7,7 +7,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin read queries for tag management (/Admin/Tags.aspx, F-41).</summary>
     public sealed class AdminTagQueries : IAdminTagQueries
     {
         private readonly ICurrentUser _currentUser;

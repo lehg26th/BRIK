@@ -6,8 +6,8 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Problems
 {
     /// <summary>
-    /// Everything /Problems/Detail.aspx needs to render a problem workspace (UC-05, F-13, F-14, F-20):
-    /// the public detail (sample tests only), starter code per language generated from the BR-24 signature,
+    /// Everything /Problems/Detail.aspx needs to render a problem workspace:
+    /// the public detail (sample tests only), starter code per language generated from the signature,
     /// and whether the current user may submit. Immutable.
     /// </summary>
     public sealed class ProblemWorkspaceDto
@@ -31,7 +31,7 @@ namespace BRIK.Application.Problems
             CanSubmit = canSubmit;
         }
 
-        /// <summary>Public problem detail. Contains sample tests only, never hidden tests (BR-19).</summary>
+        /// <summary>Public problem detail. Contains sample tests only, never hidden tests.</summary>
         public ProblemDetailDto Detail { get; private set; }
 
         /// <summary>
@@ -46,10 +46,10 @@ namespace BRIK.Application.Problems
             get { return StarterCodes.Count > 0; }
         }
 
-        /// <summary>False for guests: the page shows "Đăng nhập để nộp bài" instead of the submit button (GĐ-19).</summary>
+        /// <summary>False for guests: the page shows "Đăng nhập để nộp bài" instead of the submit button.</summary>
         public bool IsAuthenticated { get; private set; }
 
-        /// <summary>True only for a signed-in user on a Published problem (GĐ-09: Draft/Archived cannot be submitted).</summary>
+        /// <summary>True only for a signed-in user on a Published problem (Draft/Archived cannot be submitted).</summary>
         public bool CanSubmit { get; private set; }
     }
 }

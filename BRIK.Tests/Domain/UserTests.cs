@@ -21,8 +21,6 @@ namespace BRIK.Tests.Domain
             for (var i = 0; i < times; i++) u.RegisterFailedLogin(at);
         }
 
-        // ---- Register ----
-
         [Fact]
         public void Register_Valid_IsRoleUserNotLockedWithCreatedAt()
         {
@@ -124,8 +122,6 @@ namespace BRIK.Tests.Domain
         {
             DomainTestHelper.AssertCode(DomainErrorCodes.Required, () => NewUser().ChangePassword(" "));
         }
-
-        // ---- BR-20 lockout ----
 
         [Fact]
         public void RegisterFailedLogin_FourFailures_NotLocked()
@@ -230,8 +226,6 @@ namespace BRIK.Tests.Domain
             Fail(u, T0, 4);
             Assert.False(u.IsTemporarilyLocked(T0));
         }
-
-        // ---- Lock / Unlock / Role ----
 
         [Fact]
         public void Lock_SetsLockedAndBlocksSignIn()

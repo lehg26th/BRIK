@@ -6,7 +6,6 @@ namespace BRIK.Tests.Application.Judging
 {
     public class OutputComparerTests
     {
-        // ---------- BR-23 Normalize ----------
         [Theory]
         [InlineData(null, "")]
         [InlineData("", "")]
@@ -24,7 +23,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(expected, OutputComparer.Normalize(input));
         }
 
-        // ---------- double (Q-32) ----------
         [Theory]
         [InlineData("0.30000000000000004", "0.3")]
         [InlineData("1", "1.0")]
@@ -130,7 +128,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.False(OutputComparer.TryParseJsonNumber(text, out v));
         }
 
-        // ---------- every other type: ordinal after Normalize ----------
         [Fact]
         public void Matches_IntArray_SpacingMatters()
         {

@@ -9,10 +9,7 @@ using BRIK.Domain.Interfaces;
 
 namespace BRIK.Application.Accounts
 {
-    /// <summary>
-    /// Implements self-service profile lookup (F-06, F-33) and password change (F-07)
-    /// strictly bound to <see cref="ICurrentUser"/> so user-supplied ids can never bypass ownership.
-    /// </summary>
+    /// <summary>Bound to <see cref="ICurrentUser"/> so user-supplied ids can never bypass ownership.</summary>
     public sealed class AccountProfileService : IAccountProfileService
     {
         private readonly ICurrentUser _currentUser;

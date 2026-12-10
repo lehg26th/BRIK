@@ -4,7 +4,7 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Submissions
 {
     /// <summary>
-    /// Pure rules for the "faster than X% of accepted submissions in the same language" metric (F-30, GĐ-11).
+    /// Pure rules for the "faster than X% of accepted submissions in the same language" metric.
     /// </summary>
     public static class RuntimePercentile
     {

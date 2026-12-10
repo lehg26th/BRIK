@@ -65,7 +65,7 @@ namespace BRIK.Application.Submissions
         public DateTime? JudgedAt { get; private set; }
 
         /// <summary>
-        /// Runtime comparison against other accepted submissions (F-30); null when the submission is not eligible.
+        /// Runtime comparison against other accepted submissions; null when the submission is not eligible.
         /// </summary>
         public RuntimeComparisonDto RuntimeComparison { get; private set; }
 

@@ -140,7 +140,7 @@ namespace BRIK.Tests.Application.Admin
             var uow = new FakeUnitOfWork();
             var service = CreateService(AdminUser(), new FakeProblemRepository(CreateDraftProblem(1)), uow);
 
-            // BR-25(a): compact JSON required ([0,1], not [0, 1])
+            // Compact JSON required ([0,1], not [0, 1])
             Result<int> result = await service.AddAsync(1, new SaveAdminTestCaseRequest(1, "[2,7]\n9", "[0, 1]", false), CancellationToken.None);
 
             Assert.True(result.IsFailure);

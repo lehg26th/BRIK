@@ -10,10 +10,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin platform-wide submission history page (/Admin/Submissions.aspx, F-43).
-    /// Read-only listing delegating authorization and queries to Application services.
-    /// </summary>
     public partial class Submissions : Page
     {
         private readonly IAdminSubmissionQueries _queries;

@@ -16,7 +16,7 @@ namespace BRIK.Infrastructure.Persistence.Configurations
 
             // Slug value object is persisted through the internal SlugValue property (InternalsVisibleTo).
             Property(p => p.SlugValue).HasColumnName("Slug").IsRequired().HasMaxLength(Problem.MaxSlugLength);
-            HasIndex(p => p.SlugValue).IsUnique();   // BR-01
+            HasIndex(p => p.SlugValue).IsUnique();
 
             Property(p => p.Description).IsRequired().IsMaxLength();
             Property(p => p.FunctionSignature).IsRequired().HasMaxLength(Problem.MaxFunctionSignatureLength);

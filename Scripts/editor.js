@@ -1,5 +1,5 @@
 ﻿// @ts-nocheck
-// CodeMirror 5 glue for Controls/CodeEditor.ascx (F-14). Every setting comes from data-* on the host element
+// CodeMirror 5 glue for Controls/CodeEditor.ascx. Every setting comes from data-* on the host element
 // (no inline script, CSP friendly):
 //   data-brik-editor       marks the host
 //   data-language          initial language: CSharp | Python | Cpp (values of BRIK.Domain.Enums.Language)
@@ -8,7 +8,7 @@
 //   data-language-select   ClientID of the language dropdown
 //   data-templates         JSON { "CSharp": "...", "Python": "...", "Cpp": "..." } (HTML-encoded attribute)
 // Switching language replaces the code with the starter code of the new language, after a confirm() when the
-// user has edited the code (GĐ-30).
+// user has edited the code.
 (function (window, document) {
     'use strict';
 
@@ -40,7 +40,7 @@
         return Object.prototype.hasOwnProperty.call(templates, lang) && typeof templates[lang] === 'string';
     }
 
-    // Lookups are scoped to the control's own root so several editors can share a page (T28).
+    // Lookups are scoped to the control's own root so several editors can share a page.
     function findInRoot(host, selector) {
         var root = host.closest('[data-brik-editor-root]');
         return root ? root.querySelector(selector) : null;

@@ -5,16 +5,12 @@ using BRIK.Security;
 
 namespace BRIK.Controls
 {
-    /// <summary>
-    /// Account dropdown shown in the header for signed-in users: profile, submissions,
-    /// admin link (Admin only) and sign-out (T21).
-    /// </summary>
     public partial class UserMenu : UserControl
     {
         private const string SignedOutMessage = "Bạn đã đăng xuất.";
         private const string SwitchAccountMessage = "Đã đăng xuất. Vui lòng đăng nhập tài khoản khác.";
 
-        /// <summary>User name to display. Rendered HTML-encoded.</summary>
+        /// <summary>Rendered HTML-encoded.</summary>
         public string UserName { get; set; }
 
         /// <summary>Shows the admin link. Display-only: /Admin is protected by Web.config and services.</summary>

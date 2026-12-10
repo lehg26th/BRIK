@@ -16,7 +16,6 @@ using Xunit;
 
 namespace BRIK.Tests.Application.Judging
 {
-    /// <summary>UC-07 / F-22 / F-25, BR-09..BR-12, NF-14 with a fake ICodeRunner (no process, no DB).</summary>
     public class JudgeServiceTests
     {
         private const string IncSignature =
@@ -92,8 +91,6 @@ namespace BRIK.Tests.Application.Judging
             return Arrange(kind, Language.Python, IncSignature, T(1, false), T(2, false), T(3, true), T(4, true));
         }
 
-        // ---------- happy path ----------
-
         [Fact]
         public async Task Submit_AllTestsPass_IsAcceptedWithMaxRuntime()
         {
@@ -108,7 +105,7 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(Verdict.Accepted, s.Verdict);
             Assert.Equal(4, s.PassedTests);
             Assert.Equal(4, s.TotalTests);
-            Assert.Equal(120, s.RuntimeMs);      // GĐ-12: max, not last or sum
+            Assert.Equal(120, s.RuntimeMs);      // max, not last or sum
             Assert.Null(s.FailedSampleOrder);
             Assert.Null(s.CompileOutput);
             Assert.Equal(FakeJudgeClock.Fixed, s.JudgedAt);
@@ -127,7 +124,7 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(1500, h.Runner.LastLimits.TimeLimitMs);
             Assert.Equal(128, h.Runner.LastLimits.MemoryLimitMb);
             Assert.Equal(JudgeTemplate.MaxOutputBytes, h.Runner.LastLimits.MaxOutputBytes);
-            Assert.Contains("def inc(x): return x + 1", h.Runner.LastSource);   // user code is part of the program
+            Assert.Contains("def inc(x): return x + 1", h.Runner.LastSource);
         }
 
         [Fact]
@@ -139,8 +136,6 @@ namespace BRIK.Tests.Application.Judging
 
             Assert.Equal(new[] { "in1", "in2", "in3", "in4" }, h.Runner.Session.Inputs.ToArray());
         }
-
-        // ---------- BR-12 / BR-11 ----------
 
         [Fact]
         public async Task Submit_WrongOnSecondSampleTest_StopsAndReportsFailedSampleOrder()
@@ -204,8 +199,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(expected, h.Submission.Verdict);
         }
 
-        // ---------- compile error ----------
-
         [Fact]
         public async Task CompileError_StoresOutputAndNeverRunsTests()
         {
@@ -237,8 +230,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(Verdict.CompilationError, h.Submission.Verdict);
             Assert.Equal(2, h.Submission.TotalTests);
         }
-
-        // ---------- F-22 Run vs Submit ----------
 
         [Fact]
         public async Task Run_UsesSampleTestsOnly()
@@ -276,8 +267,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(0, h.Runner.StartCalls);
         }
 
-        // ---------- BR-10 domain event ----------
-
         [Fact]
         public async Task Submit_RaisesSubmissionJudgedEvent()
         {
@@ -302,8 +291,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(SubmissionStatus.Completed, h.Submission.Status);
             Assert.Empty(h.Submission.DomainEvents);
         }
-
-        // ---------- NF-14 / BR-09 internal errors ----------
 
         private static void AssertInternalError(Submission s)
         {
@@ -447,7 +434,7 @@ namespace BRIK.Tests.Application.Judging
         public async Task InconsistentResult_FallsBackToInternalError()
         {
             // A persisted sample test with an invalid Order (0) makes the judge report FailedSampleOrder = 0,
-            // which Submission.Complete rejects (BR-09). The service must still finish the submission as IE 0/0.
+            // which Submission.Complete rejects. The service must still finish the submission as IE 0/0.
             var h = Arrange(SubmissionKind.Submit, Language.Python, IncSignature, T(1, false), T(2, true));
             typeof(TestCase).GetProperty("Order", BindingFlags.Instance | BindingFlags.Public)
                 .SetValue(h.Problem.TestCases.First(), 0, null);
@@ -461,8 +448,6 @@ namespace BRIK.Tests.Application.Judging
             var ev = Assert.Single(h.Submission.DomainEvents.OfType<SubmissionJudgedEvent>());
             Assert.Equal(Verdict.InternalError, ev.Verdict);
         }
-
-        // ---------- cancellation ----------
 
         [Fact]
         public async Task CancelledBeforeStart_Throws_NoCompleteNoSave()
@@ -515,8 +500,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(0, h.Uow.SaveCount);
             Assert.Single(h.Runner.Session.Inputs);
         }
-
-        // ---------- guard clauses ----------
 
         [Fact]
         public async Task SubmissionNotFound_DoesNothing()
@@ -586,8 +569,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(1, h.Uow.SaveCount);
         }
 
-        // ---------- construction / factory / DI ----------
-
         [Fact]
         public void Constructor_NullDependencies_Throw()
         {
@@ -626,8 +607,6 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(ServiceLifetime.Scoped, d.Lifetime);
             Assert.Throws<ArgumentNullException>(() => JudgeServiceCollectionExtensions.AddJudgeService(null));
         }
-
-        // ---------- JudgeOutcome factories ----------
 
         [Fact]
         public void JudgeOutcome_Factories_ProduceExpectedShapes()

@@ -58,8 +58,6 @@ namespace BRIK.Tests.Infrastructure.Judging.Worker
             Assert.Throws<ArgumentNullException>(() => JudgeWorkerOptions.FromAppSettings(null));
         }
 
-        // ---------- BackoffFor (NF-18) ----------
-
         [Fact]
         public void MaxBackoffMs_Is30000()
         {

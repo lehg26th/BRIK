@@ -1,6 +1,6 @@
 namespace BRIK.Application.Problems.Signatures
 {
-    /// <summary>One parameter of a BR-24 signature. Immutable; only created by <see cref="FunctionSignatureParser"/>.</summary>
+    /// <summary>One parameter of a function signature. Immutable; only created by <see cref="FunctionSignatureParser"/>.</summary>
     public sealed class FunctionParameter
     {
         internal FunctionParameter(string name, SignatureType type)

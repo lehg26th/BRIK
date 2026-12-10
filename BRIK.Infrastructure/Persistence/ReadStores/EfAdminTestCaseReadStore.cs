@@ -11,7 +11,7 @@ using BRIK.Domain.Enums;
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
     /// <summary>
-    /// Admin-only EF6 read store that projects full test cases (sample + hidden) ordered by Order (F-19, BR-19).
+    /// Admin-only EF6 read store that projects full test cases (sample + hidden) ordered by Order.
     /// </summary>
     internal sealed class EfAdminTestCaseReadStore : IAdminTestCaseReadStore
     {

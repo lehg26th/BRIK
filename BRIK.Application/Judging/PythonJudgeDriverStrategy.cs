@@ -13,7 +13,7 @@ namespace BRIK.Application.Judging
     /// &lt;user code: class Solution: def twoSum(self, nums, target) ...&gt;
     /// &lt;driver: read stdin → json.loads per line → Solution().twoSum(...) → json.dumps compact&gt;
     /// </code>
-    /// Every driver identifier starts with <c>_brik</c>: BR-24 names cannot start with '_' (IdentifierRules),
+    /// Every driver identifier starts with <c>_brik</c>: signature names cannot start with '_' (IdentifierRules),
     /// so they never clash with parameter names. Output: <c>json.dumps(result, separators=(',',':'),
     /// ensure_ascii=False)</c>, i.e. <c>[0,1]</c>, <c>true</c>, raw non-ASCII characters, floats by repr.
     /// </summary>

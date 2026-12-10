@@ -9,18 +9,18 @@ namespace BRIK.Application.Judging
     /// <summary>
     /// Decides whether a program's stdout matches a test's ExpectedOutput (pure functions, no state).
     /// <list type="bullet">
-    /// <item>BR-23 <see cref="Normalize"/>: <c>\r\n</c>/<c>\r</c> → <c>\n</c>, trailing spaces/tabs of every
+    /// <item><see cref="Normalize"/>: <c>\r\n</c>/<c>\r</c> → <c>\n</c>, trailing spaces/tabs of every
     /// line removed, trailing empty lines removed, leading whitespace kept.</item>
-    /// <item>Q-32 (decided 2026-12-04): when the return type is <c>double</c>, both texts are parsed as JSON
+    /// <item>When the return type is <c>double</c>, both texts are parsed as JSON
     /// numbers and match when |a − b| ≤ 1e-6 · max(1, |b|) (b = expected). A text that is not exactly one
     /// finite JSON number (NaN, Infinity, "1,5", two lines...) never matches.</item>
     /// <item>Every other type: ordinal string equality after <see cref="Normalize"/> (the driver prints
-    /// compact JSON, BR-25 requires ExpectedOutput in compact form).</item>
+    /// compact JSON, and test cases require ExpectedOutput in compact form).</item>
     /// </list>
     /// </summary>
     public static class OutputComparer
     {
-        /// <summary>Q-32: relative tolerance, absolute for |expected| &lt; 1.</summary>
+        /// <summary>Relative tolerance, absolute for |expected| &lt; 1.</summary>
         public const double DoubleTolerance = 1e-6;
 
         // RFC 8259 number. \z, not $: "$" would also accept a final "\n".
@@ -29,7 +29,7 @@ namespace BRIK.Application.Judging
 
         private static readonly char[] JsonWhitespace = { ' ', '\t', '\r', '\n' };
 
-        /// <summary>BR-23. Null is treated as empty. Never returns null.</summary>
+        /// <summary>Null is treated as empty. Never returns null.</summary>
         public static string Normalize(string text)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
@@ -50,7 +50,7 @@ namespace BRIK.Application.Judging
 
         /// <param name="actual">Program stdout (null = empty).</param>
         /// <param name="expected">Test case ExpectedOutput (null = empty).</param>
-        /// <param name="returnType">The signature's <c>returns</c> type (BR-24).</param>
+        /// <param name="returnType">The signature's <c>returns</c> type.</param>
         public static bool Matches(string actual, string expected, SignatureType returnType)
         {
             var a = Normalize(actual);

@@ -9,10 +9,7 @@ using BRIK.Application.Admin;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for Admin problem listing (F-16) and edit form loading (F-17).
-    /// Never projects test case input/expected output (BR-19).
-    /// </summary>
+    /// <summary>Never projects test case input/expected output.</summary>
     internal sealed class EfAdminProblemReadStore : IAdminProblemReadStore
     {
         private readonly AppDbContext _db;

@@ -11,10 +11,7 @@ using BRIK.Domain.Interfaces;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>
-    /// Creates, renames, and deletes algorithm tags for Admin (F-41, Q-28),
-    /// enforcing Admin authorization, name length/uniqueness, and cascade detachment on delete.
-    /// </summary>
+    /// <summary>Admin tag create/rename/delete; deleting a tag detaches it from every problem (cascade).</summary>
     public sealed class AdminTagService : IAdminTagService
     {
         private const string NameRequiredMessage = "Vui lòng nhập tên tag.";

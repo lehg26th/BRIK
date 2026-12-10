@@ -17,7 +17,7 @@ namespace BRIK.Security
     /// <summary>
     /// Forms Authentication helper: issues tickets carrying UserId + Role, restores ClaimsPrincipal
     /// in Global.Application_PostAuthenticateRequest (so HttpCurrentUser and &lt;location&gt; work),
-    /// revokes sessions of admin-locked accounts (F-09, GĐ-04), validates local ReturnUrl
+    /// revokes sessions of admin-locked accounts, validates local ReturnUrl
     /// (anti-open-redirect), and clears auth + session on sign-out.
     /// </summary>
     public static class FormsAuthHelper
@@ -105,7 +105,7 @@ namespace BRIK.Security
 
         /// <summary>
         /// Restores the ClaimsPrincipal and, for dynamic requests, checks the database to revoke
-        /// sessions of accounts locked by an Admin (F-09 AC2, GĐ-04) and keep Role claims fresh.
+        /// sessions of accounts locked by an Admin and keep Role claims fresh.
         /// Takes <see cref="IAccountProfileReadStore"/> (never <see cref="ICurrentUser"/>) so the scoped
         /// <see cref="HttpCurrentUser"/> is only instantiated after <c>context.User</c> carries the claims.
         /// </summary>

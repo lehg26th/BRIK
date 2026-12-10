@@ -1,6 +1,5 @@
 namespace BRIK.Application.Judging
 {
-    /// <summary>Outcome of running the compiled/interpreted program once on one input.</summary>
     public sealed class RunResult
     {
         public RunResult(bool timedOut, bool outOfMemory, int exitCode, string stdout, bool outputTruncated, int timeMs)
@@ -16,7 +15,7 @@ namespace BRIK.Application.Judging
         /// <summary>Wall-clock limit (time limit + exec overhead) was hit and the process was killed.</summary>
         public bool TimedOut { get; private set; }
 
-        /// <summary>Heuristic: non-zero exit with peak memory ≥ 90% of the limit (see SKILL.md "Hạn chế").</summary>
+        /// <summary>Heuristic: non-zero exit with peak memory ≥ 90% of the limit.</summary>
         public bool OutOfMemory { get; private set; }
 
         public int ExitCode { get; private set; }

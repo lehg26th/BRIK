@@ -35,8 +35,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- schema ----------
-
         [Fact]
         public void Migration_Applied_CreatesAllSevenTables()
         {
@@ -49,8 +47,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                     Assert.Contains(expected, tables);
             }
         }
-
-        // ---------- round trips ----------
 
         [Fact]
         public void User_RoundTrip_PreservesValues()
@@ -229,8 +225,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
             }
         }
 
-        // ---------- unique indexes ----------
-
         [Fact]
         public void SaveChanges_DuplicateUserName_ThrowsDbUpdateException()
         {
@@ -303,7 +297,7 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 var loaded = db.Problems.Include(p => p.TestCaseSet).Single(p => p.Id == id);
                 var second = loaded.TestCases.Single(t => t.Order == 2);
 
-                // The domain forbids this (BR-18); bypass it to prove the DB index is the last line of defense.
+                // The domain forbids this; bypass it to prove the DB index is the last line of defense.
                 typeof(TestCase).GetProperty("Order", BindingFlags.Public | BindingFlags.Instance).SetValue(second, 1);
 
                 Assert.Throws<DbUpdateException>(() => db.SaveChanges());
@@ -327,8 +321,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Equal(1, db.Set<TestCase>().Count(t => t.ProblemId == p2.Id && t.Order == 1));
             }
         }
-
-        // ---------- concurrency ----------
 
         [Fact]
         public void SaveChanges_TwoContextsClaimSameSubmission_SecondThrowsConcurrencyException()
@@ -383,8 +375,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.NotEqual(before, loaded.RowVersion);
             }
         }
-
-        // ---------- cascade / delete behaviour ----------
 
         [Fact]
         public void DeleteProblem_CascadesToTestCasesAndProblemTags_ButKeepsTags()
@@ -530,8 +520,6 @@ namespace BRIK.Tests.Infrastructure.Persistence
                 Assert.Throws<DbUpdateException>(() => db.SaveChanges());
             }
         }
-
-        // ---------- column lengths ----------
 
         [Fact]
         public void Insert_TagNameLongerThanColumn_IsRejectedByDatabase()

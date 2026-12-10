@@ -1,4 +1,4 @@
-/* Profile page UI modeled on BRIK-git (T24, with dedicated slots reserved for T31/T37).
+/* Profile page UI modeled on BRIK-git.
    Uses tokens.css variables so both Light and Dark themes stay consistent with zero external CDN assets. */
 
 .profile-page-wrapper {
@@ -823,7 +823,7 @@
     transform: translate(1.5px, -1.5px);
 }
 
-/* Recent submissions empty state (populated by T31) */
+/* Recent submissions empty state */
 .pf-recent-empty {
     display: flex;
     flex-direction: column;

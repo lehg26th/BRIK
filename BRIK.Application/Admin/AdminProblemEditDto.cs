@@ -3,7 +3,7 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Editable problem fields loaded into /Admin/ProblemEdit.aspx?id= (F-17, BR-19: no test cases).</summary>
+    /// <summary>Editable problem fields for /Admin/ProblemEdit.aspx; deliberately excludes test cases.</summary>
     public sealed class AdminProblemEditDto
     {
         public int Id { get; set; }

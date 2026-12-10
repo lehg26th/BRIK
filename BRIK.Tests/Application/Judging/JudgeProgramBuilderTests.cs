@@ -170,7 +170,7 @@ namespace BRIK.Tests.Application.Judging
             Assert.Equal(JudgingErrorCodes.LanguageNotSupported, builder.Build(TwoSumJson, "x", (Language)99).Error.Code);
         }
 
-        // ---- the driver's method name must be the one the starter code (T16) generates ----
+        // the driver's method name must be the one the starter code generates
         [Theory]
         [InlineData("twoSum")]
         [InlineData("isPalindrome")]

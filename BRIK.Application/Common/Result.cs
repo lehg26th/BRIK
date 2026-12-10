@@ -40,7 +40,6 @@ namespace BRIK.Application.Common
         }
     }
 
-    /// <summary>Outcome of a use case that produces a value (an id, a DTO...).</summary>
     public sealed class Result<T> : Result
     {
         private readonly T _value;

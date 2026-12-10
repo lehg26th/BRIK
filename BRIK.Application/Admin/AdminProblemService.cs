@@ -17,8 +17,8 @@ using BRIK.Domain.ValueObjects;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Creates, updates, publishes, and archives problems for Admin (F-17, F-18, UC-10, UC-11), enforcing Admin authorization,
-    /// BR-24 signature rules, BR-01 slug uniqueness, BR-17 lifecycle rules, and Q-31 test compatibility when updating signatures.
+    /// Admin problem create/update/publish/archive: enforces Admin authorization, signature rules, slug uniqueness,
+    /// lifecycle rules, and compatibility of existing tests when the signature changes.
     /// </summary>
     public sealed class AdminProblemService : IAdminProblemService
     {
@@ -133,7 +133,7 @@ namespace BRIK.Application.Admin
 
             PreparedInput prepared = preparedResult.Value;
 
-            // Q-31: when the signature text changed and the problem already has tests, verify all
+            // When the signature text changed and the problem already has tests, verify all
             // existing tests remain compatible before updating so Published problems never break at judge time.
             if (!string.Equals(problem.FunctionSignature, prepared.TrimmedSignature, StringComparison.Ordinal)
                 && problem.TestCases.Count > 0)

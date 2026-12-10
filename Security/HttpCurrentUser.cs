@@ -17,9 +17,6 @@ namespace BRIK.Security
     /// <remarks>
     /// The user id is read from the <see cref="ClaimTypes.NameIdentifier"/> claim, so the sign-in code
     /// only has to put that claim on the principal.
-    /// TODO(T21): Forms Auth sign-in + Application_PostAuthenticateRequest must restore a principal that
-    /// carries the NameIdentifier claim (user id) and the role (Admin) from the ticket, before any page
-    /// or service resolves ICurrentUser.
     /// </remarks>
     internal sealed class HttpCurrentUser : ICurrentUser
     {

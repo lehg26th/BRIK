@@ -29,7 +29,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         private const int ExitGraceMs = 5000;
 
         /// <summary>
-        /// T17-M4: how long to keep reading stdout/stderr (and writing stdin) after the job was terminated and
+        /// How long to keep reading stdout/stderr (and writing stdin) after the job was terminated and
         /// the process exited. Pipes reach EOF immediately unless something still holds a handle.
         /// </summary>
         internal const int OutputDrainGraceMs = 2000;
@@ -155,7 +155,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
                 // swallowed inside WriteStdinAsync; a write that never finishes is abandoned after the grace.
                 await CompletesWithinAsync(stdinTask, OutputDrainGraceMs).ConfigureAwait(false);
 
-                // T17-M4: the job is terminated and the process has exited, so the pipes normally hit EOF at
+                // The job is terminated and the process has exited, so the pipes normally hit EOF at
                 // once. If something still holds a write end open, stop waiting after a grace period, keep
                 // what was captured and mark the output incomplete (the job never hangs). Disposing the
                 // Process (end of using) closes our read ends and ends the pending reads.
@@ -288,7 +288,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         }
 
         /// <summary>
-        /// T17-M1: the child never inherits the worker's environment (connection strings, secrets, user paths
+        /// The child never inherits the worker's environment (connection strings, secrets, user paths
         /// of the worker account). Only this whitelist is set:
         /// <list type="bullet">
         /// <item>SystemRoot, windir, SystemDrive, NUMBER_OF_PROCESSORS, PROCESSOR_ARCHITECTURE: copied from the
@@ -417,7 +417,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             }
             catch (ObjectDisposedException)
             {
-                // Process disposed after the drain grace expired (T17-M4).
+                // Process disposed after the drain grace expired.
             }
             catch (InvalidOperationException)
             {
@@ -443,7 +443,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
 
         /// <summary>
         /// Size-capped output buffer shared between the reader task and RunAsync, so the captured part can be
-        /// taken even when the reader is abandoned after the drain grace (T17-M4).
+        /// taken even when the reader is abandoned after the drain grace.
         /// </summary>
         private sealed class CappedCapture
         {

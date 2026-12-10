@@ -19,7 +19,6 @@ namespace BRIK.Application.Abstractions
         /// The commit violated a unique index/constraint (nothing was written). The original
         /// provider exception is kept as <see cref="System.Exception.InnerException"/>.
         /// </exception>
-        /// <returns>Number of rows written.</returns>
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }

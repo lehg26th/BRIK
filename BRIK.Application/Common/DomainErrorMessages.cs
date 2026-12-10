@@ -5,7 +5,7 @@ using BRIK.Domain.Common;
 namespace BRIK.Application.Common
 {
     /// <summary>
-    /// Translates <see cref="DomainErrorCodes"/> into Vietnamese user messages (SRS 3.5.2, "Mã lỗi Domain")
+    /// Translates <see cref="DomainErrorCodes"/> into Vietnamese user messages
     /// and <see cref="DomainException"/> into <see cref="Error"/>. Raw codes and the English exception
     /// message are never shown to users.
     /// </summary>
@@ -57,7 +57,7 @@ namespace BRIK.Application.Common
 
         /// <summary>
         /// Converts a domain rule violation into an <see cref="Error"/>. Code is kept as-is.
-        /// Type: TestCase.NotFound → NotFound, Comment.NotAuthor → Forbidden (both end as 404, NF-24);
+        /// Type: TestCase.NotFound → NotFound, Comment.NotAuthor → Forbidden (both end as 404);
         /// everything else → Validation.
         /// </summary>
         public static Error ToError(DomainException exception)

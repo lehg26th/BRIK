@@ -1,6 +1,5 @@
 namespace BRIK.Application.Judging
 {
-    /// <summary>Outcome of the compile step of a sandbox session.</summary>
     public sealed class CompileResult
     {
         /// <summary>Interpreted languages (Python) have no compile step.</summary>

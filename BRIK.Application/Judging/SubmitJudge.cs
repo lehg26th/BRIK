@@ -4,7 +4,7 @@ using BRIK.Domain.Entities;
 
 namespace BRIK.Application.Judging
 {
-    /// <summary>Nộp bài (Kind = Submit): every test case, sample and hidden (F-24).</summary>
+    /// <summary>Nộp bài (Kind = Submit): every test case, sample and hidden.</summary>
     public sealed class SubmitJudge : JudgeTemplate
     {
         public SubmitJudge(ICodeRunner runner, IJudgeProgramBuilder programBuilder, FunctionSignatureParser signatureParser)

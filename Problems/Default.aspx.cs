@@ -190,9 +190,6 @@ namespace BRIK.Problems
             }
         }
 
-        /// <summary>
-        /// Model Binding SelectMethod: reads filter parameters from query string and paging from DataPager (F-10).
-        /// </summary>
         public IEnumerable<ProblemListItemDto> GetProblems(
             [QueryString("difficulty")] string rawDifficulty,
             [QueryString("tag")] string tag,

@@ -9,12 +9,12 @@ using Newtonsoft.Json.Linq;
 namespace BRIK.Application.Problems.Signatures
 {
     /// <summary>
-    /// The single BR-24 function signature parser, shared by F-14 (code templates) and F-24 (judge driver).
+    /// The single function signature parser, shared by code templates and the judge driver.
     /// Input: <c>{"name":"twoSum","params":[{"name":"nums","type":"int[]"},{"name":"target","type":"int"}],"returns":"int[]"}</c>.
     /// <list type="bullet">
     /// <item>Strict RFC 8259 JSON (see <see cref="StrictJson"/>); root object with exactly the keys
     /// <c>name</c>, <c>params</c>, <c>returns</c>; each parameter has exactly <c>name</c> and <c>type</c>; all are JSON strings except <c>params</c> (array).</item>
-    /// <item><see cref="MinParameters"/>..<see cref="MaxParameters"/> parameters (1..10, decided 2026-12); names follow
+    /// <item><see cref="MinParameters"/>..<see cref="MaxParameters"/> parameters (1..10); names follow
     /// <see cref="IdentifierRules"/>; parameter names are distinct and differ from the function name.</item>
     /// <item>Types (parameters and return) are one of the 7 <see cref="SignatureType"/> values.</item>
     /// <item>Length is measured like the Domain stores it: on the trimmed text (<c>Guard.RequiredTrimmed</c>),

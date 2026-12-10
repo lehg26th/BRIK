@@ -8,7 +8,7 @@ using BRIK.Domain.Events;
 namespace BRIK.Application.Submissions.Events
 {
     /// <summary>
-    /// Q-30: the only reaction to a judged Submit is a trace line (no data is written, so this handler
+    /// The only reaction to a judged Submit is a trace line (no data is written, so this handler
     /// never calls IUnitOfWork). Stateless: registered as Transient.
     /// </summary>
     public sealed class SubmissionJudgedLogHandler : IDomainEventHandler<SubmissionJudgedEvent>

@@ -17,11 +17,11 @@ namespace BRIK.Infrastructure.Persistence.Configurations
             Property(s => s.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
 
             // MaxSourceLength (65,536) exceeds nvarchar(4000), so the column is nvarchar(max);
-            // the limit itself is enforced in Domain (BR-04).
+            // the limit itself is enforced in Domain.
             Property(s => s.SourceCode).IsRequired().IsMaxLength();
             Property(s => s.CompileOutput).IsOptional().HasMaxLength(Submission.MaxCompileOutputLength);
 
-            // Optimistic concurrency: only one worker can claim a Pending job (F-24).
+            // Optimistic concurrency: only one worker can claim a Pending job.
             Property(s => s.RowVersion).IsRowVersion();
 
             HasIndex(s => new { s.UserId, s.CreatedAt });   // history per user

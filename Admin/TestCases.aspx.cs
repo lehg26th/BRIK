@@ -17,10 +17,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin test cases management page (/Admin/TestCases.aspx[?problemId=], F-19, UC-12).
-    /// Thin Web Forms page delegating queries, BR-17/BR-18/BR-25 checks, and EF6 deletion to Application services.
-    /// </summary>
     public partial class TestCases : Page
     {
         private readonly IAdminProblemQueries _problemQueries;

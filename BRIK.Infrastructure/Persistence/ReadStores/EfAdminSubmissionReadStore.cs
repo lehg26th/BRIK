@@ -9,9 +9,6 @@ using BRIK.Application.Admin;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for Admin platform-wide submission history (/Admin/Submissions.aspx, F-43).
-    /// </summary>
     internal sealed class EfAdminSubmissionReadStore : IAdminSubmissionReadStore
     {
         private readonly AppDbContext _db;

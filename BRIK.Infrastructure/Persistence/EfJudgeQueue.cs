@@ -20,7 +20,7 @@ namespace BRIK.Infrastructure.Persistence
     /// <see cref="IUnitOfWork"/>, the single commit path of the solution (domain events, error translation),
     /// while the scoped <see cref="AppDbContext"/> is used for the queries and to detach losers.
     /// Each submission is saved on its own: Submission.RowVersion makes the UPDATE fail with
-    /// <see cref="DbUpdateConcurrencyException"/> when another worker changed the row first, and that row is skipped (NF-15).
+    /// <see cref="DbUpdateConcurrencyException"/> when another worker changed the row first, and that row is skipped.
     /// </para>
     /// <para>
     /// Saves use <see cref="CancellationToken.None"/>: a commit is either done and reported, or not attempted,

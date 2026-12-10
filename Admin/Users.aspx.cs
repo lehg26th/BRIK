@@ -15,10 +15,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin user management page (/Admin/Users.aspx, F-42, Q-12, GĐ-18).
-    /// Thin Web Forms code-behind delegating reads, role changes, and account locks to Application services.
-    /// </summary>
     public partial class Users : Page
     {
         private const string CommandPromoteToAdmin = "PromoteToAdmin";

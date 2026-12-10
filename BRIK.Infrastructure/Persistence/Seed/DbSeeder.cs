@@ -24,7 +24,7 @@ namespace BRIK.Infrastructure.Persistence.Seed
     /// does not break the seed). The Tags.Name unique index guarantees no case-only duplicates.
     /// Slugs are always lower-case (Slug value object), so they compare the same either way.
     ///
-    /// FunctionSignature format (agreed in Q-16):
+    /// FunctionSignature format:
     ///   {"name":"&lt;method&gt;","params":[{"name":"&lt;p&gt;","type":"&lt;t&gt;"},...],"returns":"&lt;t&gt;"}
     ///   with t in { int, long, double, bool, string, int[], string[] }.
     /// Test input: one line per parameter, in parameter order, each line a JSON value;

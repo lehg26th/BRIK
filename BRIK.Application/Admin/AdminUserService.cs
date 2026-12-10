@@ -12,7 +12,7 @@ using BRIK.Domain.Interfaces;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Locks/unlocks user accounts and changes roles for Admin (F-42, Q-12, GĐ-18),
+    /// Locks/unlocks user accounts and changes roles for Admin,
     /// preventing self-lock, self-role-change, and locking or demoting the last active Admin.
     /// </summary>
     public sealed class AdminUserService : IAdminUserService

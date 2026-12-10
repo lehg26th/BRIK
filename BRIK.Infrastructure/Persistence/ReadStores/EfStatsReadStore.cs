@@ -10,9 +10,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for aggregate platform statistics displayed on the home page.
-    /// </summary>
     internal sealed class EfStatsReadStore : IStatsReadStore
     {
         private static readonly IReadOnlyList<string> LanguageNames = new[] { "C#", "Python 3", "C++17" };

@@ -10,9 +10,6 @@ namespace BRIK.Application.Problems
         None = 3
     }
 
-    /// <summary>
-    /// Immutable filter criteria for searching published problems (F-10).
-    /// </summary>
     public sealed class ProblemFilter
     {
         public ProblemFilter(
@@ -32,9 +29,7 @@ namespace BRIK.Application.Problems
         public string Search { get; private set; }
         public ProblemProgressFilter? Progress { get; private set; }
 
-        /// <summary>
-        /// Parses a query-string difficulty value; invalid values are ignored as null (GĐ-25).
-        /// </summary>
+        /// <summary>Parses a query-string difficulty value; invalid values are ignored as null.</summary>
         public static Difficulty? ParseDifficulty(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -50,9 +45,7 @@ namespace BRIK.Application.Problems
             return null;
         }
 
-        /// <summary>
-        /// Parses a query-string user-progress value; invalid values are ignored as null (GĐ-25).
-        /// </summary>
+        /// <summary>Parses a query-string user-progress value; invalid values are ignored as null.</summary>
         public static ProblemProgressFilter? ParseProgress(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return null;

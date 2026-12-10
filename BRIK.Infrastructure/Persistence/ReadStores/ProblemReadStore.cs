@@ -14,7 +14,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
     /// <summary>
     /// EF6 read-only query store for problems. Uses <c>AsNoTracking()</c> and SQL projections
     /// against mapped columns only (<c>SlugValue</c>, <c>Status</c>, <c>TestCaseSet</c>, <c>TagSet</c>),
-    /// and never selects hidden test cases (BR-19).
+    /// and never selects hidden test cases.
     /// </summary>
     internal sealed class ProblemReadStore : IProblemReadStore
     {

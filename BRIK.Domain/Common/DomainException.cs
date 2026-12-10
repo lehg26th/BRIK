@@ -20,7 +20,6 @@ namespace BRIK.Domain.Common
             Code = string.IsNullOrEmpty(code) ? DomainErrorCodes.General : code;
         }
 
-        /// <summary>Stable error key, e.g. "Problem.PublishRequiresTests".</summary>
         public string Code { get; private set; }
     }
 }

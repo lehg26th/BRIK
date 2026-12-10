@@ -4,14 +4,14 @@ using BRIK.Domain.Common;
 namespace BRIK.Domain.Entities
 {
     /// <summary>
-    /// Comment on a problem, or a one-level reply to a root comment (BR-15).
-    /// Only the author edits; author or Admin deletes (BR-16, soft delete).
-    /// "Author must have an Accepted Submit for the problem" (BR-14) needs submission data
+    /// Comment on a problem, or a one-level reply to a root comment.
+    /// Only the author edits; author or Admin deletes (soft delete).
+    /// "Author must have an Accepted Submit for the problem" needs submission data
     /// outside this aggregate, so it is enforced in Application before calling Create/Reply.
     /// </summary>
     public class Comment : BaseEntity
     {
-        public const int MaxBodyLength = 2000;   // GĐ-17
+        public const int MaxBodyLength = 2000;
 
         protected Comment() { }   // EF6
 
@@ -21,7 +21,7 @@ namespace BRIK.Domain.Entities
         /// <summary>Root comment id for replies; null for root comments.</summary>
         public int? ParentId { get; private set; }
 
-        /// <summary>Plain text (no Markdown, GĐ-17); encoded on display.</summary>
+        /// <summary>Plain text (no Markdown); encoded on display.</summary>
         public string Body { get; private set; }
 
         public bool IsDeleted { get; private set; }
@@ -46,7 +46,7 @@ namespace BRIK.Domain.Entities
 
         /// <summary>
         /// Creates a reply to this (saved, root, not deleted) comment. The reply inherits ProblemId,
-        /// so "parent belongs to the same problem" (BR-15) holds by construction.
+        /// so "parent belongs to the same problem" holds by construction.
         /// </summary>
         public Comment Reply(int authorId, string body, DateTime now)
         {
@@ -62,7 +62,6 @@ namespace BRIK.Domain.Entities
             return reply;
         }
 
-        /// <summary>Edits the body; only the author may edit (BR-16).</summary>
         public void Edit(int editorId, string body, DateTime now)
         {
             if (!IsAuthoredBy(editorId))
@@ -74,7 +73,7 @@ namespace BRIK.Domain.Entities
             EditedAt = now;
         }
 
-        /// <summary>Soft delete by the author or an Admin (BR-16). Deleting twice is a no-op.</summary>
+        /// <summary>Soft delete by the author or an Admin. Deleting twice is a no-op.</summary>
         public void Delete(int actorId, bool actorIsAdmin)
         {
             if (!CanBeDeletedBy(actorId, actorIsAdmin))

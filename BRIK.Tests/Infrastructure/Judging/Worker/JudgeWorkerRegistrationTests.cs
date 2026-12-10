@@ -10,7 +10,7 @@ using Xunit;
 
 namespace BRIK.Tests.Infrastructure.Judging.Worker
 {
-    /// <summary>T29: worker-only registrations. Inspects descriptors so no database is needed.</summary>
+    /// <summary>Worker-only registrations. Inspects descriptors so no database is needed.</summary>
     public class JudgeWorkerRegistrationTests
     {
         private const string Cs = @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=BRIK_Unit_NeverCreated;Integrated Security=True";

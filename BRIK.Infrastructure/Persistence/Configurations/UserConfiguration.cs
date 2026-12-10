@@ -16,8 +16,8 @@ namespace BRIK.Infrastructure.Persistence.Configurations
             Property(u => u.Email).IsRequired().HasMaxLength(User.MaxEmailLength);
             Property(u => u.PasswordHash).IsRequired().HasMaxLength(User.MaxPasswordHashLength);
 
-            HasIndex(u => u.UserName).IsUnique();   // BR-02
-            HasIndex(u => u.Email).IsUnique();      // BR-02
+            HasIndex(u => u.UserName).IsUnique();
+            HasIndex(u => u.Email).IsUnique();
 
             Ignore(u => u.IsAdmin);
             Ignore(u => u.IsTransient);

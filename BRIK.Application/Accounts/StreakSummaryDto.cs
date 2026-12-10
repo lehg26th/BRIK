@@ -2,9 +2,6 @@ using System;
 
 namespace BRIK.Application.Accounts
 {
-    /// <summary>
-    /// Lightweight summary of a user's consecutive active-day submission streak for header and profile display.
-    /// </summary>
     public sealed class StreakSummaryDto
     {
         public static readonly StreakSummaryDto Empty = new StreakSummaryDto(0, 0, StreakStatus.Broken, null);

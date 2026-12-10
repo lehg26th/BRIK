@@ -1,8 +1,5 @@
 namespace BRIK.Application.Leaderboard
 {
-    /// <summary>
-    /// Aggregate community statistics shown on the leaderboard sidebar (F-34).
-    /// </summary>
     public sealed class LeaderboardCommunityStatsDto
     {
         public int RankedUsers { get; set; }

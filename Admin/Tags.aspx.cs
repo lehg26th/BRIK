@@ -15,10 +15,6 @@ using Newtonsoft.Json;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin tag management page (/Admin/Tags.aspx, F-41, Q-28).
-    /// Thin Web Forms page delegating tag queries, validation, uniqueness checks, and cascade deletes to Application services.
-    /// </summary>
     public partial class Tags : Page
     {
         private const string CommandEditTag = "EditTag";

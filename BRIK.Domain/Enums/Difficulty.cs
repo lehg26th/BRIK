@@ -1,6 +1,6 @@
 namespace BRIK.Domain.Enums
 {
-    /// <summary>Problem difficulty; also the score weight (BR-13).</summary>
+    /// <summary>Problem difficulty; also the score weight.</summary>
     public enum Difficulty
     {
         Easy = 1,

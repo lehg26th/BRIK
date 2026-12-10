@@ -15,9 +15,6 @@ namespace BRIK.Admin
     {
         private const string ActiveNavClass = "is-active";
 
-        /// <summary>
-        /// Updates the admin topbar breadcrumb safely without raw HTML injection.
-        /// </summary>
         public void SetBreadcrumb(string currentTitle, string parentTitle = null, string parentAppRelativeUrl = null)
         {
             litBreadcrumbCurrent.Text = currentTitle ?? string.Empty;

@@ -41,7 +41,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
         public int ElapsedMs { get; private set; }
 
         /// <summary>
-        /// T17-M4: stdout/stderr did not reach EOF within the drain grace after the process ended; the texts
+        /// Stdout/stderr did not reach EOF within the drain grace after the process ended; the texts
         /// hold only what was read until then.
         /// </summary>
         public bool OutputIncomplete { get; private set; }

@@ -7,7 +7,7 @@ using BRIK.Security;
 namespace BRIK.Account
 {
     /// <summary>
-    /// Stand-alone sign-in page (UC-02): Forms Authentication loginUrl and the no-JavaScript fallback of
+    /// Stand-alone sign-in page: Forms Authentication loginUrl and the no-JavaScript fallback of
     /// the header auth modal. The form itself is Controls/LoginForm.ascx.
     /// </summary>
     public partial class Login : Page
@@ -32,7 +32,7 @@ namespace BRIK.Account
             string returnUrl = Request.QueryString["ReturnUrl"];
             string target = FormsAuthHelper.SafeReturnUrl(returnUrl);
 
-            // A signed-in non-Admin bounced from /Admin by <location path="Admin"> (F-05 AC2) goes home with
+            // A signed-in non-Admin bounced from /Admin by <location path="Admin"> goes home with
             // a warning toast instead of looping back to /Admin.
             if (!_currentUser.IsAdmin && FormsAuthHelper.IsAdminReturnUrl(returnUrl))
             {

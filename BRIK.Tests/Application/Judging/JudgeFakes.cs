@@ -61,7 +61,6 @@ namespace BRIK.Tests.Application.Judging
         public void DeleteTestCase(TestCase testCase) { throw new NotImplementedException(); }
     }
 
-    /// <summary>Scripted sandbox session: records every stdin and whether it was disposed.</summary>
     internal sealed class FakeSandboxSession : ISandboxSession
     {
         public CompileResult Compile = CompileResult.NotNeeded;

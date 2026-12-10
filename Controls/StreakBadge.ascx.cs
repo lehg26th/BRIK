@@ -5,10 +5,6 @@ using BRIK.Application.Accounts;
 
 namespace BRIK.Controls
 {
-    /// <summary>
-    /// Compact header streak badge with dropdown breakdown (Current, Grace/Active/Broken, Best record).
-    /// Displays only for signed-in users inside <see cref="SiteMaster"/>.
-    /// </summary>
     public partial class StreakBadge : UserControl
     {
         public StreakSummaryDto Streak { get; set; }

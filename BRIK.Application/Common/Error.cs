@@ -4,7 +4,7 @@ namespace BRIK.Application.Common
 {
     /// <summary>
     /// Category of a failed use case. The web layer decides how to show it:
-    /// NotFound/Forbidden → HTTP 404 (do not reveal existence, NF-24); the others → message on the form.
+    /// NotFound/Forbidden → HTTP 404 (do not reveal existence); the others → message on the form.
     /// </summary>
     public enum ErrorType
     {
@@ -51,7 +51,6 @@ namespace BRIK.Application.Common
             return new Error(ErrorType.Forbidden, "Forbidden", "Bạn không có quyền thực hiện thao tác này.");
         }
 
-        /// <summary>Uniqueness or state conflict, e.g. slug/user name already taken.</summary>
         public static Error Conflict(string code, string message)
         {
             return new Error(ErrorType.Conflict, code, message);

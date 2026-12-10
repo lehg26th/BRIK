@@ -2,7 +2,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Summary row of one problem in /Admin/Problems.aspx (F-16).</summary>
     public sealed class AdminProblemListItemDto
     {
         public int Id { get; set; }

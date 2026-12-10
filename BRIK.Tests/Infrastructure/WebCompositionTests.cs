@@ -14,10 +14,10 @@ using Xunit;
 namespace BRIK.Tests.Infrastructure
 {
     /// <summary>
-    /// Mirrors the composition done by the web DependencyConfig.Register (T08): AddApplication +
+    /// Mirrors the composition done by the web DependencyConfig.Register: AddApplication +
     /// AddInfrastructure + a scoped ICurrentUser, built with ValidateScopes/ValidateOnBuild.
     /// The web classes themselves (DependencyConfig, ScopedWebObjectActivator, HttpCurrentUser)
-    /// are covered by docs/testing/manual-checklist-t08-di-detail.md. No DB connection is opened.
+    /// are not covered here. No DB connection is opened.
     /// </summary>
     public class WebCompositionTests
     {

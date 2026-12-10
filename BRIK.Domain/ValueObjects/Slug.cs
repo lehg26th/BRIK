@@ -4,7 +4,7 @@ using BRIK.Domain.Common;
 namespace BRIK.Domain.ValueObjects
 {
     /// <summary>
-    /// URL key of a problem: lower-case a-z, 0-9 and single '-' between segments, at most 100 chars (GĐ-06).
+    /// URL key of a problem: lower-case a-z, 0-9 and single '-' between segments, at most 100 chars.
     /// Immutable, compared by value (ordinal).
     /// </summary>
     public sealed class Slug : IEquatable<Slug>

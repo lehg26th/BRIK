@@ -6,16 +6,16 @@ using BRIK.Domain.Events;
 namespace BRIK.Domain.Entities
 {
     /// <summary>
-    /// One Run or Submit of source code. State machine (BR-08):
+    /// One Run or Submit of source code. State machine:
     /// Pending → Running (StartJudging), Running → Pending (Requeue), Running → Completed (Complete); Completed is terminal.
-    /// "Problem must be Published" (BR-06) and rate limit (BR-07) are Application rules.
+    /// "Problem must be Published" and the rate limit are Application rules.
     /// </summary>
     public class Submission : BaseEntity
     {
-        /// <summary>BR-04: 65,536 characters (string.Length, GĐ-29).</summary>
+        /// <summary>Counted in UTF-16 chars (string.Length).</summary>
         public const int MaxSourceLength = 65536;
 
-        /// <summary>BR-03: longer compiler output is truncated.</summary>
+        /// <summary>Longer compiler output is truncated.</summary>
         public const int MaxCompileOutputLength = 4000;
 
         protected Submission() { }   // EF6
@@ -30,16 +30,16 @@ namespace BRIK.Domain.Entities
         public int PassedTests { get; private set; }
         public int TotalTests { get; private set; }
 
-        /// <summary>Max wall-clock time over executed tests (GĐ-12).</summary>
+        /// <summary>Max wall-clock time over executed tests.</summary>
         public int? RuntimeMs { get; private set; }
 
-        /// <summary>Order of the first failing test, only when it is a sample test (BR-12).</summary>
+        /// <summary>Order of the first failing test, only when it is a sample test.</summary>
         public int? FailedSampleOrder { get; private set; }
 
         public string CompileOutput { get; private set; }
         public DateTime? JudgedAt { get; private set; }
 
-        /// <summary>Optimistic concurrency token so only one worker claims a job (F-24).</summary>
+        /// <summary>Optimistic concurrency token so only one worker claims a job.</summary>
         public byte[] RowVersion { get; private set; }
 
         public bool IsCompleted
@@ -52,13 +52,12 @@ namespace BRIK.Domain.Entities
             get { return Verdict == Enums.Verdict.Accepted; }
         }
 
-        /// <summary>True for Submit: counted in statistics/score (BR-10).</summary>
+        /// <summary>Only Submit counts in statistics/score; Run never does.</summary>
         public bool CountsTowardStatistics
         {
             get { return Kind == SubmissionKind.Submit; }
         }
 
-        /// <summary>Creates a Pending submission. Validates BR-04 and BR-05.</summary>
         public static Submission Create(int userId, int problemId, Language language, SubmissionKind kind,
                                         string sourceCode, DateTime now)
         {
@@ -82,7 +81,7 @@ namespace BRIK.Domain.Entities
             Status = SubmissionStatus.Running;
         }
 
-        /// <summary>Running → Pending; used only when the worker restarts with stuck jobs (F-31).</summary>
+        /// <summary>Running → Pending; used only when the worker restarts with stuck jobs.</summary>
         public void Requeue()
         {
             if (Status != SubmissionStatus.Running)
@@ -91,8 +90,8 @@ namespace BRIK.Domain.Entities
         }
 
         /// <summary>
-        /// Running → Completed. Checks BR-09 (0 ≤ passed ≤ total, Accepted ⇔ passed = total) and BR-12;
-        /// raises <see cref="SubmissionJudgedEvent"/> only for Submit (BR-10).
+        /// Running → Completed. Checks result consistency (0 ≤ passed ≤ total, Accepted ⇔ passed = total);
+        /// raises <see cref="SubmissionJudgedEvent"/> only for Submit.
         /// </summary>
         public void Complete(Verdict verdict, int passedTests, int totalTests, int? runtimeMs,
                              int? failedSampleOrder, string compileOutput, DateTime now)
@@ -116,7 +115,7 @@ namespace BRIK.Domain.Entities
                 Raise(new SubmissionJudgedEvent(Id, UserId, ProblemId, verdict, now));
         }
 
-        /// <summary>Ownership check used by services against ICurrentUser (IDOR, F-28).</summary>
+        /// <summary>Ownership check used by services against ICurrentUser (IDOR).</summary>
         public bool IsOwnedBy(int userId)
         {
             return userId != 0 && UserId == userId;

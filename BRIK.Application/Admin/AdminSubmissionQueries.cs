@@ -7,10 +7,6 @@ using BRIK.Application.Common;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>
-    /// Verifies <see cref="AdminAuthorization.RequireAdmin"/> before loading platform-wide
-    /// submissions for /Admin/Submissions.aspx (F-43).
-    /// </summary>
     public sealed class AdminSubmissionQueries : IAdminSubmissionQueries
     {
         public const int DefaultTake = 500;

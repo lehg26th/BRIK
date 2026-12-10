@@ -12,7 +12,7 @@ using Xunit;
 namespace BRIK.Tests.Application.Judging
 {
     /// <summary>
-    /// Finding N1 (docs/audits/t42-judge-open-findings.md): a child process that dies at start-up because of a
+    /// A child process that dies at start-up because of a
     /// Windows infrastructure failure (NTSTATUS loader errors) must end as InternalError, never RE / CE.
     /// A genuine user crash stays RE, MLE heuristic wins over the infra rule, exit 0 stays AC.
     /// </summary>

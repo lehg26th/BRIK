@@ -5,7 +5,7 @@ using BRIK.Domain.Entities;
 namespace BRIK.Domain.Interfaces
 {
     /// <summary>
-    /// Write-side access to Comment. Author/Admin checks (BR-16) are done by the Comment methods
+    /// Write-side access to Comment. Author/Admin checks are done by the Comment methods
     /// with ids from ICurrentUser. The comment thread of a problem is a read query.
     /// </summary>
     public interface ICommentRepository

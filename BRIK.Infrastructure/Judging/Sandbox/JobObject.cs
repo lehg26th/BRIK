@@ -20,7 +20,7 @@ namespace BRIK.Infrastructure.Judging.Sandbox
             | NativeMethods.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
 
         /// <summary>
-        /// T17-M3: user code may not touch anything outside the job through USER/GDI: no handles of windows
+        /// User code may not touch anything outside the job through USER/GDI: no handles of windows
         /// outside the job, no clipboard, no SystemParametersInfo / display settings, no global atoms,
         /// no desktop switching/creation, no ExitWindows. All flags verified with python, g++ (cc1plus, as, ld),
         /// csc and main.exe in the Category=Judge tests.

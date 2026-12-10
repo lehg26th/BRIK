@@ -16,10 +16,6 @@ using BRIK.ViewModels;
 
 namespace BRIK
 {
-    /// <summary>
-    /// Home page. Loads aggregate platform statistics via <see cref="IStatsService"/> and
-    /// featured problems by difficulty tier via <see cref="IProblemQueries"/>.
-    /// </summary>
     public partial class _Default : Page
     {
         private const int FeaturedPerTier = 3;

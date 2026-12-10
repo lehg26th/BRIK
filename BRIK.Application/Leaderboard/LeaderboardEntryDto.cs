@@ -2,9 +2,7 @@ using System;
 
 namespace BRIK.Application.Leaderboard
 {
-    /// <summary>
-    /// Single row on the public leaderboard (F-34). Does not expose email or private account data.
-    /// </summary>
+    /// <summary>Public leaderboard row. Does not expose email or private account data.</summary>
     public sealed class LeaderboardEntryDto
     {
         public int Rank { get; set; }

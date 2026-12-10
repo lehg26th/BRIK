@@ -5,7 +5,7 @@ using BRIK.Domain.Enums;
 namespace BRIK.Domain.Events
 {
     /// <summary>
-    /// Raised when a Submit (never a Run, BR-10) finishes judging. Handled by SubmissionJudgedLogHandler (log only, Q-30); statistics are computed directly from Submissions.
+    /// Raised when a Submit (never a Run) finishes judging. Handled by SubmissionJudgedLogHandler (log only); statistics are computed directly from Submissions.
     /// </summary>
     public sealed class SubmissionJudgedEvent : IDomainEvent
     {

@@ -26,7 +26,7 @@ namespace BRIK.Application.Leaderboard
     }
 
     /// <summary>
-    /// Pure scoring and tie-breaking logic for the leaderboard (F-34, GĐ-13):
+    /// Pure scoring and tie-breaking logic for the leaderboard:
     /// Easy = 1, Medium = 2, Hard = 3; each distinct problem counts once at its first Accepted Submit;
     /// ties are broken by earlier time to reach total score, then account creation, then UserId.
     /// </summary>

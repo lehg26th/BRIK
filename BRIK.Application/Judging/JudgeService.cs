@@ -12,12 +12,12 @@ using BRIK.Domain.Interfaces;
 namespace BRIK.Application.Judging
 {
     /// <summary>
-    /// Coordinates the judging of one Running submission (UC-07): load → pick the template of its Kind
+    /// Coordinates the judging of one Running submission: load → pick the template of its Kind
     /// (<see cref="SubmitJudge"/> / <see cref="RunJudge"/>) → <c>Submission.Complete</c> → SaveChanges.
     /// The verdict rules live in <see cref="JudgeTemplate"/>; this class owns the failure policy:
     /// <list type="bullet">
-    /// <item>NF-14 / UC-07 E6: any exception while judging → InternalError (0/0), logged with Trace.</item>
-    /// <item>BR-09 / UC-07 E7: <c>Complete</c> rejects the result → logged, then <c>Complete(InternalError, 0, 0, ...)</c>,
+    /// <item>Any exception while judging → InternalError (0/0), logged with Trace.</item>
+    /// <item><c>Complete</c> rejects the result → logged, then <c>Complete(InternalError, 0, 0, ...)</c>,
     /// so the submission never stays Running.</item>
     /// <item>Cancellation of <c>ct</c> is rethrown without completing or saving (the worker requeues the job).</item>
     /// </list>
@@ -83,7 +83,7 @@ namespace BRIK.Application.Judging
 
             await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
 
-            // Worker log (N1): the saved verdict only — no source, test data or compiler output.
+            // Worker log: the saved verdict only — no source, test data or compiler output.
             Trace.TraceInformation("Judged SubmissionId={0}: Verdict={1}, Passed={2}/{3}, RuntimeMs={4}.",
                                    submissionId, submission.Verdict, submission.PassedTests, submission.TotalTests,
                                    submission.RuntimeMs);
@@ -125,7 +125,7 @@ namespace BRIK.Application.Judging
             }
             catch (Exception ex)
             {
-                // NF-14: includes NotSupportedException (no toolchain) and timeouts not caused by ct.
+                // Includes NotSupportedException (no toolchain) and timeouts not caused by ct.
                 return JudgeOutcome.InternalError("Unexpected exception: " + ex);
             }
         }
@@ -140,7 +140,7 @@ namespace BRIK.Application.Judging
             }
             catch (DomainException ex)
             {
-                // BR-09 / UC-07 E7: this combination is always valid for a Running submission.
+                // This combination is always valid for a Running submission.
                 Trace.TraceError("Judge result rejected: SubmissionId={0}, Verdict={1}, Passed={2}/{3}, Code={4}: {5}",
                                  submission.Id, outcome.Verdict, outcome.PassedTests, outcome.TotalTests, ex.Code, ex.Message);
                 CompleteAsInternalError(submission, now);
@@ -172,7 +172,7 @@ namespace BRIK.Application.Judging
         }
 
         /// <summary>
-        /// The single "IE 0/0" rule (BR-09 / NF-14): no tests counted, no failed sample, no compile output,
+        /// The single "IE 0/0" rule: no tests counted, no failed sample, no compile output,
         /// so no exception detail ever reaches the user.
         /// </summary>
         private static void CompleteAsInternalError(Submission submission, DateTime now)

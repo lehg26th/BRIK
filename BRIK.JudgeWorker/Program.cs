@@ -90,7 +90,7 @@ namespace BRIK.JudgeWorker
                 {
                     WorkerConsole.Info("BRIK.JudgeWorker started.");
 
-                    // F-32: before the first job is judged.
+                    // Printed before the first job is judged.
                     if (demoMode) WorkerConsole.Info("DEMO MODE: submissions run as " + CurrentUserName());
 
                     var host = new JudgeWorkerHost(root.GetRequiredService<IServiceScopeFactory>(),
@@ -103,7 +103,7 @@ namespace BRIK.JudgeWorker
                 }
                 catch (Exception ex)
                 {
-                    // NF-18: the loop itself never throws; this is a last resort so the reason is visible.
+                    // The loop itself never throws; this is a last resort so the reason is visible.
                     WorkerConsole.Error("Fatal error: " + ex);
                     return ExitFatal;
                 }

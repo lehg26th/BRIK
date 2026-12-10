@@ -1,7 +1,7 @@
 namespace BRIK.Application.Judging
 {
     /// <summary>
-    /// Parallelism of the judge machine as seen by the worker loop (F-24: number of jobs in parallel = number of slots).
+    /// Parallelism of the judge machine as seen by the worker loop (number of jobs in parallel = number of slots).
     /// </summary>
     public interface IJudgeCapacity
     {

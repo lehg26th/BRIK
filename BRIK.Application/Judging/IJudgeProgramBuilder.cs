@@ -5,8 +5,8 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Judging
 {
     /// <summary>
-    /// Builds the program the judge compiles/runs (F-24): the user's code, written in the shape of the
-    /// starter code (F-14, e.g. <c>class Solution</c>), plus a generated driver that reads the BR-25 input
+    /// Builds the program the judge compiles/runs: the user's code, written in the shape of the
+    /// starter code (e.g. <c>class Solution</c>), plus a generated driver that reads the test input
     /// from stdin, calls the function and prints the return value as COMPACT JSON followed by "\n".
     /// <para>
     /// Separate from <see cref="Problems.Templates.ICodeTemplateGenerator"/> on purpose (ISP): the web only needs

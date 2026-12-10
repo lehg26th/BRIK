@@ -2,9 +2,6 @@ using System;
 
 namespace BRIK.Infrastructure.Judging.Sandbox
 {
-    /// <summary>
-    /// Immutable limits applied to a Windows Job Object.
-    /// </summary>
     internal sealed class JobLimits
     {
         /// <param name="memoryBytes">Per-process committed memory limit (JOB_OBJECT_LIMIT_PROCESS_MEMORY).</param>

@@ -69,8 +69,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.Equal(SignatureErrorCodes.TestCaseInvalidExpectedOutput, r.Error.Code);
         }
 
-        // ================= ValidateInput: line handling =================
-
         [Theory]
         [InlineData("[2,7,11,15]\n9")]
         [InlineData("[2,7,11,15]\r\n9")]
@@ -142,8 +140,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.Throws<ArgumentNullException>(() => _validator.ValidateExpectedOutput(null, "1"));
         }
 
-        // ================= ValidateInput: int =================
-
         [Theory]
         [InlineData("0")]
         [InlineData("-0")]
@@ -176,8 +172,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInputFails(OneParam("int"), value);
         }
 
-        // ================= ValidateInput: long =================
-
         [Theory]
         [InlineData("9223372036854775807")]
         [InlineData("-9223372036854775808")]
@@ -201,8 +195,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             AssertInputFails(OneParam("long"), value);
         }
-
-        // ================= ValidateInput: double =================
 
         [Theory]
         [InlineData("1.5")]
@@ -244,8 +236,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInputFails(OneParam("double"), "1" + new string('0', 400));
         }
 
-        // ================= ValidateInput: bool =================
-
         [Theory]
         [InlineData("true")]
         [InlineData("false")]
@@ -267,8 +257,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             AssertInputFails(OneParam("bool"), value);
         }
-
-        // ================= ValidateInput: string =================
 
         [Theory]
         [InlineData("\"\"")]
@@ -311,8 +299,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             AssertInputFails(OneParam("string"), "\"\uD800\"");
         }
-
-        // ================= ValidateInput: arrays =================
 
         [Theory]
         [InlineData("[]")]
@@ -396,8 +382,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             AssertInputFails(OneParam("string[]"), value);
         }
 
-        // ================= nesting depth =================
-
         [Fact]
         public void ValidateInput_NestingDeeperThan8_FailsWithDepthMessage()
         {
@@ -423,8 +407,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             AssertOutputFails(Returning("int[]"), new string('[', 9) + new string(']', 9));
         }
-
-        // ================= multi-type signature + message format =================
 
         [Fact]
         public void ValidateInput_MultiType_AllValid_Ok()
@@ -478,8 +460,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
             Assert.Equal("TestCase.InvalidInput", error.Code);
             Assert.False(string.IsNullOrWhiteSpace(error.Message));
         }
-
-        // ================= ValidateExpectedOutput =================
 
         [Theory]
         [InlineData("[0,1]")]
@@ -649,8 +629,6 @@ namespace BRIK.Tests.Application.Problems.Signatures
         {
             Assert.Equal(1000000, TestCaseFormatValidator.MaxTextLength);
         }
-
-        // ================= misc =================
 
         [Fact]
         public void Validator_DoesNotModifyInput_AndIsRepeatable()

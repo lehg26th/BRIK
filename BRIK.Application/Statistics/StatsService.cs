@@ -5,9 +5,6 @@ using BRIK.Application.Abstractions;
 
 namespace BRIK.Application.Statistics
 {
-    /// <summary>
-    /// Provides public platform statistics by delegating to <see cref="IStatsReadStore"/>.
-    /// </summary>
     public sealed class StatsService : IStatsService
     {
         private readonly IStatsReadStore _store;

@@ -10,10 +10,7 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for Admin user listing with solved/submission counts (F-42).
-    /// Uses separate GroupBy aggregate queries to avoid N+1 roundtrips.
-    /// </summary>
+    /// <summary>Uses separate GroupBy aggregate queries to avoid N+1 roundtrips.</summary>
     internal sealed class EfAdminUserReadStore : IAdminUserReadStore
     {
         private readonly AppDbContext _db;
@@ -53,7 +50,7 @@ namespace BRIK.Infrastructure.Persistence.ReadStores
                 return Array.Empty<AdminUserListItemDto>();
             }
 
-            // Distinct accepted problems per user on non-Draft problems (consistent with BR-10).
+            // Distinct accepted problems per user on non-Draft problems (same rule as the solved count).
             var solvedRows = await _db.Submissions
                 .AsNoTracking()
                 .Where(s => s.Kind == SubmissionKind.Submit

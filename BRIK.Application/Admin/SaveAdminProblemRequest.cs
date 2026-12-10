@@ -3,7 +3,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin input for creating or updating a problem (UC-10, F-17).</summary>
     public sealed class SaveAdminProblemRequest
     {
         public SaveAdminProblemRequest(

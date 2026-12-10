@@ -11,10 +11,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BRIK.JudgeWorker
 {
     /// <summary>
-    /// Polling loop of the JudgeWorker (F-24, F-31, NF-14, NF-18, NF-19). Deliberately thin: claiming and
+    /// Polling loop of the JudgeWorker. Deliberately thin: claiming and
     /// requeueing live in <see cref="IJudgeQueue"/>, judging and the InternalError fallback in <see cref="IJudgeService"/>.
     /// <list type="bullet">
-    /// <item>Start-up: every Running submission back to Pending (F-31), retried until the database answers.</item>
+    /// <item>Start-up: every Running submission back to Pending, retried until the database answers.</item>
     /// <item>Loop: claim at most (healthy slots − running jobs) in a short scope; each job runs in its own scope
     /// (own DbContext); a failing job ends as InternalError and the loop goes on.</item>
     /// <item>Database errors while polling: logged, back-off from <see cref="JudgeWorkerOptions.BackoffFor"/>, reset on success.</item>
@@ -87,14 +87,14 @@ namespace BRIK.JudgeWorker
 
         /// <summary>
         /// One iteration: claim up to the free slots, start the jobs, then wait for the next poll. Never throws:
-        /// a database error is logged and followed by the back-off wait (NF-18).
+        /// a database error is logged and followed by the back-off wait.
         /// </summary>
         private async Task PollOnceAsync(List<Task> running, CancellationToken stopping)
         {
             var free = Math.Min(_capacity.SlotCount, _capacity.HealthyCount) - running.Count;
             if (free <= 0)
             {
-                // Wake up after the poll interval, or as soon as a job finishes and frees a slot (NF-06).
+                // Wake up after the poll interval, or as soon as a job finishes and frees a slot.
                 await WaitAsync(_options.PollIntervalMs, running, stopping).ConfigureAwait(false);
                 return;
             }
@@ -135,7 +135,7 @@ namespace BRIK.JudgeWorker
                 await WaitAsync(_options.PollIntervalMs, running, stopping).ConfigureAwait(false);
         }
 
-        /// <summary>F-31: returns false only when stopped before the recovery succeeded.</summary>
+        /// <summary>Returns false only when stopped before the recovery succeeded.</summary>
         private async Task<bool> RecoverAsync(CancellationToken stopping)
         {
             var failures = 0;
@@ -150,7 +150,7 @@ namespace BRIK.JudgeWorker
                                               .RequeueRunningAsync(stopping).ConfigureAwait(false);
                     }
 
-                    // F-31 AC2: no line (and no data change) when nothing was stuck.
+                    // No line (and no data change) when nothing was stuck.
                     if (requeued > 0) WorkerConsole.Info("Requeued " + requeued + " stuck submission(s).");
                     return true;
                 }
@@ -170,7 +170,7 @@ namespace BRIK.JudgeWorker
         }
 
         /// <summary>
-        /// M2: puts orphaned submissions back to Pending (only those still Running are touched, so one that got
+        /// Puts orphaned submissions back to Pending (only those still Running are touched, so one that got
         /// completed meanwhile is left alone). On failure they stay orphans and are retried at the next poll.
         /// </summary>
         private async Task RequeueOrphansAsync()
@@ -211,7 +211,7 @@ namespace BRIK.JudgeWorker
             }
         }
 
-        /// <summary>Never throws: one failing job must not stop the worker (NF-14).</summary>
+        /// <summary>Never throws: one failing job must not stop the worker.</summary>
         private async Task JudgeOneAsync(int submissionId, CancellationToken stopping)
         {
             try
@@ -237,7 +237,7 @@ namespace BRIK.JudgeWorker
                 if (await TryMarkInternalErrorAsync(submissionId).ConfigureAwait(false))
                     _inFlight.TryRemove(submissionId, out _);
                 else
-                    _orphans.TryAdd(submissionId, 0);   // still Running: requeued at the next successful poll (M2)
+                    _orphans.TryAdd(submissionId, 0);   // still Running: requeued at the next successful poll
             }
         }
 

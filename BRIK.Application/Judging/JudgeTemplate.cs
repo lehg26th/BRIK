@@ -10,12 +10,11 @@ using BRIK.Domain.Enums;
 namespace BRIK.Application.Judging
 {
     /// <summary>
-    /// TEMPLATE METHOD (NF-41): <see cref="JudgeAsync"/> fixes the judging algorithm of UC-07 / F-25 —
-    /// parse signature → select tests → build program (F-24) → start sandbox → compile → run tests in
-    /// Order → classify (BR-11) → stop at the first failing test (BR-12) → Accepted.
+    /// TEMPLATE METHOD: <see cref="JudgeAsync"/> fixes the judging algorithm —
+    /// parse signature → select tests → build program → start sandbox → compile → run tests in
+    /// Order → classify → stop at the first failing test → Accepted.
     /// The only step that differs between Run and Submit is which tests are judged: the hook
-    /// <see cref="SelectTests"/> (F-22). Output comparison is NOT a hook: it is fixed by BR-23 / Q-32
-    /// (<see cref="OutputComparer"/>).
+    /// <see cref="SelectTests"/>. Output comparison is NOT a hook: it is fixed (<see cref="OutputComparer"/>).
     /// <para>
     /// Expected failures (bad signature, no driver for the language, no test selected) return
     /// <see cref="JudgeOutcome.InternalError"/>; unexpected exceptions propagate to <see cref="JudgeService"/>,
@@ -24,7 +23,7 @@ namespace BRIK.Application.Judging
     /// </summary>
     public abstract class JudgeTemplate
     {
-        /// <summary>Captured stdout cap per test run (UC-07 step 5: 1 MiB).</summary>
+        /// <summary>Captured stdout cap per test run (1 MiB).</summary>
         public const int MaxOutputBytes = 1024 * 1024;
 
         private readonly ICodeRunner _runner;
@@ -51,7 +50,7 @@ namespace BRIK.Application.Judging
             if (submission == null) throw new ArgumentNullException("submission");
             if (problem == null) throw new ArgumentNullException("problem");
 
-            // 1. Signature (return type drives the output comparison, Q-32).
+            // 1. Signature (return type drives the output comparison).
             var signature = _signatureParser.Parse(problem.FunctionSignature);
             if (signature.IsFailure)
                 return JudgeOutcome.InternalError("Function signature is invalid (" + signature.Error.Code + ").");
@@ -61,7 +60,7 @@ namespace BRIK.Application.Judging
             if (tests.Count == 0)
                 return JudgeOutcome.InternalError("No test case selected for " + submission.Kind + ".");
 
-            // 3. User code + generated driver (F-24).
+            // 3. User code + generated driver.
             var program = _programBuilder.Build(signature.Value, submission.SourceCode, submission.Language);
             if (program.IsFailure)
                 return JudgeOutcome.InternalError("Judge program could not be built (" + program.Error.Code + ").");
@@ -77,7 +76,7 @@ namespace BRIK.Application.Judging
                 if (compile == null) throw new InvalidOperationException("Sandbox session returned no compile result.");
                 if (!compile.Success) return JudgeOutcome.CompilationError(tests.Count, compile.Message);
 
-                // 6. Run the tests, stop at the first failure (BR-11, BR-12).
+                // 6. Run the tests, stop at the first failure.
                 return await RunTestsAsync(session, tests, signature.Value.ReturnType, ct).ConfigureAwait(false);
             }
         }
@@ -91,7 +90,6 @@ namespace BRIK.Application.Judging
                 .ToList();
         }
 
-        /// <summary>Runs <paramref name="tests"/> in order; Accepted, or Failed at the first failing test.</summary>
         private static async Task<JudgeOutcome> RunTestsAsync(ISandboxSession session, IList<TestCase> tests,
                                                               SignatureType returnType, CancellationToken ct)
         {
@@ -106,7 +104,7 @@ namespace BRIK.Application.Judging
 
                 maxTimeMs = Math.Max(maxTimeMs, run.TimeMs);
 
-                // N1: the process could not start (host problem) → IE for the whole submission, even when earlier
+                // The process could not start (host problem) → IE for the whole submission, even when earlier
                 // tests passed; never RE. TLE and the MLE heuristic keep priority (the process did run).
                 if (IsInfrastructureFailure(run))
                 {
@@ -117,7 +115,7 @@ namespace BRIK.Application.Judging
                 var verdict = Classify(run, test.ExpectedOutput, returnType);
                 if (verdict.HasValue)
                 {
-                    // BR-12: only a sample test may be reported; a hidden test reveals nothing.
+                    // Only a sample test may be reported; a hidden test reveals nothing.
                     var failedSampleOrder = test.IsHidden ? (int?)null : test.Order;
                     return JudgeOutcome.Failed(verdict.Value, passed, tests.Count, maxTimeMs, failedSampleOrder);
                 }
@@ -142,9 +140,9 @@ namespace BRIK.Application.Judging
         }
 
         /// <summary>
-        /// BR-11 for one test run (infrastructure exit codes are filtered out before, see
+        /// Verdict of one test run (infrastructure exit codes are filtered out before, see
         /// <see cref="IsInfrastructureFailure"/>), in priority order: TLE → MLE (exit ≠ 0 and memory heuristic) → RE
-        /// (exit ≠ 0) → WA (output truncated) → WA (output differs, BR-23 / Q-32). Null = test passed.
+        /// (exit ≠ 0) → WA (output truncated) → WA (output differs). Null = test passed.
         /// </summary>
         internal static Verdict? Classify(RunResult run, string expected, SignatureType returnType)
         {

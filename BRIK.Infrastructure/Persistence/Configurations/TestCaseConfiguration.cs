@@ -12,11 +12,11 @@ namespace BRIK.Infrastructure.Persistence.Configurations
             HasKey(t => t.Id);
             Property(t => t.Id).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
 
-            // Stored verbatim, no own length limit (BR-03, BR-03c).
+            // Stored verbatim, no own length limit.
             Property(t => t.Input).IsRequired().IsMaxLength();
             Property(t => t.ExpectedOutput).IsRequired().IsMaxLength();
 
-            HasIndex(t => new { t.ProblemId, t.Order }).IsUnique();   // BR-18
+            HasIndex(t => new { t.ProblemId, t.Order }).IsUnique();
 
             Ignore(t => t.IsSample);
             Ignore(t => t.IsTransient);

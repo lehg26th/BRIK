@@ -18,7 +18,7 @@ namespace BRIK.Infrastructure.Judging
         internal const int DefaultSlotCount = 4;
         internal const int DefaultCompileTimeoutMs = 20000;
 
-        /// <summary>BR-22: start-up allowance added to the problem's time limit for the wall-clock timeout.</summary>
+        /// <summary>Start-up allowance added to the problem's time limit for the wall-clock timeout.</summary>
         internal const int DefaultExecOverheadMs = 200;
 
         internal const int MaxSlotCount = 64;

@@ -7,21 +7,21 @@ namespace BRIK.Tests.Application.Submissions
 {
     public class RuntimePercentileTests
     {
-        // AC1: others 120,130,150,80 vs 110 -> 3 slower of 4
+        // others 120,130,150,80 vs 110 -> 3 slower of 4
         [Fact]
         public void FasterThanPercent_ThreeSlowerOfFour_Is75()
         {
             Assert.Equal(75.0, RuntimePercentile.Compute(3, 4));
         }
 
-        // AC3: others 100,110,150,80 vs 110 -> only 150 is slower (equal does not count) -> 1 of 4
+        // others 100,110,150,80 vs 110 -> only 150 is slower (equal does not count) -> 1 of 4
         [Fact]
         public void FasterThanPercent_OneSlowerOfFour_Is25()
         {
             Assert.Equal(25.0, RuntimePercentile.Compute(1, 4));
         }
 
-        // AC4: nothing to compare with
+        // nothing to compare with
         [Fact]
         public void FasterThanPercent_NoOthers_ReturnsNull()
         {

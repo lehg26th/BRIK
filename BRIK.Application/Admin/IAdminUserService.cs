@@ -5,7 +5,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin write-side use cases for locking/unlocking users and changing roles (F-42, Q-12, GĐ-18).</summary>
     public interface IAdminUserService
     {
         Task<Result> SetLockAsync(int targetUserId, bool lockAccount, CancellationToken cancellationToken);

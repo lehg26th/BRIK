@@ -10,7 +10,7 @@ namespace BRIK
 {
     /// <summary>
     /// The single master page: HTML shell, header with role-based navigation, footer,
-    /// shared CSS/JS and anti-XSRF protection (NF-22).
+    /// shared CSS/JS and anti-XSRF protection.
     /// </summary>
     public partial class SiteMaster : MasterPage
     {
@@ -43,10 +43,6 @@ namespace BRIK
         }
 
         /// <summary>True when the signed-in user has the Admin role (display-only).</summary>
-        /// <remarks>
-        /// TODO(T21): Forms Auth does not attach roles by itself; restore them from the ticket into
-        /// Context.User in Global.asax Application_PostAuthenticateRequest, otherwise this is always false.
-        /// </remarks>
         public bool IsAdmin
         {
             get { return IsSignedIn && Context.User.IsInRole(nameof(Role.Admin)); }

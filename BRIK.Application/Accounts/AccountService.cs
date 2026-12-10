@@ -11,10 +11,6 @@ using BRIK.Domain.Interfaces;
 
 namespace BRIK.Application.Accounts
 {
-    /// <summary>
-    /// Coordinates account registration (T18): server-side validation, duplicate checks (BR-02),
-    /// PBKDF2 hashing (IPasswordHasher) and persistence via UnitOfWork.
-    /// </summary>
     public sealed class AccountService : IAccountService
     {
         public const int MinUserNameLength = 3;
@@ -22,7 +18,7 @@ namespace BRIK.Application.Accounts
         public const int MaxPasswordLength = 128;
 
         /// <summary>
-        /// Password length rule message (SRS GĐ-01, UC-01 E3), built from the limits so it cannot drift;
+        /// Password length rule message, built from the limits so it cannot drift;
         /// also used as the ErrorMessage of the client-side validator.
         /// </summary>
         public static readonly string PasswordLengthMessage = string.Format(
@@ -152,7 +148,7 @@ namespace BRIK.Application.Accounts
             catch (UniqueConstraintViolationException)
             {
                 // Lost the race between the Exists checks above and the commit (concurrent/double submit):
-                // the unique indexes on UserName/Email are the real guard (BR-02).
+                // the unique indexes on UserName/Email are the real guard.
                 return Result<int>.Failure(Error.Conflict(
                     AccountErrorCodes.UserNameOrEmailTaken,
                     "Tên đăng nhập hoặc email đã được sử dụng."));

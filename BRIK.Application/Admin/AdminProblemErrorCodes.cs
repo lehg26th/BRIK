@@ -1,6 +1,5 @@
 namespace BRIK.Application.Admin
 {
-    /// <summary>Stable error codes for Admin problem create/update use cases (F-17, UC-10, Q-31).</summary>
     public static class AdminProblemErrorCodes
     {
         public const string RequestRequired = "AdminProblem.RequestRequired";

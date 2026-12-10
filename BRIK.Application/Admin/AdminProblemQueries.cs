@@ -9,7 +9,6 @@ using BRIK.Domain.Interfaces;
 
 namespace BRIK.Application.Admin
 {
-    /// <summary>Admin read queries for listing all problems (F-16) and populating the edit form (F-17).</summary>
     public sealed class AdminProblemQueries : IAdminProblemQueries
     {
         private readonly ICurrentUser _currentUser;

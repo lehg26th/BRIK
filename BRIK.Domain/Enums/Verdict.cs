@@ -1,6 +1,6 @@
 namespace BRIK.Domain.Enums
 {
-    /// <summary>Final judge result (BR-11). InternalError = judge failure, not the user's fault.</summary>
+    /// <summary>Final judge result. InternalError = judge failure, not the user's fault.</summary>
     public enum Verdict
     {
         Accepted = 1,

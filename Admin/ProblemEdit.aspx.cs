@@ -14,10 +14,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Admin
 {
-    /// <summary>
-    /// Admin create/edit problem page (/Admin/ProblemEdit.aspx[?id=], F-17, UC-10).
-    /// Thin Web Forms page delegating queries, persistence, and Q-31 signature checks to Application services.
-    /// </summary>
     public partial class ProblemEdit : Page
     {
         private const string SlugRegexPattern = @"^[a-z0-9]+(-[a-z0-9]+)*$";

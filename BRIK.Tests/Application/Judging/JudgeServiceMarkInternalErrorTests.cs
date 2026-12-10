@@ -12,7 +12,6 @@ using Xunit;
 
 namespace BRIK.Tests.Application.Judging
 {
-    /// <summary>T29 / F-31: JudgeService.MarkInternalErrorAsync (worker failure policy), no process, no DB.</summary>
     public class JudgeServiceMarkInternalErrorTests
     {
         private static JudgeService NewService(FakeJudgeSubmissionRepository submissions, FakeJudgeUnitOfWork uow)

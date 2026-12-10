@@ -10,10 +10,6 @@ using BRIK.Domain.Enums;
 
 namespace BRIK.Infrastructure.Persistence.ReadStores
 {
-    /// <summary>
-    /// EF6 read-only query store for Admin dashboard overview metrics (/Admin/Default.aspx).
-    /// Executes sequential GroupBy/aggregate queries with AsNoTracking() on the scoped AppDbContext.
-    /// </summary>
     internal sealed class EfAdminOverviewReadStore : IAdminOverviewReadStore
     {
         private readonly AppDbContext _db;

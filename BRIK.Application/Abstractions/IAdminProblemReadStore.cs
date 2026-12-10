@@ -5,10 +5,7 @@ using BRIK.Application.Admin;
 
 namespace BRIK.Application.Abstractions
 {
-    /// <summary>
-    /// Admin-only read store for listing all problems (F-16) and loading problem details for editing
-    /// without exposing test cases (F-17, BR-19).
-    /// </summary>
+    /// <summary>Admin-only problem list and edit-form data; never exposes test cases.</summary>
     public interface IAdminProblemReadStore
     {
         Task<IReadOnlyList<AdminProblemListItemDto>> GetProblemsAsync(CancellationToken cancellationToken);

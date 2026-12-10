@@ -14,13 +14,10 @@ namespace BRIK.Domain.Common
         public const string OutOfRange = "Field.OutOfRange";
         public const string InvalidValue = "Field.Invalid";
 
-        // Slug
         public const string SlugInvalid = "Slug.Invalid";
 
-        // User
         public const string EmailInvalid = "User.EmailInvalid";
 
-        // Problem / TestCase
         public const string ProblemInvalidTransition = "Problem.InvalidTransition";
         public const string ProblemPublishRequiresTests = "Problem.PublishRequiresTests";
         public const string ProblemPublishedRequiresTests = "Problem.PublishedRequiresTests";
@@ -28,11 +25,9 @@ namespace BRIK.Domain.Common
         public const string TestCaseNotFound = "TestCase.NotFound";
         public const string TagNotPersisted = "Problem.TagNotPersisted";
 
-        // Submission
         public const string SubmissionInvalidTransition = "Submission.InvalidTransition";
         public const string SubmissionInvalidResult = "Submission.InvalidResult";
 
-        // Comment
         public const string CommentReplyDepth = "Comment.ReplyDepth";
         public const string CommentDeleted = "Comment.Deleted";
         public const string CommentNotAuthor = "Comment.NotAuthor";

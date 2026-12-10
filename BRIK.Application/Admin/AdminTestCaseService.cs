@@ -11,9 +11,9 @@ using BRIK.Domain.Interfaces;
 namespace BRIK.Application.Admin
 {
     /// <summary>
-    /// Adds, updates, and deletes problem test cases for Admin (F-19, UC-12), enforcing Admin authorization,
-    /// BR-03c verbatim non-blank checks, BR-17 published invariants, BR-18 unique Order, BR-25/Q-31 JSON format,
-    /// and explicit EF6 orphan deletion via <see cref="IProblemRepository.DeleteTestCase"/>.
+    /// Admin test case add/update/delete: enforces Admin authorization, verbatim non-blank data, the published
+    /// invariant, unique Order and JSON format, and deletes orphans explicitly via
+    /// <see cref="IProblemRepository.DeleteTestCase"/> (EF6 does not).
     /// </summary>
     public sealed class AdminTestCaseService : IAdminTestCaseService
     {

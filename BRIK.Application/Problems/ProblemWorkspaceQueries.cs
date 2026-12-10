@@ -12,7 +12,7 @@ namespace BRIK.Application.Problems
 {
     /// <summary>
     /// Composes the public problem detail (<see cref="IProblemQueries"/>) with starter code generated from the
-    /// BR-24 signature (<see cref="ICodeTemplateGenerator"/>). Kept apart from <see cref="ProblemQueries"/> so the
+    /// signature (<see cref="ICodeTemplateGenerator"/>). Kept apart from <see cref="ProblemQueries"/> so the
     /// list/detail read model does not depend on template generation (SRP).
     /// </summary>
     /// <remarks>
@@ -21,7 +21,6 @@ namespace BRIK.Application.Problems
     /// </remarks>
     public sealed class ProblemWorkspaceQueries : IProblemWorkspaceQueries
     {
-        /// <summary>Languages offered by the editor (BR-05).</summary>
         private static readonly Language[] SupportedLanguages =
             new[] { Language.CSharp, Language.Python, Language.Cpp };
 

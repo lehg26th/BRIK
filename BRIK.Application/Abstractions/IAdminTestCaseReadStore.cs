@@ -5,7 +5,7 @@ using BRIK.Application.Admin;
 namespace BRIK.Application.Abstractions
 {
     /// <summary>
-    /// Admin-only read store for loading a problem's full test case list including hidden inputs/outputs (F-19, BR-19).
+    /// Admin-only: a problem's full test case list including hidden inputs/outputs.
     /// Separated from public read stores so hidden test data cannot leak onto public pages.
     /// </summary>
     public interface IAdminTestCaseReadStore

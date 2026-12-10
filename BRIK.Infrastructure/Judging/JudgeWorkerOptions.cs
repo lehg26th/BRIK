@@ -10,7 +10,6 @@ namespace BRIK.Infrastructure.Judging
     {
         public const string PollIntervalKey = "Judge:PollIntervalMs";
 
-        /// <summary>NF-06 / F-24: poll every second.</summary>
         public const int DefaultPollIntervalMs = 1000;
 
         public const int MinPollIntervalMs = 100;
@@ -32,7 +31,7 @@ namespace BRIK.Infrastructure.Judging
         public int PollIntervalMs { get; private set; }
 
         /// <summary>
-        /// Wait before retrying after <paramref name="consecutiveFailures"/> failed database calls (NF-18):
+        /// Wait before retrying after <paramref name="consecutiveFailures"/> failed database calls:
         /// poll interval × 2^(n−1), capped at <see cref="MaxBackoffMs"/>; n ≤ 0 → the poll interval.
         /// Never overflows, whatever n is.
         /// </summary>
