@@ -539,11 +539,10 @@
     </None>
   </ItemGroup>
   <!-- Tài liệu và script: hiện trong project nhưng KHÔNG build, KHÔNG publish (None).
-       Dùng wildcard nên file mới trong docs\ và tools\ tự hiện ra. -->
+       Dùng wildcard nên file mới trong tools\ tự hiện ra. -->
   <ItemGroup>
     <None Include="README.md" />
     <None Include=".gitignore" />
-    <None Include="docs\**\*.*" Exclude="docs\superpowers\**;docs\reviews\**;docs\audits\**;docs\specs\**;docs\testing\**" />
     <None Include="tools\**\*.ps1" />
   </ItemGroup>
   <PropertyGroup>

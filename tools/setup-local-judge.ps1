@@ -10,7 +10,7 @@
      ConnectionStrings.config) and on any extra folders you pass in -DenyPaths.
   4. Creates Windows Firewall rules (group "BRIK Judge") blocking inbound/outbound traffic
      for <JudgeRoot>\python\python.exe and every slots\N\main.exe.
-  It does NOT download toolchains: copy them yourself (see docs/setup/local-judge-setup.md).
+  It does NOT download toolchains: copy them yourself (see README.md, section "Cai dat & chay").
   Safe to re-run (idempotent). Use -WhatIf to preview.
   Refuses to run unless -ProjectRoot contains BRIK.slnx (an elevated shell starts in
   C:\Windows\System32, and a Deny ACE there would break every process the runner starts).

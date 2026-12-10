@@ -498,8 +498,4 @@ graphify-out/
 .agents/
 CLAUDE.md
 .graphifyignore
-docs/superpowers/
-docs/reviews/
-docs/audits/
-docs/specs/
-docs/testing/
+docs/

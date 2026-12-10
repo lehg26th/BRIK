@@ -166,7 +166,6 @@ BRIK/                                   # thư mục gốc = project Web Forms (
 │   ├── Judging/                        # Category=Judge (cần C:\brik-judge)
 │   └── TestUtilities/  FakeClock  FakeCurrentUser  InMemoryRepositories
 │
-├── docs/          setup/  report/
 └── tools/         script setup máy chấm + script kiểm tra
 
 C:\brik-judge\                          # ngoài repo, do setup-local-judge.ps1 tạo
@@ -233,8 +232,6 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
 
    Xem dữ liệu: Visual Studio → *View → SQL Server Object Explorer* → `(localdb)\MSSQLLocalDB` → `BRIK` → *Tables*.
 4. **Chuẩn bị máy chấm** (một lần):
-   Hướng dẫn chi tiết từng bước (link tải toolchain, kiểm tra, xử lý sự cố, ai trong nhóm cần làm): [`docs/setup/local-judge-setup.md`](docs/setup/local-judge-setup.md).
-
    1. Mở **Windows PowerShell Administrator** ở thư mục gốc repo, rồi chạy (gọi bằng `&` trong cùng phiên; `powershell -File ... -RunnerPassword $pw` sẽ lỗi):
       ```powershell
       Set-ExecutionPolicy -Scope Process Bypass -Force
@@ -269,7 +266,7 @@ dotnet test BRIK.Tests                                                  # đủ 
 - `/Admin` bị chặn bằng `<location>` trong `Web.config` và được kiểm tra lại role trong service.
 - Test ẩn không bao giờ xuất hiện trong DTO gửi cho người dùng.
 - **Chấm bài:** Job Object giới hạn RAM, CPU, 1 process, không bật hộp thoại lỗi. Code chạy dưới tài khoản `brik-runner` (không phải admin), bị ACL Deny trên thư mục project và bị firewall chặn mạng. Compile cũng chạy dưới `brik-runner`. Slot làm việc được dọn sau mỗi lần chấm.
-- **Hạn chế:** đây không phải cô lập mức kernel như container/VM. Judge chỉ dùng để demo trên máy cá nhân, không mở public. Chi tiết xem `docs/setup/local-judge-setup.md`.
+- **Hạn chế:** đây không phải cô lập mức kernel như container/VM. Judge chỉ dùng để demo trên máy cá nhân, không mở public.
 
 ## Script kiểm tra
 
@@ -292,10 +289,8 @@ powershell -ExecutionPolicy Bypass -File tools/local-sandbox-smoke-test.ps1
 | 5 | Thống kê, bảng xếp hạng, bình luận |
 | 6 | Review OOP + bảo mật, hoàn thiện báo cáo (UML, bảng ánh xạ OOP/SOLID/pattern) |
 
-## Tài liệu 
+## Công cụ
 
 | Thư mục | Nội dung |
 |---|---|
-| `docs/setup/` | Hướng dẫn setup máy chấm cục bộ |
-| `docs/report/` | Khung báo cáo đồ án |
 | `tools/` | Script setup máy chấm, smoke test, kiểm tra kiến trúc, quét bảo mật |
