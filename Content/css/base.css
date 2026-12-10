@@ -791,7 +791,6 @@ button:focus-visible,
 .brik-streak-pill--broken {
     background-color: var(--brik-streak-stat-bg);
     color: var(--brik-streak-muted-color);
-    border: 1px solid var(--brik-streak-stat-border);
 }
 
 .brik-streak-menu__hint {
