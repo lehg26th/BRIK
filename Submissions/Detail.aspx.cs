@@ -154,11 +154,6 @@ namespace BRIK.Submissions
                 return "Đang chấm bài...";
             }
 
-            if (submission.Verdict == Verdict.Accepted)
-            {
-                return "Accepted (Đã giải thành công)";
-            }
-
             return SubmissionDisplay.FormatVerdict(submission.Status, submission.Verdict);
         }
 
