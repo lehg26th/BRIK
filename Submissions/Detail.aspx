@@ -4,7 +4,6 @@
 
 <asp:Content ContentPlaceHolderID="HeadContent" runat="server">
     <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/codemirror.css") %>" />
-    <link rel="stylesheet" href="<%: ResolveUrl("~/Content/lib/codemirror/theme/monokai.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/breadcrumb.css") %>" />
     <link rel="stylesheet" href="<%: Asset.Url("~/Content/css/submission-detail.css") %>" />
 </asp:Content>
@@ -147,12 +146,12 @@
                     <span id="sourceTitle">Mã nguồn đã nộp</span>
                     <span id="lineCountBadge" class="code-badge-lines">-- dòng</span>
                 </div>
-                <button type="button" id="btnCopyCode" class="btn-copy-code">
-                    <i data-lucide="copy" aria-hidden="true"></i>
-                    <span id="copyCodeLabel">Sao chép mã</span>
+                <button type="button" id="btnCopyCode" class="btn-copy-code" title="Sao chép mã nguồn" aria-label="Sao chép mã nguồn">
+                    <i data-lucide="copy" class="btn-copy-code__ico--copy" aria-hidden="true"></i>
+                    <i data-lucide="check" class="btn-copy-code__ico--copied" aria-hidden="true"></i>
                 </button>
             </div>
-            <div class="code-editor-layout cm-s-monokai">
+            <div class="code-editor-layout cm-s-default">
                 <div class="code-gutter" id="codeGutter" aria-hidden="true"></div>
                 <pre class="code-pre" id="codeSnippet"><asp:Literal ID="litSourceCode" runat="server" Mode="Encode" EnableViewState="false" /></pre>
             </div>

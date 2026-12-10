@@ -107,19 +107,20 @@
 
     function setupCopyButton() {
         var btn = document.getElementById('btnCopyCode');
-        var label = document.getElementById('copyCodeLabel');
         var codeEl = document.getElementById('codeSnippet');
-        if (!btn || !label || !codeEl) return;
+        if (!btn || !codeEl) return;
 
         var resetTimer = null;
         function markCopied() {
             btn.classList.add('btn-copied');
-            label.textContent = 'Đã sao chép!';
+            btn.setAttribute('title', 'Đã sao chép mã nguồn');
+            btn.setAttribute('aria-label', 'Đã sao chép mã nguồn');
             if (resetTimer) window.clearTimeout(resetTimer);
             resetTimer = window.setTimeout(function () {
                 btn.classList.remove('btn-copied');
-                label.textContent = 'Sao chép mã';
-            }, 2000);
+                btn.setAttribute('title', 'Sao chép mã nguồn');
+                btn.setAttribute('aria-label', 'Sao chép mã nguồn');
+            }, 1800);
         }
 
         btn.addEventListener('click', function () {
