@@ -12,13 +12,13 @@
   setup-local-judge.ps1 exist.
   Exit code 0 = all PASS, 1 = at least one FAIL, 2 = Python not found.
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1
+  powershell -ExecutionPolicy Bypass -File tools/local-sandbox-smoke-test.ps1
 .EXAMPLE
   # With the runner account: call the script with '&' in the SAME session
   # ('powershell -File ... -RunnerPassword $pw' turns the SecureString into a string and fails).
   Set-ExecutionPolicy -Scope Process Bypass -Force
   $pw = Read-Host -AsSecureString "brik-runner password"
-  & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+  & .\tools\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
 #>
 param(
     [string]$JudgeRoot = "C:\brik-judge",
@@ -107,7 +107,7 @@ public static class BrikJob
             Stopwatch sw = Stopwatch.StartNew();
             using (Process p = Process.Start(psi))
             {
-                // Assigned right after start (tiny race window, documented in SKILL.md)
+                // Assigned right after start (tiny race window)
                 if (!AssignProcessToJobObject(job, p.Handle))
                 {
                     int err = Marshal.GetLastWin32Error();

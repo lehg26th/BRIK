@@ -10,7 +10,7 @@
      ConnectionStrings.config) and on any extra folders you pass in -DenyPaths.
   4. Creates Windows Firewall rules (group "BRIK Judge") blocking inbound/outbound traffic
      for <JudgeRoot>\python\python.exe and every slots\N\main.exe.
-  It does NOT download toolchains: copy them yourself (see SKILL.md, "Cai dat toolchain").
+  It does NOT download toolchains: copy them yourself (see README.md, section "Cai dat & chay").
   Safe to re-run (idempotent). Use -WhatIf to preview.
   Refuses to run unless -ProjectRoot contains BRIK.slnx (an elevated shell starts in
   C:\Windows\System32, and a Deny ACE there would break every process the runner starts).
@@ -19,8 +19,8 @@
   # SAME session: 'powershell -File ... -RunnerPassword $pw' turns the SecureString into a string.
   Set-ExecutionPolicy -Scope Process Bypass -Force
   $pw = Read-Host -AsSecureString "Password for brik-runner"
-  & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw -WhatIf
-  & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
+  & .\tools\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw -WhatIf
+  & .\tools\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -102,4 +102,4 @@ Write-Host "Done. Next steps:" -ForegroundColor Green
 Write-Host "  1. Copy toolchains: Python embeddable -> $JudgeRoot\python, MinGW-w64 -> $JudgeRoot\mingw, Roslyn csc -> $JudgeRoot\roslyn"
 Write-Host "  2. Put the runner password in BRIK.JudgeWorker secrets (Judge:RunnerPassword), never in a committed file."
 Write-Host "  3. Verify (same session, call with '&', not 'powershell -File'):"
-Write-Host "     & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser $RunnerUser -RunnerPassword `$pw"
+Write-Host "     & .\tools\local-sandbox-smoke-test.ps1 -RunnerUser $RunnerUser -RunnerPassword `$pw"

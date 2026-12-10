@@ -13,8 +13,8 @@
    - Vulnerable NuGet packages (SDK-style projects via dotnet list package)
   Exit code: 0 = no High/Critical findings, 1 = High/Critical found.
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .claude/skills/webforms-security/scripts/security-scan.ps1
-  powershell -ExecutionPolicy Bypass -File .claude/skills/webforms-security/scripts/security-scan.ps1 -SkipPackages
+  powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1
+  powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1 -SkipPackages
 #>
 param(
     [string]$Root = (Get-Location).Path,
