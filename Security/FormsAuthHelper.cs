@@ -42,6 +42,24 @@ namespace BRIK.Security
                 context.Items[Flash.SessionAbandonedItemKey] = true;
             }
 
+            IssueAuthCookie(context, userId, userName, role, rememberMe);
+        }
+
+        /// <summary>
+        /// Re-issues the encrypted Forms Authentication cookie with an updated identity (e.g. after a user name
+        /// change) while keeping the existing persistence setting and active session intact.
+        /// </summary>
+        public static void RefreshIdentity(HttpContext context, int userId, string userName, string role)
+        {
+            if (context == null) throw new ArgumentNullException("context");
+
+            FormsIdentity formsIdentity = context.User != null ? context.User.Identity as FormsIdentity : null;
+            bool rememberMe = formsIdentity != null && formsIdentity.Ticket != null && formsIdentity.Ticket.IsPersistent;
+            IssueAuthCookie(context, userId, userName, role, rememberMe);
+        }
+
+        private static void IssueAuthCookie(HttpContext context, int userId, string userName, string role, bool rememberMe)
+        {
             DateTime now = DateTime.UtcNow;
             DateTime expires = rememberMe ? now.AddDays(RememberDays) : now.AddMinutes(SessionMinutes);
             string userData = userId.ToString(CultureInfo.InvariantCulture) + "|" + (role ?? string.Empty);

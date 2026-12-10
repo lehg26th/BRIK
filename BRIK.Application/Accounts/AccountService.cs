@@ -74,20 +74,18 @@ namespace BRIK.Application.Accounts
                     "Vui lòng nhập thông tin đăng ký."));
             }
 
-            string userName = (request.UserName ?? string.Empty).Trim();
-            if (!UserNamePattern.IsMatch(userName))
+            string userName;
+            Error userNameError;
+            if (!TryNormalizeValidUserName(request.UserName, out userName, out userNameError))
             {
-                return Result<int>.Failure(Error.Validation(
-                    AccountErrorCodes.UserNameInvalid,
-                    "Tên đăng nhập phải dài 3–50 ký tự, chỉ gồm chữ cái, số, '_' hoặc '-'."));
+                return Result<int>.Failure(userNameError);
             }
 
-            string email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
-            if (email.Length == 0 || email.Length > User.MaxEmailLength || !EmailPattern.IsMatch(email))
+            string email;
+            Error emailError;
+            if (!TryNormalizeValidEmail(request.Email, out email, out emailError))
             {
-                return Result<int>.Failure(Error.Validation(
-                    AccountErrorCodes.EmailInvalid,
-                    "Địa chỉ email không hợp lệ."));
+                return Result<int>.Failure(emailError);
             }
 
             string rawPass = request.Password ?? string.Empty;
@@ -225,6 +223,36 @@ namespace BRIK.Application.Accounts
         private static string IpKey(string prefix, string ipAddress)
         {
             return prefix + (string.IsNullOrWhiteSpace(ipAddress) ? "unknown" : ipAddress.Trim());
+        }
+
+        internal static bool TryNormalizeValidUserName(string rawUserName, out string normalizedUserName, out Error error)
+        {
+            normalizedUserName = (rawUserName ?? string.Empty).Trim();
+            if (!UserNamePattern.IsMatch(normalizedUserName))
+            {
+                error = Error.Validation(
+                    AccountErrorCodes.UserNameInvalid,
+                    "Tên đăng nhập phải dài 3–50 ký tự, chỉ gồm chữ cái, số, '_' hoặc '-'.");
+                return false;
+            }
+
+            error = null;
+            return true;
+        }
+
+        internal static bool TryNormalizeValidEmail(string rawEmail, out string normalizedEmail, out Error error)
+        {
+            normalizedEmail = (rawEmail ?? string.Empty).Trim().ToLowerInvariant();
+            if (normalizedEmail.Length == 0 || normalizedEmail.Length > User.MaxEmailLength || !EmailPattern.IsMatch(normalizedEmail))
+            {
+                error = Error.Validation(
+                    AccountErrorCodes.EmailInvalid,
+                    "Địa chỉ email không hợp lệ.");
+                return false;
+            }
+
+            error = null;
+            return true;
         }
 
         private static Error InvalidCredentialsError()

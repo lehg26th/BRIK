@@ -299,5 +299,26 @@ namespace BRIK.Tests.Domain
         {
             DomainTestHelper.AssertCode(DomainErrorCodes.InvalidValue, () => NewUser().ChangeRole((Role)raw));
         }
+
+        [Fact]
+        public void UpdateProfile_Valid_TrimsUserNameAndLowercasesEmail()
+        {
+            var u = NewUser();
+            u.UpdateProfile("  alice_new ", "  Alice.New@Example.COM ");
+
+            Assert.Equal("alice_new", u.UserName);
+            Assert.Equal("alice.new@example.com", u.Email);
+        }
+
+        [Fact]
+        public void UpdateProfile_MalformedEmail_ThrowsWithoutMutatingUserName()
+        {
+            var u = NewUser();
+
+            DomainTestHelper.AssertCode(DomainErrorCodes.EmailInvalid, () => u.UpdateProfile("alice_new", "bad-email"));
+
+            Assert.Equal("alice", u.UserName);
+            Assert.Equal("alice@example.com", u.Email);
+        }
     }
 }

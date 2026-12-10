@@ -9,6 +9,8 @@ namespace BRIK.Application.Accounts
     {
         Task<Result<UserProfileDto>> GetCurrentProfileAsync(CancellationToken cancellationToken);
 
+        Task<Result<AuthenticatedUserDto>> UpdateProfileAsync(UpdateProfileRequest request, CancellationToken cancellationToken);
+
         Task<Result> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken);
 
         Task<ActiveUserStateDto> GetActiveUserStateAsync(int userId, CancellationToken cancellationToken);

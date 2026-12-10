@@ -66,6 +66,16 @@ namespace BRIK.Domain.Entities
             PasswordHash = ValidateHash(newPasswordHash);
         }
 
+        /// <summary>Updates user name and normalized email atomically after application-level validation.</summary>
+        public void UpdateProfile(string userName, string email)
+        {
+            string normalizedUserName = Guard.RequiredTrimmed(userName, MaxUserNameLength, "User name");
+            string normalizedEmail = NormalizeEmail(email);
+
+            UserName = normalizedUserName;
+            Email = normalizedEmail;
+        }
+
         /// <summary>
         /// Records a failed login. The 5th failure within 15 minutes sets
         /// <see cref="LockedUntil"/> = now + 15' and starts a new window. Ignored while already locked out

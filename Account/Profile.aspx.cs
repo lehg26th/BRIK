@@ -10,39 +10,50 @@ using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using BRIK.Application.Accounts;
 using BRIK.Application.Common;
+using BRIK.Application.Leaderboard;
 using BRIK.Application.Submissions;
 using BRIK.Common;
 using BRIK.Domain.Enums;
+using BRIK.Security;
 
 namespace BRIK.Account
 {
     /// <summary>
-    /// Signed-in user's own profile, personal statistics and inline password change.
-    /// Ignores any query-string id/userId: ownership is enforced exclusively via <see cref="IAccountProfileService"/>.
+    /// Signed-in user's own profile, personal statistics, inline account info edit,
+    /// and password change. Ignores any query-string id/userId: ownership is enforced
+    /// exclusively via <see cref="IAccountProfileService"/>.
     /// </summary>
-    // TODO: bind the leaderboard rank (litRank shows "--" until then).
     public partial class Profile : Page
     {
+        private const string ProfileSuccessMessage = "Cập nhật thông tin tài khoản thành công.";
         private const string PasswordSuccessMessage = "Đổi mật khẩu thành công.";
 
         private readonly IAccountProfileService _profileService;
         private readonly SubmissionHistoryQueries _submissionQueries;
+        private readonly ILeaderboardQueries _leaderboard;
 
         protected Profile()
         {
         }
 
-        public Profile(IAccountProfileService profileService, SubmissionHistoryQueries submissionQueries)
+        public Profile(
+            IAccountProfileService profileService,
+            SubmissionHistoryQueries submissionQueries,
+            ILeaderboardQueries leaderboard)
         {
             if (profileService == null) throw new ArgumentNullException("profileService");
             if (submissionQueries == null) throw new ArgumentNullException("submissionQueries");
+            if (leaderboard == null) throw new ArgumentNullException("leaderboard");
             _profileService = profileService;
             _submissionQueries = submissionQueries;
+            _leaderboard = leaderboard;
         }
 
         protected void Page_Init(object sender, EventArgs e)
         {
             Page.UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
+            revUserName.ValidationExpression = AccountInputPatterns.UserName;
+            revEmail.ValidationExpression = AccountInputPatterns.Email;
             revNewPassword.ValidationExpression = AccountInputPatterns.Password;
             revNewPassword.ErrorMessage = AccountService.PasswordLengthMessage;
         }
@@ -59,6 +70,20 @@ namespace BRIK.Account
         {
             ValidationDisplay.DisableNativeValidation(Page);
             ValidationDisplay.HighlightInvalidInputs(Page);
+        }
+
+        protected void btnUpdateProfile_Click(object sender, EventArgs e)
+        {
+            ActivateTab("settings");
+            pnlProfileError.Visible = false;
+            litProfileError.Text = string.Empty;
+
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
+            RegisterAsyncTask(new PageAsyncTask(UpdateProfileAsync));
         }
 
         protected void btnChangePassword_Click(object sender, EventArgs e)
@@ -92,12 +117,58 @@ namespace BRIK.Account
 
             BindProfile(result.Value);
 
+            UserRankSummaryDto rank = await _leaderboard.GetCurrentUserRankAsync(cancellationToken);
+            litRank.Text = rank != null
+                ? "#" + rank.Rank.ToString(CultureInfo.InvariantCulture)
+                : "--";
+
             Result<SubmissionHistoryDto> historyResult = await _submissionQueries.GetMineAsync(
                 SubmissionHistoryQueries.DefaultTake,
                 cancellationToken);
             BindSubmissions(historyResult.IsSuccess
                 ? historyResult.Value
                 : new SubmissionHistoryDto(Array.Empty<UserSubmissionItemDto>()));
+        }
+
+        private async Task UpdateProfileAsync(CancellationToken cancellationToken)
+        {
+            var request = new UpdateProfileRequest(
+                txtUserName.Text,
+                txtEmail.Text,
+                txtProfilePassword.Text);
+
+            Result<AuthenticatedUserDto> result = await _profileService.UpdateProfileAsync(request, cancellationToken);
+            if (result.IsFailure)
+            {
+                if (result.Error.Type == ErrorType.Forbidden)
+                {
+                    FormsAuthentication.RedirectToLoginPage();
+                    Context.ApplicationInstance.CompleteRequest();
+                    return;
+                }
+
+                if (result.Error.Type == ErrorType.NotFound)
+                {
+                    throw new HttpException(404, "Account not found.");
+                }
+
+                pnlProfileError.Visible = true;
+                litProfileError.Text = result.Error.Message;
+                return;
+            }
+
+            AuthenticatedUserDto updated = result.Value;
+            string currentIdentityName = Context.User != null && Context.User.Identity != null
+                ? Context.User.Identity.Name
+                : null;
+            if (!string.Equals(currentIdentityName, updated.UserName, StringComparison.Ordinal))
+            {
+                FormsAuthHelper.RefreshIdentity(Context, updated.Id, updated.UserName, updated.Role.ToString());
+            }
+
+            Flash.Set(Context, FlashType.Success, ProfileSuccessMessage);
+            Response.Redirect(ResolveUrl("~/Account/Profile.aspx") + "#settings", false);
+            Context.ApplicationInstance.CompleteRequest();
         }
 
         private async Task ChangePasswordAsync(CancellationToken cancellationToken)
@@ -146,13 +217,11 @@ namespace BRIK.Account
                 : "?";
             litUserName.Text = userName;
             litEmail.Text = email;
-            litRank.Text = "--";
             litCreatedAt.Text = createdAtText;
-            litRoleText.Text = roleText;
             litRoleShort.Text = isAdmin ? "Admin" : "Member";
 
-            litSettingsUserName.Text = userName;
-            litSettingsEmail.Text = email;
+            txtUserName.Text = userName;
+            txtEmail.Text = email;
             litSettingsRole.Text = roleText;
             litSettingsCreatedAt.Text = createdAtText;
 
@@ -160,8 +229,6 @@ namespace BRIK.Account
             string solvedText = FormatNumber(profile.SolvedTotal);
             string acRateText = profile.AcceptanceRatePercent.ToString("0.#", CultureInfo.CurrentCulture) + "%";
 
-            litPoints.Text = pointsText;
-            litSolvedCount.Text = solvedText;
             litCppCount.Text = FormatNumber(profile.CppSolved);
             litPythonCount.Text = FormatNumber(profile.PythonSolved);
             litCSharpCount.Text = FormatNumber(profile.CSharpSolved);
