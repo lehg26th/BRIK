@@ -54,7 +54,7 @@ Thay đường dẫn dưới đây bằng đường dẫn repo **trên máy củ
 ```powershell
 Set-Location D:\LaptrinhASPX\finalProject\BRIK
 Set-ExecutionPolicy -Scope Process Bypass -Force
-$s = ".\.claude\skills\code-execution-sandbox\scripts"
+$s = ".\tools"
 Test-Path .\BRIK.slnx      # phải ra True
 ```
 
@@ -175,7 +175,7 @@ Chạy ở thư mục gốc repo, trong Windows PowerShell **thường** (không
 ```powershell
 Set-Location D:\LaptrinhASPX\finalProject\BRIK
 Set-ExecutionPolicy -Scope Process Bypass -Force
-& .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1
+& .\tools\local-sandbox-smoke-test.ps1
 ```
 
 Kết quả đúng (kết quả thực tế trên máy A):
@@ -201,7 +201,7 @@ FAIL  Cannot write outside workspace (needs runner account + deny ACL)   <- dự
 
 ```powershell
 $pw = Read-Host -AsSecureString "brik-runner password"
-& .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+& .\tools\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
 Remove-Variable pw
 ```
 
@@ -252,4 +252,4 @@ Chỉ làm **Bước 5 và 6**, không cần Admin, không tạo `brik-runner`. 
 - **T29 (JudgeWorker):** đặt `Judge:JudgeRoot = C:\brik-judge`, `Judge:Slots = 4` (phải khớp `-Slots` của setup, mặc định 4),
   `Judge:RunnerUser = brik-runner` và `Judge:RunnerPassword` trong file secrets đã gitignore.
 - **T33:** chạy 7b, dán kết quả vào PR/ghi chú checklist.
-- Script và mã nguồn liên quan: `.claude/skills/code-execution-sandbox/` (`SKILL.md`, `scripts/`, `references/judge-implementation.md`).
+- Script liên quan: `tools/setup-local-judge.ps1`, `tools/local-sandbox-smoke-test.ps1`.

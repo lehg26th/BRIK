@@ -11,7 +11,7 @@
   7. Web project files on disk must be included in BRIK.csproj                   [warning]
   Exit code 0 = PASS, 1 = violations found.
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .claude/skills/webforms-feature/scripts/check-architecture.ps1
+  powershell -ExecutionPolicy Bypass -File tools/check-architecture.ps1
 #>
 param(
     [string]$Root = (Get-Location).Path,

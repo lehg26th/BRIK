@@ -166,8 +166,8 @@ BRIK/                                   # thư mục gốc = project Web Forms (
 │   ├── Judging/                        # Category=Judge (cần C:\brik-judge)
 │   └── TestUtilities/  FakeClock  FakeCurrentUser  InMemoryRepositories
 │
-├── docs/          specs/  design/  reviews/  audits/  testing/
-└── .claude/       agents/  skills/
+├── docs/          setup/  report/
+└── tools/         script setup máy chấm + script kiểm tra
 
 C:\brik-judge\                          # ngoài repo, do setup-local-judge.ps1 tạo
   python\  mingw\  roslyn\  slots\0..3\
@@ -239,7 +239,7 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
       ```powershell
       Set-ExecutionPolicy -Scope Process Bypass -Force
       $pw = Read-Host -AsSecureString "Password for brik-runner"
-      & .\.claude\skills\code-execution-sandbox\scripts\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
+      & .\tools\setup-local-judge.ps1 -ProjectRoot (Get-Location).Path -RunnerPassword $pw
       ```
       Script tạo `C:\brik-judge\` (khóa ACL), tài khoản `brik-runner`, ACL Deny trên thư mục project và firewall rule chặn mạng.
    2. Copy toolchain:
@@ -249,7 +249,7 @@ Web **không bao giờ tự chấm bài**: nó chỉ ghi một bản ghi `Pendin
    3. Ghi `Judge:RunnerUser` và `Judge:RunnerPassword` vào `BRIK.JudgeWorker/AppSettings.secrets.config`.
    4. Kiểm tra:
       ```powershell
-      & .\.claude\skills\code-execution-sandbox\scripts\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
+      & .\tools\local-sandbox-smoke-test.ps1 -RunnerUser brik-runner -RunnerPassword $pw
       ```
 
    Bỏ qua bước này thì worker chạy ở **DEMO MODE**: vẫn có giới hạn thời gian/RAM/số process, nhưng code chạy dưới user của bạn, đọc được file và có mạng. Chế độ này chỉ dùng để thử nghiệm một mình.
@@ -269,20 +269,15 @@ dotnet test BRIK.Tests                                                  # đủ 
 - `/Admin` bị chặn bằng `<location>` trong `Web.config` và được kiểm tra lại role trong service.
 - Test ẩn không bao giờ xuất hiện trong DTO gửi cho người dùng.
 - **Chấm bài:** Job Object giới hạn RAM, CPU, 1 process, không bật hộp thoại lỗi. Code chạy dưới tài khoản `brik-runner` (không phải admin), bị ACL Deny trên thư mục project và bị firewall chặn mạng. Compile cũng chạy dưới `brik-runner`. Slot làm việc được dọn sau mỗi lần chấm.
-- **Hạn chế:** đây không phải cô lập mức kernel như container/VM. Judge chỉ dùng để demo trên máy cá nhân, không mở public. Chi tiết xem `.claude/skills/code-execution-sandbox/SKILL.md`.
+- **Hạn chế:** đây không phải cô lập mức kernel như container/VM. Judge chỉ dùng để demo trên máy cá nhân, không mở public. Chi tiết xem `docs/setup/local-judge-setup.md`.
 
-## Làm việc với Claude Code
-
-Repo có sẵn cấu hình cho Claude Code. Agent chính **điều phối** các sub agent theo quy trình trong `CLAUDE.md`, ví dụ: tính năng mới → `feature-developer` → `test-writer` ∥ `oop-reviewer` ∥ `security-auditor`.
-
-- **Sub agent** (`.claude/agents/`): `spec-analyst`, `feature-developer`, `test-writer`, `oop-reviewer`, `security-auditor`.
-- **Skill** (`.claude/skills/`): `requirements-spec`, `oop-design-review`, `webforms-feature`, `webforms-ui`, `ef6-data`, `dotnet-testing`, `webforms-security`, `code-execution-sandbox`.
+## Script kiểm tra
 
 Script kiểm tra (chạy ở thư mục gốc):
 ```powershell
-powershell -ExecutionPolicy Bypass -File .claude/skills/webforms-feature/scripts/check-architecture.ps1
-powershell -ExecutionPolicy Bypass -File .claude/skills/webforms-security/scripts/security-scan.ps1
-powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/scripts/local-sandbox-smoke-test.ps1
+powershell -ExecutionPolicy Bypass -File tools/check-architecture.ps1
+powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1
+powershell -ExecutionPolicy Bypass -File tools/local-sandbox-smoke-test.ps1
 ```
 
 ## Lộ trình
@@ -301,7 +296,6 @@ powershell -ExecutionPolicy Bypass -File .claude/skills/code-execution-sandbox/s
 
 | Thư mục | Nội dung |
 |---|---|
-| `docs/specs/` | SRS, user story, sơ đồ trang, domain model, ma trận truy vết |
-| `docs/design/`, `docs/reviews/` | Sơ đồ lớp/tuần tự, review OOP |
-| `docs/audits/` | Threat model, kết quả audit bảo mật |
-| `docs/testing/` | Checklist kiểm thử thủ công từng trang |
+| `docs/setup/` | Hướng dẫn setup máy chấm cục bộ |
+| `docs/report/` | Khung báo cáo đồ án |
+| `tools/` | Script setup máy chấm, smoke test, kiểm tra kiến trúc, quét bảo mật |
