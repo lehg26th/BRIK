@@ -1331,12 +1331,20 @@ html:root[data-theme="dark"] .pd-editor-menu .brik-select__check {
     color: var(--color-text-muted);
 }
 
+#paneRunResult:has(> .pd-panel__idle) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .pd-panel__idle {
-    margin: 0;
-    padding: 10px 0;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 16px 12px;
     color: var(--color-text-secondary);
     font-size: 13.5px;
-    line-height: 20px;
+    line-height: 21px;
+    text-align: center;
 }
 
 .pd-io-grid {
