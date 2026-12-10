@@ -345,7 +345,8 @@
         var paneCases = document.getElementById('paneSampleCases');
         var paneResult = document.getElementById('paneRunResult');
         var hfTab = document.querySelector('input[id$="hfActiveRightTab"]');
-        var hasResultBanner = !!panelPane.querySelector('.pd-result-box');
+        var resultCard = panelPane.querySelector('.pd-result-card');
+        var hasResultBanner = !!resultCard;
 
         function activateCase(index) {
             caseTabs.forEach(function (tab) {
@@ -397,26 +398,426 @@
             activateCase(0);
         }
 
-        if (hasResultBanner) {
-            announceResult(panelPane.querySelector('.pd-result-box'));
+        if (resultCard) {
+            initSubmissionResultCard(panelPane, resultCard, caseTabs);
         }
     }
 
-    function announceResult(box) {
-        if (!box || !window.BRIK || typeof window.BRIK.toast !== 'function') return;
-        var msg = box.querySelector('.pd-result-box__msg');
-        var text = (msg ? msg.textContent : box.textContent).replace(/\s+/g, ' ').trim();
-        if (!text) return;
+    function shortVerdictCode(verdict) {
+        switch (verdict) {
+            case 'Accepted': return 'AC';
+            case 'WrongAnswer': return 'WA';
+            case 'TimeLimitExceeded': return 'TLE';
+            case 'MemoryLimitExceeded': return 'MLE';
+            case 'RuntimeError': return 'RE';
+            case 'CompilationError': return 'CE';
+            case 'InternalError': return 'IE';
+            default: return '';
+        }
+    }
 
-        var link = box.querySelector('a[href]');
-        var key = link ? link.getAttribute('href') : text;
+    function toastOnce(key, message, type) {
+        if (!message || !window.BRIK || typeof window.BRIK.toast !== 'function') return;
         try {
-            if (window.sessionStorage.getItem('brik-pd-last-toast') === key) return;
-            window.sessionStorage.setItem('brik-pd-last-toast', key);
+            if (window.sessionStorage.getItem(key) === '1') return;
+            window.sessionStorage.setItem(key, '1');
         } catch (e) {
         }
+        window.BRIK.toast(message, type);
+    }
 
-        window.BRIK.toast(text, box.classList.contains('pd-result-box--error') ? 'error' : 'success');
+    function initSubmissionResultCard(panelPane, card, caseTabs) {
+        if (!card) return;
+
+        var submissionId = card.getAttribute('data-pd-submission-id');
+        var statusUrl = card.getAttribute('data-pd-status-url');
+        var msgEl = card.querySelector('[data-pd-result-msg]');
+
+        if (card.classList.contains('pd-result-card--static-error') || !submissionId || !statusUrl) {
+            var errText = msgEl ? msgEl.textContent.replace(/\s+/g, ' ').trim() : '';
+            if (errText) {
+                toastOnce('brik-pd-err:' + errText, errText, 'error');
+            }
+            return;
+        }
+
+        var verdictBadge = card.querySelector('[data-pd-verdict-badge]');
+        var metaEl = card.querySelector('[data-pd-result-meta]');
+        var runtimeHead = document.getElementById('pdResultRuntimeChip');
+        var submitStats = document.getElementById('pdSubmitStats');
+        var testsChip = document.getElementById('pdResultTestsChip');
+        var submitRuntimeMetric = document.getElementById('pdSubmitRuntimeMetric');
+        var submitRuntimeVal = document.getElementById('pdSubmitRuntimeVal');
+        var perfChip = document.getElementById('pdResultPerfChip');
+        var casesHost = document.getElementById('pdResultCases');
+        var caseDetailBox = document.getElementById('pdResultCaseDetail');
+        var caseTitleEl = document.getElementById('pdResultCaseTitle');
+        var caseVerdictEl = document.getElementById('pdResultCaseVerdict');
+        var caseInputEl = document.getElementById('pdResultCaseInput');
+        var caseExpectedEl = document.getElementById('pdResultCaseExpected');
+        var diagBox = document.getElementById('pdResultDiag');
+        var diagPre = document.getElementById('pdResultDiagPre');
+        var tabBadge = document.getElementById('pdResultTabBadge');
+
+        wireTablistKeyboard(casesHost);
+
+        var sampleEntries = caseTabs.map(function (tab, idx) {
+            var tabIdx = tab.getAttribute('data-pd-case-tab');
+            var pane = panelPane.querySelector('[data-pd-case-pane="' + tabIdx + '"]');
+            var ios = pane ? pane.querySelectorAll('.pd-io') : [];
+            return {
+                index: tabIdx,
+                order: parseInt(tab.getAttribute('data-pd-case-order') || '', 10),
+                displayNum: idx + 1,
+                input: ios.length > 0 ? ios[0].textContent : '',
+                expected: ios.length > 1 ? ios[1].textContent : ''
+            };
+        });
+
+        function findSampleByOrder(order) {
+            if (order == null || isNaN(order)) return null;
+            for (var i = 0; i < sampleEntries.length; i++) {
+                if (sampleEntries[i].order === order) return sampleEntries[i];
+            }
+            return null;
+        }
+
+        function setCardTone(tone) {
+            card.classList.remove('pd-result-card--pending', 'pd-result-card--ac', 'pd-result-card--warn', 'pd-result-card--fail');
+            card.classList.add('pd-result-card--' + tone);
+        }
+
+        function updateTabBadge(text, tone) {
+            if (!tabBadge) return;
+            tabBadge.textContent = text;
+            tabBadge.className = 'pd-tab-badge is-' + tone;
+            setHidden(tabBadge, !text);
+        }
+
+        var currentCaseButtons = [];
+
+        function selectInlineCase(caseState) {
+            currentCaseButtons.forEach(function (pair) {
+                var active = pair.item === caseState;
+                pair.button.classList.toggle('is-selected', active);
+                pair.button.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+
+            if (!caseDetailBox || !caseState) {
+                setHidden(caseDetailBox, true);
+                return;
+            }
+
+            if (caseTitleEl) {
+                caseTitleEl.textContent = caseState.label;
+            }
+            if (caseVerdictEl) {
+                var hasStatusLabel = !!caseState.statusLabel;
+                caseVerdictEl.textContent = caseState.statusLabel || '';
+                caseVerdictEl.className = 'pd-lc-case-badge ' + caseState.stateClass;
+                setHidden(caseVerdictEl, !hasStatusLabel);
+            }
+            if (caseInputEl) {
+                caseInputEl.textContent = caseState.entry.input;
+            }
+            if (caseExpectedEl) {
+                caseExpectedEl.textContent = caseState.entry.expected;
+            }
+            setHidden(caseDetailBox, false);
+        }
+
+        function createCaseButton(caseState) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pd-lc-case-btn ' + caseState.stateClass;
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', 'false');
+
+            var iconName = caseState.stateClass === 'is-pass'
+                ? 'square-check'
+                : (caseState.stateClass === 'is-fail' ? 'square-x' : 'square-minus');
+
+            var icon = document.createElement('i');
+            icon.className = 'pd-lc-case-icon';
+            icon.setAttribute('data-lucide', iconName);
+            icon.setAttribute('aria-hidden', 'true');
+
+            var label = document.createElement('span');
+            label.textContent = caseState.label;
+
+            btn.appendChild(icon);
+            btn.appendChild(label);
+            btn.addEventListener('click', function () {
+                selectInlineCase(caseState);
+            });
+            return btn;
+        }
+
+        function refreshCaseIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function renderCaseResults(data) {
+            currentCaseButtons = [];
+            if (!casesHost) return;
+            casesHost.textContent = '';
+
+            if (!data.completed || sampleEntries.length === 0
+                || data.verdict === 'CompilationError' || data.verdict === 'InternalError') {
+                setHidden(casesHost, true);
+                setHidden(caseDetailBox, true);
+                return;
+            }
+
+            if (data.kind === 'Run') {
+                var failIdx = -1;
+                if (data.verdict !== 'Accepted') {
+                    var failedEntry = findSampleByOrder(data.failedSampleOrder);
+                    if (failedEntry) {
+                        failIdx = failedEntry.displayNum - 1;
+                    } else if (typeof data.passedTests === 'number') {
+                        failIdx = Math.min(sampleEntries.length - 1, Math.max(0, data.passedTests));
+                    }
+                }
+
+                var items = [];
+                for (var i = 0; i < sampleEntries.length; i++) {
+                    var entry = sampleEntries[i];
+                    var stateClass;
+                    var statusLabel;
+                    if (failIdx === -1 || i < failIdx) {
+                        stateClass = 'is-pass';
+                        statusLabel = '';
+                    } else if (i === failIdx) {
+                        stateClass = 'is-fail';
+                        statusLabel = data.verdictLabel || 'Thất bại';
+                    } else {
+                        stateClass = 'is-skipped';
+                        statusLabel = 'Chưa chạy';
+                    }
+
+                    var item = {
+                        entry: entry,
+                        label: 'Case ' + entry.displayNum,
+                        stateClass: stateClass,
+                        statusLabel: statusLabel
+                    };
+                    items.push(item);
+                    var btn = createCaseButton(item);
+                    casesHost.appendChild(btn);
+                    currentCaseButtons.push({ item: item, button: btn });
+                }
+
+                setHidden(casesHost, false);
+                refreshCaseIcons();
+                var defaultIdx = failIdx >= 0 ? failIdx : 0;
+                selectInlineCase(items[defaultIdx]);
+                return;
+            }
+
+            if (data.kind === 'Submit' && data.failedSampleOrder != null) {
+                var sampleHit = findSampleByOrder(data.failedSampleOrder);
+                if (sampleHit) {
+                    var hitItem = {
+                        entry: sampleHit,
+                        label: 'Case ' + sampleHit.displayNum + ' (Test mẫu)',
+                        stateClass: 'is-fail',
+                        statusLabel: data.verdictLabel || 'Thất bại'
+                    };
+                    var hitBtn = createCaseButton(hitItem);
+                    casesHost.appendChild(hitBtn);
+                    currentCaseButtons.push({ item: hitItem, button: hitBtn });
+                    setHidden(casesHost, false);
+                    refreshCaseIcons();
+                    selectInlineCase(hitItem);
+                    return;
+                }
+            }
+
+            setHidden(casesHost, true);
+            setHidden(caseDetailBox, true);
+        }
+
+        function markHeaderSolved() {
+            var liveSolved = document.getElementById('pdLiveSolvedBadge');
+            var existingSolved = document.querySelector('.pd-meta .pd-status--solved:not([hidden])');
+            var attempted = document.querySelector('[data-pd-header-attempted]');
+            if (attempted) setHidden(attempted, true);
+            if (!existingSolved && liveSolved) setHidden(liveSolved, false);
+
+            var currentDrawerIcon = document.querySelector('.ws-drawer__item.is-current .ws-drawer__status');
+            if (currentDrawerIcon) {
+                currentDrawerIcon.classList.remove('ws-drawer__status--attempted', 'ws-drawer__status--none');
+                currentDrawerIcon.classList.add('ws-drawer__status--solved');
+            }
+        }
+
+        function buildMessage(data) {
+            if (!data.completed) {
+                return data.status === 'Running'
+                    ? 'Đang biên dịch và chấm bài của bạn...'
+                    : 'Đang trong hàng đợi chấm bài...';
+            }
+
+            if (data.verdict === 'Accepted') {
+                return data.kind === 'Run'
+                    ? data.passedTests + '/' + data.totalTests + ' test case mẫu đã vượt qua.'
+                    : 'Vượt qua toàn bộ ' + data.passedTests + '/' + data.totalTests + ' bộ kiểm thử.';
+            }
+
+            if (data.verdict === 'CompilationError') {
+                return 'Lỗi biên dịch, xem thông báo chi tiết bên dưới.';
+            }
+
+            if (data.verdict === 'InternalError') {
+                return 'Lỗi hệ thống khi chấm bài. Vui lòng thử lại sau.';
+            }
+
+            if (data.failedSampleOrder != null) {
+                var sampleEntry = findSampleByOrder(data.failedSampleOrder);
+                var label = sampleEntry ? 'Case ' + sampleEntry.displayNum : 'test mẫu #' + data.failedSampleOrder;
+                return 'Dừng tại ' + label + ', ' + data.passedTests + '/' + data.totalTests + ' test đạt.';
+            }
+
+            if (data.kind === 'Submit' && data.totalTests > 0) {
+                return 'Thất bại tại test ẩn, ' + data.passedTests + '/' + data.totalTests + ' test đạt.';
+            }
+
+            return '';
+        }
+
+        function applyStatus(data) {
+            var tone = data.verdictTone || 'pending';
+            setCardTone(tone);
+
+            if (verdictBadge) {
+                verdictBadge.textContent = data.verdictLabel || data.statusLabel || '';
+            }
+            if (metaEl) {
+                metaEl.textContent = data.kindLabel
+                    ? (data.kindLabel + ' #' + data.id)
+                    : ('#' + data.id);
+            }
+            if (msgEl) {
+                var text = buildMessage(data);
+                msgEl.textContent = text;
+                setHidden(msgEl, !text);
+            }
+
+            if (!data.completed) {
+                setHidden(runtimeHead, true);
+                setHidden(submitStats, true);
+                updateTabBadge('...', 'pending');
+                return false;
+            }
+
+            if (runtimeHead) {
+                if (data.kind === 'Run' && data.runtimeMs !== null && data.runtimeMs !== undefined) {
+                    runtimeHead.textContent = 'Runtime: ' + data.runtimeText;
+                    setHidden(runtimeHead, false);
+                } else {
+                    setHidden(runtimeHead, true);
+                }
+            }
+
+            if (submitStats) {
+                if (data.kind === 'Submit') {
+                    if (testsChip) {
+                        testsChip.textContent = data.totalTests > 0
+                            ? (data.passedTests + ' / ' + data.totalTests + ' passed')
+                            : '—';
+                    }
+                    if (submitRuntimeMetric && submitRuntimeVal) {
+                        var hasRuntime = data.runtimeMs !== null && data.runtimeMs !== undefined;
+                        submitRuntimeVal.textContent = data.runtimeText;
+                        setHidden(submitRuntimeMetric, !hasRuntime);
+                    }
+                    if (perfChip) {
+                        perfChip.textContent = data.runtimeComparison || '';
+                        setHidden(perfChip, !data.runtimeComparison);
+                    }
+                    setHidden(submitStats, false);
+                } else {
+                    setHidden(submitStats, true);
+                }
+            }
+
+            var badgeText = data.totalTests > 0
+                ? (data.passedTests + '/' + data.totalTests)
+                : (shortVerdictCode(data.verdict) || '');
+            updateTabBadge(badgeText, tone);
+
+            renderCaseResults(data);
+
+            if (diagBox && diagPre) {
+                if (data.compileOutput) {
+                    diagPre.textContent = data.compileOutput;
+                    setHidden(diagBox, false);
+                } else {
+                    diagPre.textContent = '';
+                    setHidden(diagBox, true);
+                }
+            }
+
+            if (data.kind === 'Submit' && data.verdict === 'Accepted') {
+                markHeaderSolved();
+            }
+
+            var toastMsg = data.verdictLabel + (data.totalTests > 0 ? ' (' + data.passedTests + '/' + data.totalTests + ' test)' : '');
+            toastOnce('brik-pd-done:' + data.id, toastMsg, data.verdict === 'Accepted' ? 'success' : 'error');
+            return true;
+        }
+
+        var pollUrl = statusUrl + (statusUrl.indexOf('?') === -1 ? '?' : '&') + 'id=' + encodeURIComponent(submissionId);
+        var attempts = 0;
+        var maxAttempts = 90;
+
+        function scheduleNext() {
+            attempts++;
+            if (attempts >= maxAttempts) {
+                if (msgEl) {
+                    msgEl.textContent = 'Hệ thống đang xử lý lâu hơn dự kiến, bấm Chi tiết để theo dõi tiếp.';
+                    setHidden(msgEl, false);
+                }
+                return;
+            }
+            window.setTimeout(pollOnce, 1000);
+        }
+
+        function pollOnce() {
+            if (typeof window.fetch !== 'function') return;
+
+            window.fetch(pollUrl, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store'
+            }).then(function (resp) {
+                var ct = resp.headers.get('content-type') || '';
+                if (!resp.ok || ct.indexOf('application/json') === -1) {
+                    throw new Error('HTTP ' + resp.status);
+                }
+                return resp.json();
+            }).then(function (data) {
+                if (!data || typeof data !== 'object') throw new Error('Invalid payload');
+                var done = applyStatus(data);
+                if (!done) {
+                    scheduleNext();
+                }
+            }).catch(function () {
+                if (attempts < 3) {
+                    scheduleNext();
+                } else if (msgEl && card.classList.contains('pd-result-card--pending')) {
+                    msgEl.textContent = 'Chưa cập nhật được trạng thái trực tiếp, bấm Chi tiết để kiểm tra.';
+                    setHidden(msgEl, false);
+                }
+            });
+        }
+
+        updateTabBadge('...', 'pending');
+        pollOnce();
     }
 
     function initSplitResizers() {
@@ -567,10 +968,16 @@
         var host = document.querySelector('[data-brik-editor]');
         if (!host || !host.brikEditor) return;
 
+        host.setAttribute('data-dark-theme', 'dracula');
+
         function applyTheme() {
             var cm = host.brikEditor;
-            if (cm && cm.getOption('theme') !== 'dracula') {
-                cm.setOption('theme', 'dracula');
+            if (!cm) return;
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark'
+                || document.documentElement.getAttribute('data-bs-theme') === 'dark';
+            var targetTheme = dark ? 'dracula' : 'default';
+            if (cm.getOption('theme') !== targetTheme) {
+                cm.setOption('theme', targetTheme);
             }
         }
 
@@ -582,9 +989,67 @@
             });
             observer.observe(document.documentElement, {
                 attributes: true,
-                attributeFilter: ['data-bs-theme']
+                attributeFilter: ['data-theme', 'data-bs-theme']
             });
         }
+    }
+
+    function initEditorPaneControls() {
+        var pdRoot = document.querySelector('.pd');
+        var workPane = document.getElementById('pdWorkPane');
+        var editorPane = document.getElementById('pdEditorPane');
+        var btnMax = document.getElementById('btnEditorMaximize');
+        var btnCollapse = document.getElementById('btnEditorCollapse');
+
+        if (!editorPane) return;
+
+        function setMaximized(on) {
+            if (!pdRoot || !btnMax) return;
+            if (on && editorPane.classList.contains('is-collapsed')) {
+                setCollapsed(false);
+            }
+            editorPane.classList.toggle('is-maximized', on);
+            pdRoot.classList.toggle('has-editor-maximized', on);
+            btnMax.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var label = on ? 'Thu nhỏ vùng code' : 'Phóng to vùng code';
+            btnMax.setAttribute('title', label);
+            btnMax.setAttribute('aria-label', label);
+            refreshEditor();
+        }
+
+        function setCollapsed(on) {
+            if (!workPane || !btnCollapse) return;
+            if (on && editorPane.classList.contains('is-maximized')) {
+                setMaximized(false);
+            }
+            editorPane.classList.toggle('is-collapsed', on);
+            workPane.classList.toggle('has-editor-collapsed', on);
+            btnCollapse.setAttribute('aria-expanded', on ? 'false' : 'true');
+            var label = on ? 'Mở rộng vùng code' : 'Thu gọn vùng code';
+            btnCollapse.setAttribute('title', label);
+            btnCollapse.setAttribute('aria-label', label);
+            if (!on) refreshEditor();
+        }
+
+        if (btnMax) {
+            btnMax.addEventListener('click', function () {
+                setMaximized(!editorPane.classList.contains('is-maximized'));
+            });
+        }
+
+        if (btnCollapse) {
+            btnCollapse.addEventListener('click', function () {
+                setCollapsed(!editorPane.classList.contains('is-collapsed'));
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !event.defaultPrevented && editorPane.classList.contains('is-maximized')) {
+                var drawer = document.getElementById('wsProblemDrawer');
+                if (drawer && drawer.classList.contains('is-open')) return;
+                setMaximized(false);
+            }
+        });
     }
 
     function markEditorSelectMenus() {
@@ -602,15 +1067,45 @@
         if (editor) editor.addEventListener('pointerdown', markEditorSelectMenus, true);
     }
 
+    function initPickOne() {
+        var btn = document.querySelector('[data-ws-pick-one]');
+        if (!btn) return;
+
+        btn.addEventListener('click', function (event) {
+            if (btn.classList.contains('is-disabled') || btn.classList.contains('is-loading')) {
+                event.preventDefault();
+                return;
+            }
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                return;
+            }
+            btn.classList.add('is-loading');
+            btn.setAttribute('aria-busy', 'true');
+            if (window.BRIK && typeof window.BRIK.toast === 'function') {
+                window.BRIK.toast('Đang chọn ngẫu nhiên một bài…', 'info');
+            }
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            btn.classList.remove('is-loading');
+            btn.removeAttribute('aria-busy');
+            if (event.persisted && window.BRIK && typeof window.BRIK.dismissToasts === 'function') {
+                window.BRIK.dismissToasts();
+            }
+        });
+    }
+
     function initAll() {
         initEditorSelectMenu();
         initDrawer();
+        initPickOne();
         initTimer();
         initLeftTabs();
         initRightTabs();
         initSplitResizers();
         initShortcuts();
         initEditorTheme();
+        initEditorPaneControls();
         window.setTimeout(refreshEditor, 60);
     }
 

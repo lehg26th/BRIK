@@ -12,6 +12,7 @@ using BRIK.Application.Abstractions;
 using BRIK.Application.Comments;
 using BRIK.Application.Problems;
 using BRIK.Application.Submissions;
+using BRIK.Common;
 using BRIK.Domain.Enums;
 using BRIK.Security;
 
@@ -197,14 +198,14 @@ namespace BRIK.Problems
         {
             if (_submissionService == null)
             {
-                ShowSubmissionFeedback("Chức năng nộp bài chưa được khởi tạo.", false, 0);
+                ShowSubmissionFeedback("Chức năng nộp bài chưa được khởi tạo.", false, 0, kind);
                 return;
             }
 
             var workspaceResult = await _workspace.GetBySlugAsync(Request.QueryString["slug"], CancellationToken.None);
             if (workspaceResult.IsFailure)
             {
-                ShowSubmissionFeedback(workspaceResult.Error.Message, false, 0);
+                ShowSubmissionFeedback(workspaceResult.Error.Message, false, 0, kind);
                 return;
             }
 
@@ -222,20 +223,27 @@ namespace BRIK.Problems
                 ShowSubmissionFeedback(
                     string.Format(CultureInfo.InvariantCulture, kind == SubmissionKind.Run ? RunQueuedMessage : SubmitQueuedMessage, result.Value.Id),
                     true,
-                    result.Value.Id);
+                    result.Value.Id,
+                    kind);
             }
             else
             {
-                ShowSubmissionFeedback(result.Error.Message, false, 0);
+                ShowSubmissionFeedback(result.Error.Message, false, 0, kind);
             }
         }
 
-        private void ShowSubmissionFeedback(string message, bool hasDetailLink, int submissionId)
+        private void ShowSubmissionFeedback(string message, bool hasDetailLink, int submissionId, SubmissionKind kind)
         {
             pnlSubmissionResult.Visible = true;
-            pnlSubmissionResult.CssClass = hasDetailLink ? "pd-result-box" : "pd-result-box pd-result-box--error";
             phResultIdle.Visible = false;
             litSubmissionMessage.Text = message ?? string.Empty;
+            litResultMeta.Text = hasDetailLink
+                ? string.Format(CultureInfo.InvariantCulture, "{0} #{1}", SubmissionDisplay.FormatKind(kind), submissionId)
+                : SubmissionDisplay.FormatKind(kind);
+            litResultBadge.Text = hasDetailLink ? "Đang chờ chấm" : "Không thể gửi";
+            pnlSubmissionResult.CssClass = hasDetailLink
+                ? "pd-result-card pd-result-card--pending"
+                : "pd-result-card pd-result-card--fail pd-result-card--static-error";
             hfActiveRightTab.Value = "result";
 
             lnkSubmissionDetail.Visible = hasDetailLink;
@@ -243,6 +251,15 @@ namespace BRIK.Problems
             {
                 lnkSubmissionDetail.NavigateUrl = ResolveUrl(
                     "~/Submissions/Detail.aspx?id=" + submissionId.ToString(CultureInfo.InvariantCulture));
+                pnlSubmissionResult.Attributes["data-pd-submission-id"] = submissionId.ToString(CultureInfo.InvariantCulture);
+                pnlSubmissionResult.Attributes["data-pd-submission-kind"] = kind.ToString();
+                pnlSubmissionResult.Attributes["data-pd-status-url"] = ResolveUrl("~/Submissions/Status.ashx");
+            }
+            else
+            {
+                pnlSubmissionResult.Attributes.Remove("data-pd-submission-id");
+                pnlSubmissionResult.Attributes.Remove("data-pd-submission-kind");
+                pnlSubmissionResult.Attributes.Remove("data-pd-status-url");
             }
         }
 
@@ -352,6 +369,7 @@ namespace BRIK.Problems
 
             ConfigureStepAnchor(btnPrevProblem, prev, true);
             ConfigureStepAnchor(btnNextProblem, next, false);
+            ConfigurePickOneAnchor(btnPickOneProblem, allProblems, currentSlug);
 
             ProblemListItemDto currentSummary = currentIndex >= 0 ? allProblems[currentIndex] : null;
             if (currentSummary != null)
@@ -400,6 +418,31 @@ namespace BRIK.Problems
             link.Attributes.Remove("role");
             link.Attributes["title"] = label;
             link.Attributes["aria-label"] = label;
+        }
+
+        private void ConfigurePickOneAnchor(HtmlAnchor link, IReadOnlyList<ProblemListItemDto> allProblems, string currentSlug)
+        {
+            if (link == null)
+            {
+                return;
+            }
+
+            if (allProblems == null || allProblems.Count == 0)
+            {
+                link.HRef = string.Empty;
+                link.Attributes["class"] = "ws-nav__step ws-nav__pick is-disabled";
+                link.Attributes["aria-disabled"] = "true";
+                link.Attributes["role"] = "link";
+                return;
+            }
+
+            string query = string.IsNullOrEmpty(currentSlug)
+                ? "?pick=1"
+                : "?pick=1&exclude=" + Uri.EscapeDataString(currentSlug);
+            link.HRef = ResolveUrl("~/Problems/Default.aspx" + query);
+            link.Attributes["class"] = "ws-nav__step ws-nav__pick";
+            link.Attributes.Remove("aria-disabled");
+            link.Attributes.Remove("role");
         }
 
         private string BuildProblemUrl(string slug)

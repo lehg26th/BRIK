@@ -54,6 +54,10 @@
                 <a id="btnNextProblem" class="ws-nav__step is-disabled" role="link" aria-disabled="true" runat="server">
                     <i data-lucide="chevron-right" aria-hidden="true"></i>
                 </a>
+                <a id="btnPickOneProblem" class="ws-nav__step ws-nav__pick" runat="server" ClientIDMode="Static" data-ws-pick-one="true" title="Chọn ngẫu nhiên 1 bài" aria-label="Chọn ngẫu nhiên 1 bài">
+                    <i data-lucide="shuffle" class="ws-nav__pick-ico" aria-hidden="true"></i>
+                    <i data-lucide="loader-circle" class="ws-nav__pick-spin pd-spin" aria-hidden="true"></i>
+                </a>
             </nav>
 
             <span class="ws-spacer" aria-hidden="true"></span>
@@ -155,7 +159,7 @@
                         data-pd-left-tab="desc"
                         aria-selected="true"
                         aria-controls="paneProblemDesc">
-                        <i data-lucide="file-text" aria-hidden="true"></i>
+                        <i data-lucide="file-text" class="pd-tab-icon--primary" aria-hidden="true"></i>
                         <span>Đề bài</span>
                     </button>
                     <button
@@ -166,7 +170,7 @@
                         data-pd-left-tab="discussion"
                         aria-selected="false"
                         aria-controls="paneProblemDiscussions">
-                        <i data-lucide="message-square" aria-hidden="true"></i>
+                        <i data-lucide="message-square" class="pd-tab-icon--warn" aria-hidden="true"></i>
                         <span>Thảo luận</span>
                     </button>
                 </div>
@@ -191,11 +195,15 @@
                             </span>
                         </asp:PlaceHolder>
                         <asp:PlaceHolder ID="phStatusAttempted" runat="server" Visible="false">
-                            <span class="pd-status pd-status--attempted">
+                            <span class="pd-status pd-status--attempted" data-pd-header-attempted="true">
                                 <i data-lucide="clock" aria-hidden="true"></i>
                                 <span>Đã thử</span>
                             </span>
                         </asp:PlaceHolder>
+                        <span id="pdLiveSolvedBadge" class="pd-status pd-status--solved" hidden="hidden">
+                            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                            <span>Đã giải</span>
+                        </span>
                         <asp:Repeater ID="rptTags" runat="server" EnableViewState="false" ItemType="System.String">
                             <ItemTemplate>
                                 <a class="pd-tag" href="<%#: ResolveUrl("~/Problems/?tag=" + Uri.EscapeDataString(Item ?? string.Empty)) %>"><%#: Item %></a>
@@ -259,6 +267,33 @@
 
             <section class="pd-work" id="pdWorkPane" aria-label="Khu vực lập trình">
                 <div class="pd-editor card" id="pdEditorPane">
+                    <div class="pd-editor__tabs">
+                        <div class="pd-editor__tab is-active">
+                            <i data-lucide="code-2" class="pd-tab-icon--success" aria-hidden="true"></i>
+                            <span>Code</span>
+                        </div>
+                        <div class="pd-editor__tab-actions">
+                            <button
+                                type="button"
+                                id="btnEditorMaximize"
+                                class="pd-editor__tab-btn"
+                                title="Phóng to vùng code"
+                                aria-label="Phóng to vùng code"
+                                aria-pressed="false">
+                                <i data-lucide="maximize" class="pd-editor__ico-max" aria-hidden="true"></i>
+                                <i data-lucide="minimize-2" class="pd-editor__ico-min" aria-hidden="true"></i>
+                            </button>
+                            <button
+                                type="button"
+                                id="btnEditorCollapse"
+                                class="pd-editor__tab-btn"
+                                title="Thu gọn vùng code"
+                                aria-label="Thu gọn vùng code"
+                                aria-expanded="true">
+                                <i data-lucide="chevron-up" class="pd-editor__ico-chevron" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
                     <uc:CodeEditor ID="ucEditor" runat="server" />
                     <div class="pd-editor__foot">
                         <div class="pd-editor__shortcuts">
@@ -287,6 +322,7 @@
                                     class="tab-link<%# Container.ItemIndex == 0 ? " is-active" : "" %>"
                                     role="tab"
                                     data-pd-case-tab="<%#: Container.ItemIndex %>"
+                                    data-pd-case-order="<%#: Item.Order %>"
                                     aria-selected="<%# Container.ItemIndex == 0 ? "true" : "false" %>"
                                     aria-controls="paneSampleCases">
                                     <span>Test case <%#: Container.ItemIndex + 1 %></span>
@@ -303,6 +339,7 @@
                             aria-controls="paneRunResult">
                             <i data-lucide="terminal" class="pd-tab-icon--success" aria-hidden="true"></i>
                             <span>Kết quả</span>
+                            <span id="pdResultTabBadge" class="pd-tab-badge" hidden="hidden"></span>
                         </button>
                     </div>
 
@@ -332,19 +369,67 @@
                     </div>
 
                     <div class="pd-panel__body" id="paneRunResult" role="tabpanel" aria-labelledby="tabPanelResult" hidden="hidden">
-                        <asp:Panel ID="pnlSubmissionResult" runat="server" Visible="false" CssClass="pd-result-box" role="status" aria-live="polite">
-                            <div class="pd-result-box__msg">
-                                <i data-lucide="info" class="pd-result-box__icon" aria-hidden="true"></i>
-                                <span><asp:Literal ID="litSubmissionMessage" runat="server" Mode="Encode" /></span>
+                        <asp:Panel ID="pnlSubmissionResult" runat="server" Visible="false" CssClass="pd-result-card pd-result-card--pending" role="status" aria-live="polite">
+                            <div class="pd-lc-head">
+                                <div class="pd-lc-verdict-row">
+                                    <span class="pd-result-icon-slot" aria-hidden="true">
+                                        <i data-lucide="loader-circle" class="pd-ric pd-ric--pending pd-spin"></i>
+                                    </span>
+                                    <strong class="pd-lc-verdict" data-pd-verdict-badge="true"><asp:Literal ID="litResultBadge" runat="server" Mode="Encode" Text="Đang chờ chấm" /></strong>
+                                    <span class="pd-lc-runtime" id="pdResultRuntimeChip" hidden="hidden"></span>
+                                </div>
+                                <div class="pd-lc-actions">
+                                    <span class="pd-result-card__meta" data-pd-result-meta="true"><asp:Literal ID="litResultMeta" runat="server" Mode="Encode" /></span>
+                                    <asp:HyperLink
+                                        ID="lnkSubmissionDetail"
+                                        runat="server"
+                                        CssClass="pd-result-box__link"
+                                        Visible="false">
+                                        <span>Chi tiết</span>
+                                        <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                                    </asp:HyperLink>
+                                </div>
                             </div>
-                            <asp:HyperLink
-                                ID="lnkSubmissionDetail"
-                                runat="server"
-                                CssClass="pd-result-box__link"
-                                Visible="false">
-                                <span>Xem chi tiết bài nộp</span>
-                                <i data-lucide="arrow-up-right" aria-hidden="true"></i>
-                            </asp:HyperLink>
+
+                            <p class="pd-lc-subline" data-pd-result-msg="true"><asp:Literal ID="litSubmissionMessage" runat="server" Mode="Encode" /></p>
+
+                            <div id="pdSubmitStats" class="pd-lc-metrics" hidden="hidden">
+                                <div class="pd-lc-metric">
+                                    <span class="pd-lc-metric__label">Test cases</span>
+                                    <span class="pd-lc-metric__value pd-mono" id="pdResultTestsChip"></span>
+                                </div>
+                                <div class="pd-lc-metric" id="pdSubmitRuntimeMetric">
+                                    <span class="pd-lc-metric__label">Runtime</span>
+                                    <div class="pd-lc-metric__row">
+                                        <span class="pd-lc-metric__value pd-mono" id="pdSubmitRuntimeVal"></span>
+                                        <span class="pd-lc-metric__sub" id="pdResultPerfChip" hidden="hidden"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="pdResultCases" class="pd-lc-cases" role="tablist" aria-label="Kết quả từng test mẫu" hidden="hidden"></div>
+
+                            <div id="pdResultCaseDetail" class="pd-lc-case-detail" hidden="hidden">
+                                <div class="pd-lc-case-bar">
+                                    <span id="pdResultCaseTitle" class="pd-lc-case-title"></span>
+                                    <span id="pdResultCaseVerdict" class="pd-lc-case-badge"></span>
+                                </div>
+                                <div class="pd-io-grid pd-io-grid--2">
+                                    <div>
+                                        <div class="pd-io__label">Input</div>
+                                        <pre id="pdResultCaseInput" class="pd-io"></pre>
+                                    </div>
+                                    <div>
+                                        <div class="pd-io__label">Expected</div>
+                                        <pre id="pdResultCaseExpected" class="pd-io"></pre>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="pdResultDiag" class="pd-result-diag" hidden="hidden">
+                                <div class="pd-result-diag__title">Chi tiết lỗi</div>
+                                <pre id="pdResultDiagPre" class="pd-result-diag__pre"></pre>
+                            </div>
                         </asp:Panel>
                         <asp:PlaceHolder ID="phResultIdle" runat="server">
                             <p class="pd-panel__idle">

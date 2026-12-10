@@ -13,6 +13,7 @@ namespace BRIK.Problems
     {
         protected global::System.Web.UI.HtmlControls.HtmlAnchor btnPrevProblem;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor btnNextProblem;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor btnPickOneProblem;
         protected global::System.Web.UI.WebControls.PlaceHolder phSubmit;
         protected global::System.Web.UI.WebControls.LinkButton btnRunSubmission;
         protected global::System.Web.UI.WebControls.LinkButton btnSubmitSubmission;
@@ -43,6 +44,8 @@ namespace BRIK.Problems
         protected global::System.Web.UI.WebControls.Repeater rptSampleCasePanels;
         protected global::System.Web.UI.WebControls.PlaceHolder phNoCasesPanel;
         protected global::System.Web.UI.WebControls.Panel pnlSubmissionResult;
+        protected global::System.Web.UI.WebControls.Literal litResultBadge;
+        protected global::System.Web.UI.WebControls.Literal litResultMeta;
         protected global::System.Web.UI.WebControls.Literal litSubmissionMessage;
         protected global::System.Web.UI.WebControls.HyperLink lnkSubmissionDetail;
         protected global::System.Web.UI.WebControls.PlaceHolder phResultIdle;
