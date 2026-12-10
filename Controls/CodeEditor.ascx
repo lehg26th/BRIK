@@ -6,18 +6,24 @@
 <div class="brik-editor-root" data-brik-editor-root="true">
 <div class="brik-editor-header">
     <div class="d-flex align-items-center gap-2">
-        <asp:Label ID="lblLanguage" runat="server" AssociatedControlID="ddlLanguage" CssClass="small fw-semibold text-muted mb-0" Text="Ngôn ngữ:" />
+        <asp:Label ID="lblLanguage" runat="server" AssociatedControlID="ddlLanguage" CssClass="visually-hidden" Text="Ngôn ngữ:" />
         <asp:DropDownList ID="ddlLanguage" runat="server" CssClass="form-select form-select-sm brik-editor-language">
             <asp:ListItem Value="CSharp" Text="C#" />
             <asp:ListItem Value="Python" Text="Python 3" />
             <asp:ListItem Value="Cpp" Text="C++" />
         </asp:DropDownList>
     </div>
-    <asp:PlaceHolder ID="phReset" runat="server">
-        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-editor-reset="true" title="Khôi phục hàm mẫu của ngôn ngữ đang chọn">
-            <i data-lucide="rotate-ccw" class="brik-editor-icon" aria-hidden="true"></i> Khôi phục
+    <div class="brik-editor-actions">
+        <button type="button" class="brik-editor-action-btn" data-editor-copy="true" title="Sao chép mã nguồn" aria-label="Sao chép mã nguồn">
+            <i data-lucide="copy" class="brik-editor-icon brik-editor-icon--copy" aria-hidden="true"></i>
+            <i data-lucide="check" class="brik-editor-icon brik-editor-icon--copied" aria-hidden="true"></i>
         </button>
-    </asp:PlaceHolder>
+        <asp:PlaceHolder ID="phReset" runat="server">
+            <button type="button" class="brik-editor-action-btn" data-editor-reset="true" title="Khôi phục hàm mẫu của ngôn ngữ đang chọn" aria-label="Khôi phục hàm mẫu của ngôn ngữ đang chọn">
+                <i data-lucide="rotate-ccw" class="brik-editor-icon" aria-hidden="true"></i>
+            </button>
+        </asp:PlaceHolder>
+    </div>
 </div>
 <p class="brik-editor-notice" data-editor-notice="true" role="status" <%: NoticeHiddenAttribute %>><%: MissingStarterCodeMessage %></p>
 <div class="brik-editor-container"
