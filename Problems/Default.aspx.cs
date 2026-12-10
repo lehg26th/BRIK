@@ -385,10 +385,23 @@ namespace BRIK.Problems
             var result = await _problems.SearchAsync(filter, 0, ProblemQueries.MaxPageSize, cancellationToken);
             if (result.Items.Count > 0)
             {
+                string excludeSlug = (Request.QueryString["exclude"] ?? string.Empty).Trim();
+                IReadOnlyList<ProblemListItemDto> candidates = result.Items;
+                if (!string.IsNullOrEmpty(excludeSlug))
+                {
+                    var filtered = result.Items
+                        .Where(p => !string.Equals(p.Slug, excludeSlug, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                    if (filtered.Count > 0)
+                    {
+                        candidates = filtered;
+                    }
+                }
+
                 ProblemListItemDto picked;
                 lock (PickRandomLock)
                 {
-                    picked = result.Items[PickRandom.Next(result.Items.Count)];
+                    picked = candidates[PickRandom.Next(candidates.Count)];
                 }
 
                 string url = ResolveUrl("~/Problems/Detail.aspx?slug=" + Uri.EscapeDataString(picked.Slug ?? string.Empty));
