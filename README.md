@@ -25,18 +25,18 @@ Chọn bài · Viết code ngay trên trình duyệt · Chấm tự động trê
 
 <br>
 
-[Tính năng](#-tính-năng) •
-[Công nghệ](#-công-nghệ) •
-[Kiến trúc](#-kiến-trúc) •
-[Cài đặt](#-cài-đặt--chạy) •
-[Bảo mật](#-bảo-mật) •
-[Kiểm thử](#-kiểm-thử)
+[Tính năng](#tính-năng) •
+[Công nghệ](#công-nghệ) •
+[Kiến trúc](#kiến-trúc) •
+[Cài đặt](#cài-đặt--chạy) •
+[Bảo mật](#bảo-mật) •
+[Kiểm thử](#kiểm-thử)
 
 </div>
 
 ---
 
-## ✨ Giới thiệu
+## Giới thiệu
 
 **BRIK** là website luyện lập trình thu nhỏ theo phong cách LeetCode, là đồ án cuối kỳ môn **Lập trình ASP.NET**. Người dùng chọn bài, viết lời giải vào **hàm mẫu có sẵn** bằng **C#**, **Python 3** hoặc **C++**, chạy thử với ví dụ rồi nộp bài. Máy chấm chạy code trong một **sandbox cục bộ trên Windows** (Job Object + tài khoản quyền thấp + firewall) và trả về verdict trong vài giây.
 
@@ -44,13 +44,13 @@ Chọn bài · Viết code ngay trên trình duyệt · Chấm tự động trê
 <p align="center"><img src="Content/images/screenshot-problem-detail.png" alt="Trang làm bài" width="90%"></p>
 -->
 
-## 🚀 Tính năng
+## Tính năng
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-#### 👤 Người dùng
+#### Người dùng
 - Đăng ký, đăng nhập, hồ sơ cá nhân, đổi mật khẩu
 - Danh sách bài: lọc **Easy / Medium / Hard**, lọc theo tag, tìm kiếm, phân trang
 - Trạng thái từng bài: *Đã giải* / *Đã thử*
@@ -63,7 +63,7 @@ Chọn bài · Viết code ngay trên trình duyệt · Chấm tự động trê
 </td>
 <td width="50%" valign="top">
 
-#### 🛠️ Quản trị viên
+#### Quản trị viên
 - Trang tổng quan số liệu hệ thống
 - Soạn bài theo vòng đời **Draft → Published → Archived**
 - Khai báo chữ ký hàm, time limit, memory limit
@@ -72,21 +72,21 @@ Chọn bài · Viết code ngay trên trình duyệt · Chấm tự động trê
 - Quản lý **người dùng**: khóa theo thời hạn, mở khóa, đổi vai trò
 - Tra cứu và lọc mọi **submission**
 
-#### ⚖️ Máy chấm
+#### Máy chấm
 | Verdict | Ý nghĩa |
 |:---:|---|
-| 🟢 **AC** | Accepted |
-| 🔴 **WA** | Wrong Answer |
-| 🟠 **TLE** | Time Limit Exceeded |
-| 🟠 **MLE** | Memory Limit Exceeded |
-| 🟣 **RE** | Runtime Error |
-| ⚪ **CE** | Compilation Error |
+| **AC** | Accepted |
+| **WA** | Wrong Answer |
+| **TLE** | Time Limit Exceeded |
+| **MLE** | Memory Limit Exceeded |
+| **RE** | Runtime Error |
+| **CE** | Compilation Error |
 
 </td>
 </tr>
 </table>
 
-## 🧰 Công nghệ
+## Công nghệ
 
 | Hạng mục | Công nghệ |
 |---|---|
@@ -101,18 +101,18 @@ Chọn bài · Viết code ngay trên trình duyệt · Chấm tự động trê
 | **Toolchain** | Python 3 embeddable · MinGW-w64 `g++` · Roslyn `csc` |
 | **Kiểm thử** | xUnit 2 (net472) |
 
-## 🏗️ Kiến trúc
+## Kiến trúc
 
 Kiến trúc phân lớp theo hướng **Clean Architecture**, phụ thuộc chỉ đi vào trong.
 
 ```mermaid
 flowchart LR
-    Web["🌐 BRIK<br/>Web Forms UI"] --> App["📦 BRIK.Application<br/>Use case · DTO · Interface"]
-    Web --> Infra["🗄️ BRIK.Infrastructure<br/>EF6 · Repository · Runner"]
-    Worker["⚙️ BRIK.JudgeWorker<br/>Console chấm bài"] --> App
+    Web["BRIK<br/>Web Forms UI"] --> App["BRIK.Application<br/>Use case · DTO · Interface"]
+    Web --> Infra["BRIK.Infrastructure<br/>EF6 · Repository · Runner"]
+    Worker["BRIK.JudgeWorker<br/>Console chấm bài"] --> App
     Worker --> Infra
     Infra --> App
-    App --> Domain["💎 BRIK.Domain<br/>Entity · Value Object · Event"]
+    App --> Domain["BRIK.Domain<br/>Entity · Value Object · Event"]
     Infra --> Domain
 ```
 
@@ -171,7 +171,7 @@ BRIK/
 └── BRIK.slnx  BRIK.csproj
 ```
 
-## ⚡ Cài đặt & chạy
+## Cài đặt & chạy
 
 ### Yêu cầu
 
@@ -257,9 +257,9 @@ Trong `BRIK.JudgeWorker\App.config` đặt `Judge:AllowDemoMode` = `true` và co
 
 **Solution → Configure Startup Projects → Multiple startup projects**, đặt *Start* cho `BRIK` và `BRIK.JudgeWorker`, rồi nhấn **F5**.
 
-🌐 Web chạy tại **https://localhost:44391/**
+Web chạy tại **https://localhost:44391/**
 
-## 🔒 Bảo mật
+## Bảo mật
 
 | Mối đe dọa | Biện pháp |
 |---|---|
@@ -275,7 +275,7 @@ Trong `BRIK.JudgeWorker\App.config` đặt `Judge:AllowDemoMode` = `true` và co
 > [!WARNING]
 > Sandbox của BRIK không cô lập ở mức kernel như container/VM. Máy chấm chỉ dùng để demo trên máy cá nhân, **không mở public**.
 
-## 🧪 Kiểm thử
+## Kiểm thử
 
 ```powershell
 dotnet test BRIK.Tests --filter "Category!=Judge&Category!=Database"   # unit test, không cần gì thêm
