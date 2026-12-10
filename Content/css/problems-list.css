@@ -98,8 +98,9 @@
 .pl-panel.card {
     background-color: var(--color-bg-surface);
     color: inherit;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-surface);
 }
 
 .pl-tag-bar {
@@ -403,11 +404,6 @@
 
 .pl-table tbody tr {
     border-top: 1px solid var(--color-border-subtle);
-    transition: background-color 150ms ease;
-}
-
-.pl-table tbody tr:hover {
-    background-color: var(--color-neutral-100);
 }
 
 .pl-table .is-end {
@@ -416,10 +412,6 @@
 
 .pl-skeleton {
     overflow-x: auto;
-}
-
-.pl-skeleton .pl-table tbody tr:hover {
-    background-color: transparent;
 }
 
 .pl-skel-title {

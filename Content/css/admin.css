@@ -563,10 +563,10 @@ a.adm-nav-link:not(.is-active):hover svg {
 
 .adm-table-wrap {
     background: var(--adm-bg-card);
-    border: 1px solid var(--adm-border);
+    border: 0;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-surface);
 }
 
 .adm-table-scroll {
@@ -1442,10 +1442,11 @@ a.adm-nav-link:not(.is-active):hover svg {
 
 .adm-form-card {
     background: var(--adm-bg-card);
-    border: 1px solid var(--adm-border);
+    border: 0;
     border-radius: 10px;
     padding: 18px 20px;
     margin-bottom: 16px;
+    box-shadow: var(--shadow-surface);
 }
 
 .adm-form-card:last-of-type {
@@ -2376,9 +2377,8 @@ a.adm-nav-link:not(.is-active):hover svg {
 }
 
 .adm-form-card.is-editing {
-    border-color: var(--adm-primary-border);
-    box-shadow: 0 0 0 3px var(--adm-primary-soft);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 0 0 1px var(--adm-primary-border), 0 0 0 4px var(--adm-primary-soft);
+    transition: box-shadow 0.2s ease;
 }
 
 .adm-templock-dialog {
@@ -2611,11 +2611,11 @@ a.adm-nav-link:not(.is-active):hover svg {
 
 .adm-card {
     background: var(--adm-bg-card);
-    border: 1px solid var(--adm-border);
+    border: 0;
     border-radius: 12px;
     padding: 24px;
     margin-bottom: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-surface);
 }
 
 .adm-card__header {
@@ -2655,18 +2655,22 @@ a.adm-nav-link:not(.is-active):hover svg {
 
 .adm-stat-card {
     background: var(--adm-bg-card);
-    border: 1px solid var(--adm-border);
+    border: 0;
     border-radius: 10px;
     padding: 14px 16px;
-    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-surface);
 }
 
 .adm-stat-card:hover {
-    border-color: var(--adm-border-hover);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 4px 12px -2px rgba(17, 24, 39, 0.08);
+}
+
+:root[data-theme="dark"] .adm-stat-card:hover {
+    background: var(--adm-bg-card-hover);
+    box-shadow: none;
 }
 
 .adm-stat-card__lbl {

@@ -317,8 +317,9 @@ html.brik-workspace-shell .app-main {
 
 .pd .card {
     background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-surface);
     color: inherit;
 }
 

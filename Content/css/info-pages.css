@@ -61,9 +61,10 @@
 
 .info-toc {
     padding: 14px 16px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-toc__title {
@@ -335,9 +336,10 @@
 .info-tile {
     min-width: 0;
     padding: 16px 18px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-tile__head {
@@ -393,12 +395,13 @@
 .info-table {
     width: 100%;
     margin: 4px 0 0;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     border-collapse: separate;
     border-spacing: 0;
     overflow: hidden;
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
     font-size: 14px;
 }
 
@@ -450,14 +453,15 @@
 }
 
 .info-faq details {
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
-    transition: border-color 150ms ease;
+    box-shadow: var(--shadow-surface);
+    transition: box-shadow 150ms ease;
 }
 
 .info-faq details[open] {
-    border-color: var(--color-border-input);
+    box-shadow: var(--shadow-surface);
 }
 
 .info-faq summary {
@@ -535,9 +539,10 @@
     flex-direction: column;
     min-width: 0;
     padding: 16px;
-    border: 1px solid var(--color-border-default);
+    border: 0;
     border-radius: var(--radius-lg);
     background: var(--color-bg-surface);
+    box-shadow: var(--shadow-surface);
 }
 
 .sm-card__head {
