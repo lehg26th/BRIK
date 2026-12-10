@@ -152,6 +152,10 @@
     <Compile Include="Submissions\Detail.aspx.designer.cs">
       <DependentUpon>Detail.aspx</DependentUpon>
     </Compile>
+    <Content Include="Submissions\Status.ashx" />
+    <Compile Include="Submissions\Status.ashx.cs">
+      <DependentUpon>Status.ashx</DependentUpon>
+    </Compile>
   </ItemGroup>
   <!-- T07: problem detail mockup (split layout + local CodeMirror 5) -->
   <ItemGroup>
