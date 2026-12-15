@@ -299,6 +299,14 @@ powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1        # quét 
   <img src="Content/images/brik-logo.png" alt="BRIK" width="110">
 </picture>
 
+## Thành viên
+
+| STT | Họ và tên | MSSV | GitHub | Vai trò |
+|:---:|---|---|---|---|
+| 1 | Lê Trần Khang | 0024416242 | [@letrankhang](https://github.com/letrankhang) | Leader |
+| 2 | Lê Hồng Gấm | 0024418359 | [@lehg26th](https://github.com/lehg26th) | Member |
+| 3 | Trần Thái Kiệt | 0024418590 | [@karie-212](https://github.com/karie-212) | Member |
+
 <sub>Đồ án cuối kỳ môn <b>Lập trình ASP.NET</b> · 2026</sub>
 
 </div>
