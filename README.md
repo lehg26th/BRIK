@@ -300,12 +300,6 @@ powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1        # quét 
 </picture>
 
 
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Content/images/brik-logo-white.png">
-  <img src="Content/images/brik-logo.png" alt="BRIK" width="110">
-</picture>
 
 ## Thành viên
 
