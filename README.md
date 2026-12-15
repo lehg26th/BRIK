@@ -299,13 +299,51 @@ powershell -ExecutionPolicy Bypass -File tools/security-scan.ps1        # quét 
   <img src="Content/images/brik-logo.png" alt="BRIK" width="110">
 </picture>
 
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Content/images/brik-logo-white.png">
+  <img src="Content/images/brik-logo.png" alt="BRIK" width="110">
+</picture>
+
 ## Thành viên
 
-| STT | Họ và tên | MSSV | GitHub | Vai trò |
-|:---:|---|---|---|---|
-| 1 | Lê Trần Khang | 0024416242 | [@letrankhang](https://github.com/letrankhang) | Leader |
-| 2 | Lê Hồng Gấm | 0024418359 | [@lehg26th](https://github.com/lehg26th) | Member |
-| 3 | Trần Thái Kiệt | 0024418590 | [@karie-212](https://github.com/karie-212) | Member |
+<table width="100%">
+<tr>
+<th align="center" width="6%">STT</th>
+<th align="left" width="20%">Họ và tên</th>
+<th align="center" width="16%">MSSV</th>
+<th align="center" width="28%">GitHub</th>
+<th align="center" width="15%">Vai trò</th>
+</tr>
+<tr>
+<td align="center">1</td>
+<td>Lê Trần Khang</td>
+<td align="center">0024416242</td>
+<td align="center"><a href="https://github.com/letrankhang">@letrankhang</a></td>
+<td align="center">Leader</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td>Lê Hồng Gấm</td>
+<td align="center">0024418359</td>
+<td align="center"><a href="https://github.com/lehg26th">@lehg26th</a></td>
+<td align="center">Member</td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td>Trần Thái Kiệt</td>
+<td align="center">0024418590</td>
+<td align="center"><a href="https://github.com/karie-212">@karie-212</a></td>
+<td align="center">Member</td>
+</tr>
+</table>
+
+<sub>Đồ án cuối kỳ môn <b>Lập trình ASP.NET</b> · 2026</sub>
+
+</div>
+
 
 <sub>Đồ án cuối kỳ môn <b>Lập trình ASP.NET</b> · 2026</sub>
 
